@@ -1,0 +1,347 @@
+{
+	id: "00000000000003EC",
+	title: "Logistique & Stockage",
+	icon: "sophisticatedbackpacks:backpack",
+	subtitle: "Sac à dos sophistiqué, tiroirs, coffres améliorés et logistique Create 6.",
+	description: [
+		"Que chaque item trouve sa place, automatiquement."
+	],
+	visibility: 'NORMAL',
+	default_hide_dependency_lines: false,
+	quests: [
+		{
+			id: "0000000000000091",
+			title: "Le sac à dos du travailleur",
+			icon: "sophisticatedbackpacks:backpack",
+			x: 0.0,
+			y: 0.0,
+			subtitle: "Transporter toute son usine sur le dos",
+			description: [
+				"Le sac à dos sophistiqué dispose de 81 emplacements et se modifie sur l'établi d'upgrade.",
+				"Fabrique l'établi d'upgrade (upgrade bench) pour y poser des améliorations."
+			],
+			dependencies: [
+				"000000000000006B"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "000000000000008F",
+				type: 'item',
+				title: "Fabriquer un sac à dos sophistiqué",
+				icon: "sophisticatedbackpacks:backpack",
+				item: "sophisticatedbackpacks:backpack",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000090",
+				type: 'xp',
+				count: 30
+			}
+			]
+		},
+		{
+			id: "0000000000000095",
+			title: "Des poches en plus",
+			icon: "sophisticatedbackpacks:pickup_upgrade",
+			x: 1.0,
+			y: -1.5,
+			subtitle: "Un sac qui travaille pour toi",
+			description: [
+				"L'upgrade de ramassage aspire les items autour de toi ; le magnet les attire encore plus loin.",
+				"Combines-les avec des filtres pour trier automatiquement pendant l'exploration."
+			],
+			dependencies: [
+				"0000000000000091"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "0000000000000092",
+				type: 'item',
+				title: "Fabriquer un upgrade de ramassage",
+				icon: "sophisticatedbackpacks:pickup_upgrade",
+				item: "sophisticatedbackpacks:pickup_upgrade",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			},
+			{
+				id: "0000000000000093",
+				type: 'item',
+				title: "Fabriquer un upgrade magnétique",
+				icon: "sophisticatedbackpacks:magnet_upgrade",
+				item: "sophisticatedbackpacks:magnet_upgrade",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000094",
+				type: 'xp',
+				count: 30
+			}
+			]
+		},
+		{
+			id: "0000000000000099",
+			title: "Le cuir de l'upgrade fer",
+			icon: "sophisticatedbackpacks:iron_backpack",
+			x: 2.0,
+			y: 0.0,
+			subtitle: "Une capacité multipliée",
+			description: [
+				"Améliore ton sac en version fer : plus de rangement et plus de slots d'upgrade.",
+				"Continue ensuite vers les versions or, diamant et netherite."
+			],
+			dependencies: [
+				"0000000000000095"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "0000000000000096",
+				type: 'item',
+				title: "Fabriquer le sac à dos en fer",
+				icon: "sophisticatedbackpacks:iron_backpack",
+				item: "sophisticatedbackpacks:iron_backpack",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000097",
+				type: 'xp',
+				count: 40
+			},
+			{
+				id: "0000000000000098",
+				type: 'item',
+				icon: "minecraft:iron_ingot",
+				item: {item: "minecraft:iron_ingot", count: 16}
+			}
+			]
+		},
+		{
+			id: "000000000000009C",
+			title: "Coffres sophistiqués",
+			icon: "sophisticatedstorage:wooden_chest",
+			x: 2.0,
+			y: -3.0,
+			subtitle: "Le stockage évolué en base",
+			description: [
+				"Les coffres sophistiqués reçoivent eux aussi des upgrades de capacité, de filtre et de stack.",
+				"Améliore-les en fer puis en or avec les upgrades de tier."
+			],
+			dependencies: [
+				"0000000000000091"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "000000000000009A",
+				type: 'item',
+				title: "Fabriquer des coffres sophistiqués",
+				icon: "sophisticatedstorage:wooden_chest",
+				item: "sophisticatedstorage:wooden_chest",
+				count: 2,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "000000000000009B",
+				type: 'xp',
+				count: 40
+			}
+			]
+		},
+		{
+			id: "00000000000000A1",
+			title: "Tiroirs en folie",
+			icon: "storagedrawers:oak_full_drawers_2",
+			x: 3.0,
+			y: 0.0,
+			subtitle: "Le stockage massif par type",
+			description: [
+				"Les tiroirs stockent des milliers d'items d'un même type, parfaits pour l'usine.",
+				"Relie-les à un contrôleur : un seul point d'accès pour tout le réseau de tiroirs."
+			],
+			dependencies: [
+				"000000000000009C"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "000000000000009D",
+				type: 'item',
+				title: "Fabriquer des tiroirs",
+				icon: "storagedrawers:oak_full_drawers_2",
+				item: "storagedrawers:oak_full_drawers_2",
+				count: 4,
+				consume_items: false,
+				only_from_crafting: false
+			},
+			{
+				id: "000000000000009E",
+				type: 'item',
+				title: "Fabriquer un contrôleur de tiroirs",
+				icon: "storagedrawers:controller",
+				item: "storagedrawers:controller",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "000000000000009F",
+				type: 'xp',
+				count: 40
+			},
+			{
+				id: "00000000000000A0",
+				type: 'item',
+				icon: "create:andesite_alloy",
+				item: {item: "create:andesite_alloy", count: 16}
+			}
+			]
+		},
+		{
+			id: "00000000000000A5",
+			title: "Le réseau logistique Create 6",
+			icon: "create:stock_ticker",
+			x: 4.0,
+			y: -1.5,
+			subtitle: "Commander son stock à distance",
+			description: [
+				"Create 6 introduit la logistique des paquets : emballe tes items en carton et commande-les via le stock ticker.",
+				"Associe-le à des inventaires stockés (stock link) pour passer des commandes n'importe où."
+			],
+			dependencies: [
+				"00000000000000A1"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000A2",
+				type: 'item',
+				title: "Fabriquer du carton",
+				icon: "create:cardboard",
+				item: "create:cardboard",
+				count: 16,
+				consume_items: false,
+				only_from_crafting: false
+			},
+			{
+				id: "00000000000000A3",
+				type: 'item',
+				title: "Fabriquer un stock ticker",
+				icon: "create:stock_ticker",
+				item: "create:stock_ticker",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000A4",
+				type: 'xp',
+				count: 50
+			}
+			]
+		},
+		{
+			id: "00000000000000A8",
+			title: "Les portes logiques",
+			icon: "create_connected:item_gate",
+			x: 4.0,
+			y: -3.0,
+			subtitle: "Create Connected à la rescousse",
+			description: [
+				"Les item gates de Create Connected détectent le passage d'items sur une ceinture.",
+				"Idéal pour déclencher des machines, des valves ou des pauses de production."
+			],
+			dependencies: [
+				"00000000000000A1"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000A6",
+				type: 'item',
+				title: "Fabriquer des portes logiques",
+				icon: "create_connected:item_gate",
+				item: "create_connected:item_gate",
+				count: 2,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000A7",
+				type: 'xp',
+				count: 40
+			}
+			]
+		},
+		{
+			id: "00000000000000AC",
+			title: "Passerelle : l'usine bien rangée",
+			icon: "sophisticatedbackpacks:diamond_backpack",
+			x: 5.0,
+			y: 0.0,
+			subtitle: "Chapitre suivant débloqué",
+			description: [
+				"Sac à dos amélioré, tiroirs, coffres sophistiqués et logistique Create 6 : plus rien ne traîne.",
+				"Le chapitre « Vers les Cieux » se débloque une fois l'électrification terminée aussi."
+			],
+			dependencies: [
+				"0000000000000099",
+				"00000000000000A5",
+				"00000000000000A8"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			shape: "circle",
+			size: 1.5,
+			tasks: [
+			{
+				id: "00000000000000A9",
+				type: 'checkmark',
+				title: "Valider la logistique"
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000AA",
+				type: "loot",
+				table: "0000000000000001"
+			},
+			{
+				id: "00000000000000AB",
+				type: 'xp',
+				count: 40
+			}
+			]
+		}
+	]
+}

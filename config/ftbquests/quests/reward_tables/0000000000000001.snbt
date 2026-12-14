@@ -1,0 +1,49 @@
+{
+	id: "0000000000000001",
+	uses: 0,
+	title: "Coffre du bricoleur",
+	icon: "minecraft:chest",
+	loot_size: {
+		type: 'uniform',
+		min: 1.0,
+		max: 2.0
+	},
+	hide_tooltip: false,
+	table: [
+		{
+			item: "minecraft:iron_ingot",
+			count: 16,
+			weight: 40
+		},
+		{
+			item: "minecraft:copper_ingot",
+			count: 16,
+			weight: 30
+		},
+		{
+			item: "minecraft:gold_ingot",
+			count: 8,
+			weight: 20
+		},
+		{
+			item: "minecraft:emerald",
+			count: 6,
+			weight: 15
+		},
+		{
+			item: "create:andesite_alloy",
+			count: 24,
+			weight: 30
+		},
+		{
+			item: "minecraft:coal",
+			count: 32,
+			weight: 25
+		},
+		{
+			item: "minecraft:experience_bottle",
+			count: 8,
+			weight: 20
+		}
+	]
+}

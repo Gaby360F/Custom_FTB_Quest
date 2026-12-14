@@ -1,0 +1,12 @@
+{
+  "file_id": "0000000000000BB8",
+  "default_team_name": "Usine & Ciel",
+  "disable_gui": false,
+  "pause_game": false,
+  "lock_message": "",
+  "drop_loot_crates": false,
+  "disable_loot_crates": false,
+  "game_stages": false,
+  "quest_logic": "AND",
+  "default_reward_table": ""
+}

@@ -1,0 +1,315 @@
+{
+	id: "00000000000003ED",
+	title: "L'Électrification",
+	icon: "createaddition:electric_motor",
+	subtitle: "Fils, moteurs, alternateurs et accumulateurs avec Create Crafts & Additions.",
+	description: [
+		"Rotation vers énergie, et retour : l'usine devient autonome."
+	],
+	visibility: 'NORMAL',
+	default_hide_dependency_lines: false,
+	quests: [
+		{
+			id: "00000000000000AF",
+			title: "Fil de cuivre",
+			icon: "createaddition:copper_wire",
+			x: 0.0,
+			y: 0.0,
+			subtitle: "Le nerf de l'électricité",
+			description: [
+				"Le fil de cuivre s'étire au laminoir (rolling mill) de Crafts & Additions.",
+				"Il sert aux moteurs, alternateurs et connecteurs."
+			],
+			dependencies: [
+				"000000000000008E"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000AD",
+				type: 'item',
+				title: "Étirer du fil de cuivre",
+				icon: "createaddition:copper_wire",
+				item: "createaddition:copper_wire",
+				count: 8,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000AE",
+				type: 'xp',
+				count: 30
+			}
+			]
+		},
+		{
+			id: "00000000000000B3",
+			title: "Le moteur électrique",
+			icon: "createaddition:electric_motor",
+			x: 1.0,
+			y: -1.5,
+			subtitle: "De la rotation propre",
+			description: [
+				"Le moteur convertit l'énergie FE en rotation mécanique : plus besoin de charbon près des machines.",
+				"Alimente-le en énergie depuis un accumulateur ou le réseau."
+			],
+			dependencies: [
+				"00000000000000AF"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000B0",
+				type: 'item',
+				title: "Fabriquer un moteur électrique",
+				icon: "createaddition:electric_motor",
+				item: "createaddition:electric_motor",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000B1",
+				type: 'xp',
+				count: 40
+			},
+			{
+				id: "00000000000000B2",
+				type: 'item',
+				icon: "minecraft:redstone",
+				item: {item: "minecraft:redstone", count: 32}
+			}
+			]
+		},
+		{
+			id: "00000000000000B7",
+			title: "L'alternateur",
+			icon: "createaddition:alternator",
+			x: 2.0,
+			y: 0.0,
+			subtitle: "La rotation devient énergie",
+			description: [
+				"L'alternateur fait l'inverse du moteur : il transforme ta rotation mécanique en énergie FE.",
+				"Branche-le sur ta chaudière à vapeur pour électrifier toute la base."
+			],
+			dependencies: [
+				"00000000000000B3"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000B4",
+				type: 'item',
+				title: "Fabriquer un alternateur",
+				icon: "createaddition:alternator",
+				item: "createaddition:alternator",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000B5",
+				type: 'xp',
+				count: 50
+			},
+			{
+				id: "00000000000000B6",
+				type: "loot",
+				table: "0000000000000001"
+			}
+			]
+		},
+		{
+			id: "00000000000000BA",
+			title: "L'accumulateur",
+			icon: "createaddition:accumulator",
+			x: 3.0,
+			y: 1.5,
+			subtitle: "Stockage d'énergie",
+			description: [
+				"Les accumulateurs stockent l'énergie FE pour les machines mobiles et le portable.",
+				"Empile plusieurs accumulateurs (modular accumulator) pour plus de capacité."
+			],
+			dependencies: [
+				"00000000000000B7"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000B8",
+				type: 'item',
+				title: "Fabriquer des accumulateurs",
+				icon: "createaddition:accumulator",
+				item: "createaddition:accumulator",
+				count: 2,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000B9",
+				type: 'xp',
+				count: 40
+			}
+			]
+		},
+		{
+			id: "00000000000000BD",
+			title: "Le laminoir",
+			icon: "createaddition:rolling_mill",
+			x: 3.0,
+			y: -3.0,
+			subtitle: "La fonderie électrique",
+			description: [
+				"Le laminoir étire lingots et plaques en fils et tiges automatiquement.",
+				"Il tourne en rotation mécanique ou s'automatise avec bras et ceintures."
+			],
+			dependencies: [
+				"00000000000000B3"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000BB",
+				type: 'item',
+				title: "Fabriquer un laminoir",
+				icon: "createaddition:rolling_mill",
+				item: "createaddition:rolling_mill",
+				count: 1,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000BC",
+				type: 'xp',
+				count: 40
+			}
+			]
+		},
+		{
+			id: "00000000000000C0",
+			title: "Les fils d'or",
+			icon: "createaddition:gold_wire",
+			x: 4.0,
+			y: -1.5,
+			subtitle: "Conducteur supérieur",
+			description: [
+				"Le fil d'or étire au laminoir sert aux circuits et connecteurs avancés.",
+				"La chaîne complète : or → plaque → fil, entièrement automatisable."
+			],
+			dependencies: [
+				"00000000000000BD"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000BE",
+				type: 'item',
+				title: "Étirer du fil d'or",
+				icon: "createaddition:gold_wire",
+				item: "createaddition:gold_wire",
+				count: 8,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000BF",
+				type: 'xp',
+				count: 30
+			}
+			]
+		},
+		{
+			id: "00000000000000C3",
+			title: "L'interface d'énergie portable",
+			icon: "createaddition:portable_energy_interface",
+			x: 5.0,
+			y: 0.0,
+			subtitle: "Énergie sur les machines mobiles",
+			description: [
+				"Les interfaces permettent de transférer de l'énergie vers et depuis les contraptions en mouvement.",
+				"Ton train ou ton usine volante pourra rester alimentée pendant le déplacement."
+			],
+			dependencies: [
+				"00000000000000BD"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			tasks: [
+			{
+				id: "00000000000000C1",
+				type: 'item',
+				title: "Fabriquer des interfaces d'énergie portables",
+				icon: "createaddition:portable_energy_interface",
+				item: "createaddition:portable_energy_interface",
+				count: 2,
+				consume_items: false,
+				only_from_crafting: false
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000C2",
+				type: 'xp',
+				count: 50
+			}
+			]
+		},
+		{
+			id: "00000000000000C7",
+			title: "Passerelle : le ciel n'est plus la limite",
+			icon: "createaddition:electric_motor",
+			x: 6.0,
+			y: 0.0,
+			subtitle: "Chapitre final débloqué",
+			description: [
+				"Énergie électrique, alternateurs, accumulateurs : ta base vit sa vie sans toi.",
+				"Dernier chapitre : les machines volantes et le chunk loading ambulant !"
+			],
+			dependencies: [
+				"00000000000000C3",
+				"00000000000000AC"
+			],
+			hide_dependency_lines: false,
+			dependency_requirement: 'ALL_COMPLETED',
+			shape: "circle",
+			size: 1.5,
+			tasks: [
+			{
+				id: "00000000000000C4",
+				type: 'checkmark',
+				title: "Valider l'électrification"
+			}
+			],
+			rewards: [
+			{
+				id: "00000000000000C5",
+				type: "loot",
+				table: "0000000000000002"
+			},
+			{
+				id: "00000000000000C6",
+				type: 'xp',
+				count: 60
+			}
+			]
+		}
+	]
+}
