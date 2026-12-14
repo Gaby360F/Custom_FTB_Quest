@@ -2,7 +2,7 @@
 	id: "00000000000003ED",
 	title: "L'Électrification",
 	icon: "createaddition:electric_motor",
-	subtitle: "Fils, moteurs, alternateurs et accumulateurs avec Create Crafts & Additions.",
+	subtitle: "Fils, moteurs, alternateurs et accumulateurs avec Create Crafts et Additions.",
 	description: [
 		"Rotation vers énergie, et retour : l'usine devient autonome."
 	],
@@ -17,7 +17,7 @@
 			y: 0.0,
 			subtitle: "Le nerf de l'électricité",
 			description: [
-				"Le fil de cuivre s'étire au laminoir (rolling mill) de Crafts & Additions.",
+				"Le fil de cuivre s'étire au laminoir (rolling mill) de Crafts et Additions.",
 				"Il sert aux moteurs, alternateurs et connecteurs."
 			],
 			dependencies: [
@@ -209,7 +209,7 @@
 			subtitle: "Conducteur supérieur",
 			description: [
 				"Le fil d'or étire au laminoir sert aux circuits et connecteurs avancés.",
-				"La chaîne complète : or → plaque → fil, entièrement automatisable."
+				"La chaîne complète : or -> plaque -> fil, entièrement automatisable."
 			],
 			dependencies: [
 				"00000000000000BD"

@@ -288,7 +288,7 @@
 			subtitle: "Tu maîtrises la rotation : la suite t'attend",
 			description: [
 				"Mouds du blé avec ton moulin pour produire 16 farines.",
-				"Chapitre suivant : la presse, le creuset et le malaxeur — le vrai travail industriel commence !"
+				"Chapitre suivant : la presse, le creuset et le malaxeur - le vrai travail industriel commence !"
 			],
 			dependencies: [
 				"000000000000001A"

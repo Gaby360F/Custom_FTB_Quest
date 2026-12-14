@@ -4,7 +4,7 @@
 	icon: "create:shaft",
 	subtitle: "Presse, creuset, malaxeur, broyage et les premiers lingots de laiton.",
 	description: [
-		"Toutes les machines de base de Create : la chaîne classique andésite → laiton."
+		"Toutes les machines de base de Create : la chaîne classique andésite -> laiton."
 	],
 	visibility: 'NORMAL',
 	default_hide_dependency_lines: false,

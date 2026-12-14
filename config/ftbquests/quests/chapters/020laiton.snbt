@@ -433,7 +433,7 @@
 			subtitle: "Deux chapitres débloqués",
 			description: [
 				"Machines séquencées, bras, fluides, vapeur et trains : tu es prêt pour l'industrie lourde.",
-				"Les chapitres « L'Ère Industrielle » et « Logistique & Stockage » sont ouverts."
+				"Les chapitres « L'Ère Industrielle » et « Logistique et Stockage » sont ouverts."
 			],
 			dependencies: [
 				"0000000000000067"
