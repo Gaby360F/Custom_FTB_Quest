@@ -12,7 +12,21 @@ Copie le contenu de ce dossier `quests/` dans :
 <instance>/config/ftbquests/quests/
 ```
 
-(colle `chapters/`, `reward_tables/`, `chapter_groups.snbt` et `data.json`).
+(colle `chapters/`, `reward_tables/`, `lang/` et `data.snbt`).
+
+### Mise à jour depuis une version précédente (important)
+
+Si tu avais déjà installé l'ancienne version du pack, des fichiers parasites
+(`Unnamed`, fichiers nommés par ID hexadécimal) ont pu s'accumuler. Avant de
+mettre à jour :
+
+1. Ferme le jeu.
+2. Supprime **tout** le contenu de `config/ftbquests/quests/`.
+3. Copie la nouvelle version (ou `git pull` + `git clean -fd config/ftbquests/quests` si le dossier est lié au dépôt).
+4. Relance le jeu : plus aucune duplication (le pack est au format natif FTBQuests 1.21.1, `version: 13`).
+
+La progression des joueurs est stockée dans la sauvegarde du monde, pas dans
+ce dossier : elle est conservée.
 
 En jeu : `/ftbquests editing_mode` pour ajuster, puis `/ftbquests reload`.
 

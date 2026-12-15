@@ -1,324 +1,207 @@
 {
 	id: "00000000000003E8",
-	title: "Bienvenue dans l'Usine",
-	icon: "minecraft:andesite",
-	subtitle: "Les tout premiers pas : récolte, alliage andésite et ta première rotation mécanique.",
-	description: [
-		"Ce pack suit l'esprit de Create: Above and Beyond : chaque étape débloque la suivante.",
-		"Termine les quêtes de ce chapitre pour ouvrir les Fondations Mécaniques."
-	],
-	visibility: 'NORMAL',
-	default_hide_dependency_lines: false,
+	filename: "000bienvenue",
+	order_index: 0,
+	icon: {id: "minecraft:andesite"},
 	quests: [
 		{
 			id: "0000000000000006",
-			title: "Bienvenue dans l'usine !",
-			icon: "minecraft:andesite",
 			x: 0.0,
 			y: 0.0,
-			subtitle: "Tout commence ici",
-			description: [
-				"Tout grand empire industriel commence par une pioche et de l'andésite.",
-				"Creuse un peu sous la surface : l'andésite est partout dans les montagnes.",
-				"Astuce : utilise la touche de recherche dans l'inventaire (EMI) pour tout retrouver."
-			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000003",
 				type: 'item',
-				title: "Récolter de l'andésite",
-				icon: "minecraft:andesite",
-				item: "minecraft:andesite",
-				count: 16,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "minecraft:andesite"},
+				count: 16L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000004",
 				type: 'xp',
-				count: 10
+				xp: 10
 			},
 			{
 				id: "0000000000000005",
 				type: 'item',
-				icon: "minecraft:iron_pickaxe",
-				item: {item: "minecraft:iron_pickaxe"}
+				item: {id: "minecraft:iron_pickaxe"}
 			}
 			]
 		},
 		{
 			id: "000000000000000A",
-			title: "L'alliage andésite",
-			icon: "create:andesite_alloy",
 			x: 1.0,
 			y: -1.5,
-			subtitle: "La base de toute la mécanique Create",
-			description: [
-				"L'alliage andésite est le matériau central de Create : rouages, arbres, presses, tout en dépend.",
-				"Combine de l'andésite avec des pépites de fer (recette complète dans EMI).",
-				"Prévois-en beaucoup, tu en consommeras des centaines !"
-			],
 			dependencies: [
 				"0000000000000006"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000007",
 				type: 'item',
-				title: "Fabriquer de l'alliage andésite",
-				icon: "create:andesite_alloy",
-				item: "create:andesite_alloy",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:andesite_alloy"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000008",
 				type: 'xp',
-				count: 10
+				xp: 10
 			},
 			{
 				id: "0000000000000009",
 				type: 'item',
-				icon: "minecraft:iron_nugget",
-				item: {item: "minecraft:iron_nugget", count: 16}
+				item: {id: "minecraft:iron_nugget", count: 16}
 			}
 			]
 		},
 		{
 			id: "000000000000000D",
-			title: "Ça tourne !",
-			icon: "create:cogwheel",
 			x: 2.0,
 			y: 0.0,
-			subtitle: "Le premier maillon de la transmission",
-			description: [
-				"Les rouages transmettent la rotation d'un axe à un autre.",
-				"Pose un rouage contre un autre pour voir la rotation se propager visuellement."
-			],
 			dependencies: [
 				"000000000000000A"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000000B",
 				type: 'item',
-				title: "Fabriquer des rouages",
-				icon: "create:cogwheel",
-				item: "create:cogwheel",
-				count: 4,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:cogwheel"},
+				count: 4L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000000C",
 				type: 'xp',
-				count: 15
+				xp: 15
 			}
 			]
 		},
 		{
 			id: "0000000000000010",
-			title: "Les grands rouages",
-			icon: "create:large_cogwheel",
 			x: 3.0,
 			y: -1.5,
-			subtitle: "Changer le rapport de vitesse",
-			description: [
-				"Un grand rouage accolé à un petit inverse le rapport de vitesse : grand vers petit = accélération.",
-				"La vitesse de rotation (RPM) est cruciale pour toutes les machines de Create."
-			],
 			dependencies: [
 				"000000000000000D"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000000E",
 				type: 'item',
-				title: "Fabriquer de grands rouages",
-				icon: "create:large_cogwheel",
-				item: "create:large_cogwheel",
-				count: 2,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:large_cogwheel"},
+				count: 2L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000000F",
 				type: 'xp',
-				count: 15
+				xp: 15
 			}
 			]
 		},
 		{
 			id: "0000000000000013",
-			title: "Transmettre la puissance",
-			icon: "create:shaft",
 			x: 3.0,
 			y: 1.5,
-			subtitle: "Acheminer la rotation loin de la source",
-			description: [
-				"Les arbres (shafts) prolongent la rotation en ligne droite.",
-				"Utilise des boîtes de vitesses (gearbox) plus tard pour les déviations et la direction."
-			],
 			dependencies: [
 				"000000000000000D"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000011",
 				type: 'item',
-				title: "Fabriquer des arbres de transmission",
-				icon: "create:shaft",
-				item: "create:shaft",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:shaft"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000012",
 				type: 'xp',
-				count: 15
+				xp: 15
 			}
 			]
 		},
 		{
 			id: "0000000000000017",
-			title: "La roue hydraulique",
-			icon: "create:water_wheel",
 			x: 4.0,
 			y: 0.0,
-			subtitle: "Ta première source d'énergie mécanique",
-			description: [
-				"Place la roue dans un courant d'eau (au moins 2 blocs d'eau qui coule).",
-				"Alimente ensuite tes arbres et rouages avec cette rotation."
-			],
 			dependencies: [
 				"0000000000000013"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000014",
 				type: 'item',
-				title: "Fabriquer une roue hydraulique",
-				icon: "create:water_wheel",
-				item: "create:water_wheel",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:water_wheel"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000015",
 				type: 'xp',
-				count: 20
+				xp: 20
 			},
 			{
 				id: "0000000000000016",
 				type: 'item',
-				icon: "minecraft:water_bucket",
-				item: {item: "minecraft:water_bucket", count: 2}
+				item: {id: "minecraft:water_bucket", count: 2}
 			}
 			]
 		},
 		{
 			id: "000000000000001A",
-			title: "Un moulin, et ça moud",
-			icon: "create:millstone",
 			x: 5.0,
 			y: 0.0,
-			subtitle: "La première machine utile",
-			description: [
-				"Le moulin broie le blé en farine, l'os en farine d'os, la canne en sucre, etc.",
-				"Branche-le sur ta roue hydraulique avec un arbre de transmission."
-			],
 			dependencies: [
 				"0000000000000017"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000018",
 				type: 'item',
-				title: "Fabriquer un moulin à pierre",
-				icon: "create:millstone",
-				item: "create:millstone",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:millstone"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000019",
 				type: 'xp',
-				count: 20
+				xp: 20
 			}
 			]
 		},
 		{
 			id: "000000000000001E",
-			title: "Première production artisanale",
-			icon: "create:wheat_field",
 			x: 6.0,
 			y: 0.0,
-			subtitle: "Tu maîtrises la rotation : la suite t'attend",
-			description: [
-				"Mouds du blé avec ton moulin pour produire 16 farines.",
-				"Chapitre suivant : la presse, le creuset et le malaxeur - le vrai travail industriel commence !"
-			],
+			shape: "circle",
+			size: 1.5,
 			dependencies: [
 				"000000000000001A"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
-			shape: "circle",
-			size: 1.5,
 			tasks: [
 			{
 				id: "000000000000001B",
 				type: 'item',
-				title: "Produire de la farine au moulin",
-				icon: "create:wheat_flour",
-				item: "create:wheat_flour",
-				count: 16,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:wheat_flour"},
+				count: 16L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000001C",
 				type: "loot",
-				table: "0000000000000001"
+				table_id: 1L
 			},
 			{
 				id: "000000000000001D",
 				type: "choice",
-				table: "0000000000000001"
+				table_id: 1L
 			}
 			]
 		}

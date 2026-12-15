@@ -1,0 +1,21 @@
+{
+	version: 13,
+	default_reward_team: false,
+	default_consume_items: false,
+	default_autoclaim_rewards: 'disabled',
+	default_quest_shape: '',
+	default_quest_disable_jei: false,
+	emergency_items_cooldown: 300,
+	drop_loot_crates: false,
+	disable_gui: false,
+	grid_scale: 0.5d,
+	pause_game: false,
+	lock_message: '',
+	progression_mode: '',
+	detection_delay: 0,
+	show_lock_icons: true,
+	drop_book_on_death: false,
+	hide_excluded_quests: false,
+	fallback_locale: 'en_us',
+	verify_on_load: false
+}

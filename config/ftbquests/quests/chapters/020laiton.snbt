@@ -1,464 +1,293 @@
 {
 	id: "00000000000003EA",
-	title: "L'Âge du Laiton",
-	icon: "create:brass_ingot",
-	subtitle: "Assemblage séquencé, bras mécaniques, fluides, vapeur et trains.",
-	description: [
-		"Les machines avancées de Create : tu passes de l'artisan à l'industriel."
-	],
-	visibility: 'NORMAL',
-	default_hide_dependency_lines: false,
+	filename: "020laiton",
+	order_index: 2,
+	icon: {id: "create:brass_ingot"},
 	quests: [
 		{
 			id: "0000000000000045",
-			title: "L'artisan mécanique",
-			icon: "create:mechanical_crafter",
 			x: 0.0,
 			y: 0.0,
-			subtitle: "Le crafting automatisé",
-			description: [
-				"Dispose les artisans en mur ou en anneau, place ton schéma, et le crafting s'exécute en rotation.",
-				"Indispensable pour l'assemblage séquencé des mécanismes."
-			],
 			dependencies: [
 				"0000000000000041"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000042",
 				type: 'item',
-				title: "Fabriquer des artisans mécaniques",
-				icon: "create:mechanical_crafter",
-				item: "create:mechanical_crafter",
-				count: 3,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:mechanical_crafter"},
+				count: 3L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000043",
 				type: 'xp',
-				count: 30
+				xp: 30
 			},
 			{
 				id: "0000000000000044",
 				type: 'item',
-				icon: "create:brass_ingot",
-				item: {item: "create:brass_ingot", count: 8}
+				item: {id: "create:brass_ingot", count: 8}
 			}
 			]
 		},
 		{
 			id: "0000000000000049",
-			title: "Assemblage séquencé",
-			icon: "create:precision_mechanism",
 			x: 1.0,
 			y: -1.5,
-			subtitle: "Le composant le plus précieux",
-			description: [
-				"Le mécanisme de précision s'obtient par assemblage séquencé sur une ceinture : plaque de laiton, rai d'andésite, ailier de rotation, plaque d'or.",
-				"Regarde la recette dans EMI pour l'ordre exact des étapes."
-			],
 			dependencies: [
 				"0000000000000045"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000046",
 				type: 'item',
-				title: "Assembler 3 mécanismes de précision",
-				icon: "create:precision_mechanism",
-				item: "create:precision_mechanism",
-				count: 3,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:precision_mechanism"},
+				count: 3L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000047",
 				type: 'xp',
-				count: 50
+				xp: 50
 			},
 			{
 				id: "0000000000000048",
 				type: 'item',
-				icon: "minecraft:gold_ingot",
-				item: {item: "minecraft:gold_ingot", count: 8}
+				item: {id: "minecraft:gold_ingot", count: 8}
 			}
 			]
 		},
 		{
 			id: "000000000000004C",
-			title: "Le bras automate",
-			icon: "create:mechanical_arm",
 			x: 2.0,
 			y: 0.0,
-			subtitle: "La main d'œuvre infatigable",
-			description: [
-				"Le bras déplace les items entre inventaires, dépôts et ceintures sur une zone de travail.",
-				"Configure ses entrées/sorties avec le clic droit."
-			],
 			dependencies: [
 				"0000000000000049"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000004A",
 				type: 'item',
-				title: "Fabriquer un bras mécanique",
-				icon: "create:mechanical_arm",
-				item: "create:mechanical_arm",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:mechanical_arm"}
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000004B",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "0000000000000050",
-			title: "Le déployeur",
-			icon: "create:deployer",
 			x: 2.0,
 			y: -3.0,
-			subtitle: "Des mains mécaniques",
-			description: [
-				"Le déployeur utilise l'objet qu'on lui donne : piocher, placer, tondre, nourrir, faire du crafting sur la ceinture.",
-				"Combinaison redoutable avec le bras mécanique."
-			],
 			dependencies: [
 				"0000000000000049"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000004D",
 				type: 'item',
-				title: "Fabriquer un déployeur",
-				icon: "create:deployer",
-				item: "create:deployer",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:deployer"}
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000004E",
 				type: 'xp',
-				count: 40
+				xp: 40
 			},
 			{
 				id: "000000000000004F",
 				type: 'item',
-				icon: "minecraft:diamond",
-				item: {item: "minecraft:diamond", count: 2}
+				item: {id: "minecraft:diamond", count: 2}
 			}
 			]
 		},
 		{
 			id: "0000000000000054",
-			title: "Le réseau de fluides",
-			icon: "create:fluid_pipe",
 			x: 3.0,
 			y: 0.0,
-			subtitle: "L'eau, la lave et le reste",
-			description: [
-				"Les tuyaux créent un réseau dynamique : relie deux réservoirs et observe.",
-				"Les réservoirs de grande taille servent aussi de chaudières à vapeur."
-			],
 			dependencies: [
 				"000000000000004C"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000051",
 				type: 'item',
-				title: "Fabriquer des tuyaux de fluide",
-				icon: "create:fluid_pipe",
-				item: "create:fluid_pipe",
-				count: 16,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:fluid_pipe"},
+				count: 16L
 			},
 			{
 				id: "0000000000000052",
 				type: 'item',
-				title: "Fabriquer un réservoir de fluide",
-				icon: "create:fluid_tank",
-				item: "create:fluid_tank",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:fluid_tank"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000053",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "0000000000000058",
-			title: "Le spout et le drain",
-			icon: "create:spout",
 			x: 4.0,
 			y: -1.5,
-			subtitle: "Remplir et vider automatiquement",
-			description: [
-				"Le spout remplit les seaux et bidons sous lui ; l'égouttoir les vide.",
-				"C'est la base des chaînes de lavage et de remplissage automatiques."
-			],
 			dependencies: [
 				"0000000000000054",
 				"0000000000000050"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000055",
 				type: 'item',
-				title: "Fabriquer un distributeur de fluide",
-				icon: "create:spout",
-				item: "create:spout",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:spout"}
 			},
 			{
 				id: "0000000000000056",
 				type: 'item',
-				title: "Fabriquer un égouttoir",
-				icon: "create:item_drain",
-				item: "create:item_drain",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:item_drain"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000057",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "000000000000005D",
-			title: "La chaudière à vapeur",
-			icon: "create:steam_engine",
 			x: 5.0,
 			y: 0.0,
-			subtitle: "Une puissance nouvelle",
-			description: [
-				"Monte une chaudière : réservoir d'eau + feu (brûleur à blaze) + moteur à vapeur accroché.",
-				"La vapeur fournit bien plus de SU qu'une simple roue hydraulique."
-			],
 			dependencies: [
 				"0000000000000054",
 				"000000000000002C"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000059",
 				type: 'item',
-				title: "Fabriquer un moteur à vapeur",
-				icon: "create:steam_engine",
-				item: "create:steam_engine",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:steam_engine"}
 			},
 			{
 				id: "000000000000005A",
 				type: 'item',
-				title: "Fabriquer une pompe mécanique",
-				icon: "create:mechanical_pump",
-				item: "create:mechanical_pump",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:mechanical_pump"}
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000005B",
 				type: 'xp',
-				count: 50
+				xp: 50
 			},
 			{
 				id: "000000000000005C",
 				type: 'item',
-				icon: "create:flywheel",
-				item: {item: "create:flywheel"}
+				item: {id: "create:flywheel"}
 			}
 			]
 		},
 		{
 			id: "0000000000000061",
-			title: "La vitesse sous contrôle",
-			icon: "create:rotation_speed_controller",
 			x: 6.0,
 			y: -1.5,
-			subtitle: "Le réglage fin",
-			description: [
-				"Le contrôleur de vitesse ajuste les RPM à la volée, parfait pour les machines sensibles.",
-				"Le volant d'inertie adoucit les pics de charge du moteur à vapeur."
-			],
 			dependencies: [
 				"000000000000005D"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000005E",
 				type: 'item',
-				title: "Fabriquer un contrôleur de vitesse",
-				icon: "create:rotation_speed_controller",
-				item: "create:rotation_speed_controller",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:rotation_speed_controller"}
 			},
 			{
 				id: "000000000000005F",
 				type: 'item',
-				title: "Fabriquer un volant d'inertie",
-				icon: "create:flywheel",
-				item: "create:flywheel",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:flywheel"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000060",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "0000000000000067",
-			title: "Le chemin de fer",
-			icon: "create:track",
 			x: 6.0,
 			y: 1.5,
-			subtitle: "La logistique ferroviaire",
-			description: [
-				"Fabrique un châssis ferroviaire (railway casing) puis assemble ta première locomotive.",
-				"Relie des gares, programme des horaires : le fret traverse désormais ta base."
-			],
 			dependencies: [
 				"0000000000000061"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000062",
 				type: 'item',
-				title: "Poser des rails",
-				icon: "create:track",
-				item: "create:track",
-				count: 64,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:track"},
+				count: 64L
 			},
 			{
 				id: "0000000000000063",
 				type: 'item',
-				title: "Fabriquer une gare",
-				icon: "create:train_station",
-				item: "create:train_station",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:train_station"}
 			},
 			{
 				id: "0000000000000064",
 				type: 'item',
-				title: "Fabriquer des commandes de train",
-				icon: "create:train_controls",
-				item: "create:train_controls",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:train_controls"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000065",
 				type: 'xp',
-				count: 60
+				xp: 60
 			},
 			{
 				id: "0000000000000066",
 				type: "loot",
-				table: "0000000000000001"
+				table_id: 1L
 			}
 			]
 		},
 		{
 			id: "000000000000006B",
-			title: "Passerelle : l'ère industrielle",
-			icon: "create:railway_casing",
 			x: 7.0,
 			y: 0.0,
-			subtitle: "Deux chapitres débloqués",
-			description: [
-				"Machines séquencées, bras, fluides, vapeur et trains : tu es prêt pour l'industrie lourde.",
-				"Les chapitres « L'Ère Industrielle » et « Logistique et Stockage » sont ouverts."
-			],
+			shape: "circle",
+			size: 1.5,
 			dependencies: [
 				"0000000000000067"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
-			shape: "circle",
-			size: 1.5,
 			tasks: [
 			{
 				id: "0000000000000068",
-				type: 'checkmark',
-				title: "Valider l'âge du laiton avancé"
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000069",
 				type: "loot",
-				table: "0000000000000002"
+				table_id: 2L
 			},
 			{
 				id: "000000000000006A",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		}

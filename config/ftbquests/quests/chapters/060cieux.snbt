@@ -1,271 +1,179 @@
 {
 	id: "00000000000003EE",
-	title: "Vers les Cieux",
-	icon: "create:propeller",
-	subtitle: "Physique dynamique, dirigeables, chunk loaders mobiles et l'usine volante.",
-	description: [
-		"Le chapitre final : ton industrie quitte le sol."
-	],
-	visibility: 'NORMAL',
-	default_hide_dependency_lines: false,
+	filename: "060cieux",
+	order_index: 6,
+	icon: {id: "create:propeller"},
 	quests: [
 		{
 			id: "00000000000000CA",
-			title: "Le palier physique",
-			icon: "create_aeronautics:physics_bearing",
 			x: 0.0,
 			y: 0.0,
-			subtitle: "La physique s'invite dans Create",
-			description: [
-				"Le palier physique de Create Aeronautics anime des structures avec une vraie physique et une collision dynamique.",
-				"Monte une plateforme rotative pour comprendre son fonctionnement."
-			],
 			dependencies: [
 				"00000000000000C7"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "00000000000000C8",
 				type: 'item',
-				title: "Fabriquer un palier physique",
-				icon: "create_aeronautics:physics_bearing",
-				item: "create_aeronautics:physics_bearing",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create_aeronautics:physics_bearing"}
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000C9",
 				type: 'xp',
-				count: 60
+				xp: 60
 			}
 			]
 		},
 		{
 			id: "00000000000000CE",
-			title: "Le vol du siècle",
-			icon: "create_aeronautics:airship",
 			x: 1.0,
 			y: -1.5,
-			subtitle: "Ton premier aéronef",
-			description: [
-				"Construis la structure de ton dirigeable avec les blocs ballon d'Aeronautics, puis fais-le flotter.",
-				"Transporte machines et passagers au-dessus de ton empire."
-			],
 			dependencies: [
 				"00000000000000CA"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "00000000000000CB",
 				type: 'item',
-				title: "Fabriquer le matériel de dirigeable",
-				icon: "create_aeronautics:airship",
-				item: "create_aeronautics:airship",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create_aeronautics:airship"}
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000CC",
 				type: 'xp',
-				count: 80
+				xp: 80
 			},
 			{
 				id: "00000000000000CD",
 				type: 'item',
-				icon: "minecraft:elytra",
-				item: {item: "minecraft:elytra"}
+				item: {id: "minecraft:elytra"}
 			}
 			]
 		},
 		{
 			id: "00000000000000D1",
-			title: "Le chargeur de chunks ambulant",
-			icon: "create_power_loader:chunk_loader",
 			x: 2.0,
 			y: 0.0,
-			subtitle: "Ton usine travaille sans toi",
-			description: [
-				"Le chunk loader de Create Power Loader garde les chunks chargés, même monté sur une contraption.",
-				"Fixe-le à un wagon ou à ton dirigeable pour garder la chaîne logistique active."
-			],
 			dependencies: [
 				"00000000000000CE"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "00000000000000CF",
 				type: 'item',
-				title: "Fabriquer un chunk loader",
-				icon: "create_power_loader:chunk_loader",
-				item: "create_power_loader:chunk_loader",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create_power_loader:chunk_loader"}
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000D0",
 				type: 'xp',
-				count: 60
+				xp: 60
 			}
 			]
 		},
 		{
 			id: "00000000000000D5",
-			title: "Le générateur de grille",
-			icon: "create_power_loader:grid_generator",
 			x: 3.0,
 			y: -1.5,
-			subtitle: "Un réseau de chunks maîtrisé",
-			description: [
-				"Le générateur de grille délimite les chunks chargés autour de tes contraptions mobiles.",
-				"Configure sa zone pour optimiser le serveur tout en couvrant ta chaîne de production."
-			],
 			dependencies: [
 				"00000000000000D1"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "00000000000000D2",
 				type: 'item',
-				title: "Fabriquer un générateur de grille",
-				icon: "create_power_loader:grid_generator",
-				item: "create_power_loader:grid_generator",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create_power_loader:grid_generator"}
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000D3",
 				type: 'xp',
-				count: 60
+				xp: 60
 			},
 			{
 				id: "00000000000000D4",
 				type: "loot",
-				table: "0000000000000001"
+				table_id: 1L
 			}
 			]
 		},
 		{
 			id: "00000000000000DA",
-			title: "L'usine volante",
-			icon: "create:propeller",
 			x: 4.0,
 			y: 0.0,
-			subtitle: "Le rêve d'ingénieur",
-			description: [
-				"Monte un dirigeable équipé d'une chaudière, d'un bras, de tiroirs et d'un chargeur de chunks.",
-				"Fais tourner la production complète pendant le vol : c'est l'apothéose du pack."
-			],
 			dependencies: [
 				"00000000000000D5"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "00000000000000D6",
 				type: 'item',
-				title: "Fabriquer des hélices",
-				icon: "create:propeller",
-				item: "create:propeller",
-				count: 4,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:propeller"},
+				count: 4L
 			},
 			{
 				id: "00000000000000D7",
-				type: 'checkmark',
-				title: "Voler avec une usine complète à bord"
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000D8",
 				type: 'xp',
-				count: 80
+				xp: 80
 			},
 			{
 				id: "00000000000000D9",
 				type: "loot",
-				table: "0000000000000002"
+				table_id: 2L
 			}
 			]
 		},
 		{
 			id: "00000000000000E1",
-			title: "Maître de l'industrie",
-			icon: "minecraft:nether_star",
 			x: 5.0,
 			y: 0.0,
-			subtitle: "Le trophée final",
-			description: [
-				"De l'andésite au dirigeable à réacteur : tu as tout construit.",
-				"Cette quête est la pierre angulaire de ton empire. Fierté d'ingénieur garantie."
-			],
+			shape: "gear",
+			size: 1.8,
 			dependencies: [
 				"00000000000000DA"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
-			shape: "gear",
-			size: 1.8,
 			tasks: [
 			{
 				id: "00000000000000DB",
 				type: 'item',
-				title: "Fabriquer un lingot de netherite",
-				icon: "minecraft:netherite_ingot",
-				item: "minecraft:netherite_ingot",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "minecraft:netherite_ingot"}
 			},
 			{
 				id: "00000000000000DC",
-				type: 'checkmark',
-				title: "Terminer la progression"
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "00000000000000DD",
 				type: "loot",
-				table: "0000000000000002"
+				table_id: 2L
 			},
 			{
 				id: "00000000000000DE",
 				type: "choice",
-				table: "0000000000000002"
+				table_id: 2L
 			},
 			{
 				id: "00000000000000DF",
 				type: 'xp',
-				count: 100
+				xp: 100
 			},
 			{
 				id: "00000000000000E0",
 				type: 'item',
-				icon: "minecraft:dragon_egg",
-				item: {item: "minecraft:dragon_egg"}
+				item: {id: "minecraft:dragon_egg"}
 			}
 			]
 		}

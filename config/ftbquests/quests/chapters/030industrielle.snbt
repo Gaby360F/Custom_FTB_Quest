@@ -1,395 +1,259 @@
 {
 	id: "00000000000003EB",
-	title: "L'Ère Industrielle",
-	icon: "tfmg:steel_ingot",
-	subtitle: "Cokerie, acier, béton, moteurs à combustion et pétrole avec The Factory Must Grow.",
-	description: [
-		"L'industrie lourde : acier, béton, pétrole et énergie fossile."
-	],
-	visibility: 'NORMAL',
-	default_hide_dependency_lines: false,
+	filename: "030industrielle",
+	order_index: 3,
+	icon: {id: "tfmg:steel_ingot"},
 	quests: [
 		{
 			id: "000000000000006F",
-			title: "La cokerie",
-			icon: "tfmg:coal_coke",
 			x: 0.0,
 			y: 0.0,
-			subtitle: "Le charbon devient du coke",
-			description: [
-				"Construis la cokerie (coke oven) : une structure 3x3x3 en blocs de coke oven.",
-				"Elle transforme le charbon en coke, un combustible bien plus dense, et produit de la créosote."
-			],
 			dependencies: [
 				"000000000000006B"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000006C",
 				type: 'item',
-				title: "Produire du coke de houille",
-				icon: "tfmg:coal_coke",
-				item: "tfmg:coal_coke",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:coal_coke"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000006D",
 				type: 'xp',
-				count: 40
+				xp: 40
 			},
 			{
 				id: "000000000000006E",
 				type: 'item',
-				icon: "minecraft:coal",
-				item: {item: "minecraft:coal", count: 32}
+				item: {id: "minecraft:coal", count: 32}
 			}
 			]
 		},
 		{
 			id: "0000000000000072",
-			title: "La créosote",
-			icon: "tfmg:creosote_bucket",
 			x: 1.0,
 			y: -1.5,
-			subtitle: "Le sous-produit qui sert",
-			description: [
-				"Récupère la créosote produite par la cokerie dans un bidon ou un réservoir.",
-				"Elle sert au traitement du bois et à la construction de l'industrie."
-			],
 			dependencies: [
 				"000000000000006F"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000070",
 				type: 'fluid',
-				title: "Collecter de la créosote",
-				icon: "tfmg:creosote_bucket",
-				fluid: "tfmg:creosote",
-				amount: 1000
+				fluid: {Fluid: "tfmg:creosote", Amount: 1000}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000071",
 				type: 'xp',
-				count: 30
+				xp: 30
 			}
 			]
 		},
 		{
 			id: "0000000000000075",
-			title: "Le fer industriel",
-			icon: "tfmg:industrial_iron_block",
 			x: 1.0,
 			y: 1.5,
-			subtitle: "Du fer qui tient bon",
-			description: [
-				"Le fer industriel est la structure de base des machines lourdes TFMG.",
-				"Combine du fer avec de la créosote selon la recette d'EMI."
-			],
 			dependencies: [
 				"0000000000000072"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000073",
 				type: 'item',
-				title: "Fabriquer des blocs de fer industriel",
-				icon: "tfmg:industrial_iron_block",
-				item: "tfmg:industrial_iron_block",
-				count: 4,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:industrial_iron_block"},
+				count: 4L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000074",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "0000000000000079",
-			title: "L'acier, roi des métaux",
-			icon: "tfmg:steel_ingot",
 			x: 2.0,
 			y: 0.0,
-			subtitle: "Le haut fourneau entre en scène",
-			description: [
-				"Construis le haut fourneau (blast furnace) de TFMG, un grand multiblock en fer industriel.",
-				"Alimente-le en coke et en air chaud pour convertir le fer en acier."
-			],
 			dependencies: [
 				"0000000000000075"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000076",
 				type: 'item',
-				title: "Produire de l'acier",
-				icon: "tfmg:steel_ingot",
-				item: "tfmg:steel_ingot",
-				count: 16,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:steel_ingot"},
+				count: 16L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000077",
 				type: 'xp',
-				count: 60
+				xp: 60
 			},
 			{
 				id: "0000000000000078",
 				type: 'item',
-				icon: "minecraft:diamond",
-				item: {item: "minecraft:diamond", count: 3}
+				item: {id: "minecraft:diamond", count: 3}
 			}
 			]
 		},
 		{
 			id: "000000000000007C",
-			title: "Le revêtement d'acier",
-			icon: "tfmg:steel_casing",
 			x: 3.0,
 			y: 0.0,
-			subtitle: "L'ossature de l'usine",
-			description: [
-				"Les blocs d'acier structurent toutes les machines TFMG avancées.",
-				"Prévois-en beaucoup pour les moteurs et les raffineries."
-			],
 			dependencies: [
 				"0000000000000079"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000007A",
 				type: 'item',
-				title: "Fabriquer des blocs d'acier",
-				icon: "tfmg:steel_casing",
-				item: "tfmg:steel_casing",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:steel_casing"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000007B",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "000000000000007F",
-			title: "Béton armé",
-			icon: "tfmg:rebar",
 			x: 4.0,
 			y: -1.5,
-			subtitle: "La construction moderne",
-			description: [
-				"Les barres d'armature permettent de couler du béton armé, quasi indestructible.",
-				"Idéal pour les fondations de ton complexe industriel."
-			],
 			dependencies: [
 				"000000000000007C"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000007D",
 				type: 'item',
-				title: "Fabriquer des barres d'armature",
-				icon: "tfmg:rebar",
-				item: "tfmg:rebar",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:rebar"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000007E",
 				type: 'xp',
-				count: 40
+				xp: 40
 			}
 			]
 		},
 		{
 			id: "0000000000000082",
-			title: "Le moteur à combustion",
-			icon: "tfmg:combustion_engine",
 			x: 4.0,
 			y: 1.5,
-			subtitle: "Une énergie féroce",
-			description: [
-				"Le moteur à combustion brûle du gaz ou du carburant pour générer une rotation énorme.",
-				"Alimente-le en carburant et refroidis-le, il chauffe vite !"
-			],
 			dependencies: [
 				"000000000000007C"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000080",
 				type: 'item',
-				title: "Fabriquer un moteur à combustion",
-				icon: "tfmg:combustion_engine",
-				item: "tfmg:combustion_engine",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:combustion_engine"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000081",
 				type: 'xp',
-				count: 50
+				xp: 50
 			}
 			]
 		},
 		{
 			id: "0000000000000086",
-			title: "Or noir",
-			icon: "tfmg:pumpjack",
 			x: 5.0,
 			y: 0.0,
-			subtitle: "Le pétrole change tout",
-			description: [
-				"Trouve les gisements de pétrole (lacs noirs en surface), puis installe une pompe pétrolière.",
-				"Envoie le brut vers une tour de raffinage pour obtenir essence, carburant et lubrifiant."
-			],
 			dependencies: [
 				"0000000000000082"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000083",
 				type: 'item',
-				title: "Fabriquer une pompe pétrolière",
-				icon: "tfmg:pumpjack",
-				item: "tfmg:pumpjack",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:pumpjack"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000084",
 				type: 'xp',
-				count: 60
+				xp: 60
 			},
 			{
 				id: "0000000000000085",
 				type: "loot",
-				table: "0000000000000001"
+				table_id: 1L
 			}
 			]
 		},
 		{
 			id: "000000000000008A",
-			title: "Ciment et béton",
-			icon: "tfmg:concrete",
 			x: 5.0,
 			y: -3.0,
-			subtitle: "L'usine sort de terre",
-			description: [
-				"Fabrique du ciment puis coule du béton TFMG pour tes bâtiments industriels.",
-				"Le béton se peint et se polit : construis une vraie cité usinière."
-			],
 			dependencies: [
 				"000000000000007F"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000087",
 				type: 'item',
-				title: "Produire du béton",
-				icon: "tfmg:concrete",
-				item: "tfmg:concrete",
-				count: 16,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "tfmg:concrete"},
+				count: 16L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000088",
 				type: 'xp',
-				count: 40
+				xp: 40
 			},
 			{
 				id: "0000000000000089",
 				type: 'item',
-				icon: "minecraft:emerald",
-				item: {item: "minecraft:emerald", count: 8}
+				item: {id: "minecraft:emerald", count: 8}
 			}
 			]
 		},
 		{
 			id: "000000000000008E",
-			title: "Passerelle : le futur est électrique",
-			icon: "tfmg:steel_ingot",
 			x: 6.0,
 			y: 0.0,
-			subtitle: "Chapitre suivant débloqué",
-			description: [
-				"Coke, acier, pétrole, béton : ton complexe industriel est lancé.",
-				"Le chapitre « L'Électrification » est ouvert : moteurs et alternateurs t'attendent."
-			],
+			shape: "circle",
+			size: 1.5,
 			dependencies: [
 				"0000000000000086",
 				"000000000000008A"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
-			shape: "circle",
-			size: 1.5,
 			tasks: [
 			{
 				id: "000000000000008B",
-				type: 'checkmark',
-				title: "Valider l'ère industrielle"
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000008C",
 				type: "loot",
-				table: "0000000000000002"
+				table_id: 2L
 			},
 			{
 				id: "000000000000008D",
 				type: 'xp',
-				count: 50
+				xp: 50
 			}
 			]
 		}

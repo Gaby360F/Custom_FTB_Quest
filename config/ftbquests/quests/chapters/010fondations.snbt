@@ -1,398 +1,259 @@
 {
 	id: "00000000000003E9",
-	title: "Les Fondations Mécaniques",
-	icon: "create:shaft",
-	subtitle: "Presse, creuset, malaxeur, broyage et les premiers lingots de laiton.",
-	description: [
-		"Toutes les machines de base de Create : la chaîne classique andésite -> laiton."
-	],
-	visibility: 'NORMAL',
-	default_hide_dependency_lines: false,
+	filename: "010fondations",
+	order_index: 1,
+	icon: {id: "create:shaft"},
 	quests: [
 		{
 			id: "0000000000000022",
-			title: "La presse mécanique",
-			icon: "create:mechanical_press",
 			x: 0.0,
 			y: 0.0,
-			subtitle: "Transformer, compacter, emballer",
-			description: [
-				"La presse aplatie les lingots en plaques et compacte les blocs.",
-				"Place-la au-dessus d'un dépôt (depot) et alimente-la en rotation."
-			],
 			dependencies: [
 				"000000000000001E"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000001F",
 				type: 'item',
-				title: "Fabriquer une presse mécanique",
-				icon: "create:mechanical_press",
-				item: "create:mechanical_press",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:mechanical_press"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000020",
 				type: 'xp',
-				count: 20
+				xp: 20
 			},
 			{
 				id: "0000000000000021",
 				type: 'item',
-				icon: "minecraft:iron_ingot",
-				item: {item: "minecraft:iron_ingot", count: 8}
+				item: {id: "minecraft:iron_ingot", count: 8}
 			}
 			]
 		},
 		{
 			id: "0000000000000025",
-			title: "Le creuset mécanique",
-			icon: "create:basin",
 			x: 1.0,
 			y: -1.5,
-			subtitle: "Le cœur des mélanges Create",
-			description: [
-				"Le creuset (basin) accueille les recettes du malaxeur, de la presse et du compresseur.",
-				"Tu en utiliseras des dizaines dans tes chaînes de production."
-			],
 			dependencies: [
 				"0000000000000022"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000023",
 				type: 'item',
-				title: "Fabriquer des creusets mécaniques",
-				icon: "create:basin",
-				item: "create:basin",
-				count: 2,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:basin"},
+				count: 2L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000024",
 				type: 'xp',
-				count: 20
+				xp: 20
 			}
 			]
 		},
 		{
 			id: "0000000000000028",
-			title: "Le malaxeur mécanique",
-			icon: "create:mechanical_mixer",
 			x: 2.0,
 			y: 0.0,
-			subtitle: "Mélanger sans GUI",
-			description: [
-				"Place le malaxeur au-dessus d'un creuset, avec un espace d'un bloc.",
-				"Il remplace le crafting à la main pour de nombreuses recettes mélangées."
-			],
 			dependencies: [
 				"0000000000000025"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000026",
 				type: 'item',
-				title: "Fabriquer un malaxeur mécanique",
-				icon: "create:mechanical_mixer",
-				item: "create:mechanical_mixer",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:mechanical_mixer"}
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000027",
 				type: 'xp',
-				count: 25
+				xp: 25
 			}
 			]
 		},
 		{
 			id: "000000000000002C",
-			title: "Le brûleur à blaze",
-			icon: "create:blaze_burner",
 			x: 3.0,
 			y: -1.5,
-			subtitle: "La chaleur nécessaire aux fusions",
-			description: [
-				"Va au Nether récupérer des tiges de blaze, puis fabrique le brûleur.",
-				"Alimente-le avec de la poudre à canon : il chauffe les creusets pour les fusions."
-			],
 			dependencies: [
 				"0000000000000028"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000029",
 				type: 'item',
-				title: "Fabriquer un brûleur à blaze",
-				icon: "create:blaze_burner",
-				item: "create:blaze_burner",
-				count: 1,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:blaze_burner"}
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000002A",
 				type: 'xp',
-				count: 30
+				xp: 30
 			},
 			{
 				id: "000000000000002B",
 				type: 'item',
-				icon: "minecraft:blaze_rod",
-				item: {item: "minecraft:blaze_rod", count: 4}
+				item: {id: "minecraft:blaze_rod", count: 4}
 			}
 			]
 		},
 		{
 			id: "000000000000002F",
-			title: "Les roues d'écrasement",
-			icon: "create:crushing_wheel",
 			x: 3.0,
 			y: 1.5,
-			subtitle: "Le broyage industriel",
-			description: [
-				"Place deux roues face à face à un bloc d'écart pour broyer minerais et blocs.",
-				"Bonus : broyer des minerais rapporte plus qu'un four classique !"
-			],
 			dependencies: [
 				"0000000000000028"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000002D",
 				type: 'item',
-				title: "Fabriquer deux roues d'écrasement",
-				icon: "create:crushing_wheel",
-				item: "create:crushing_wheel",
-				count: 2,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:crushing_wheel"},
+				count: 2L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000002E",
 				type: 'xp',
-				count: 30
+				xp: 30
 			}
 			]
 		},
 		{
 			id: "0000000000000033",
-			title: "Minerais broyés",
-			icon: "create:crushed_raw_iron",
 			x: 4.0,
 			y: 1.5,
-			subtitle: "Doubler la production de fer",
-			description: [
-				"Écrase du minerai de fer brut pour obtenir du minerai broyé.",
-				"Fais-le cuire ensuite en lingots : tu obtiens un rendement supérieur."
-			],
 			dependencies: [
 				"000000000000002F"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000030",
 				type: 'item',
-				title: "Obtenir du minerai de fer broyé",
-				icon: "create:crushed_raw_iron",
-				item: "create:crushed_raw_iron",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:crushed_raw_iron"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000031",
 				type: 'xp',
-				count: 25
+				xp: 25
 			},
 			{
 				id: "0000000000000032",
 				type: 'item',
-				icon: "minecraft:coal",
-				item: {item: "minecraft:coal", count: 16}
+				item: {id: "minecraft:coal", count: 16}
 			}
 			]
 		},
 		{
 			id: "0000000000000036",
-			title: "Des plaques bien lisses",
-			icon: "create:iron_sheet",
 			x: 4.0,
 			y: -1.5,
-			subtitle: "La presse à l'œuvre",
-			description: [
-				"Presse 8 lingots de fer en plaques sur un dépôt.",
-				"Les plaques servent à presque toutes les machines avancées."
-			],
 			dependencies: [
 				"0000000000000022"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000034",
 				type: 'item',
-				title: "Presser des plaques de fer",
-				icon: "create:iron_sheet",
-				item: "create:iron_sheet",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:iron_sheet"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000035",
 				type: 'xp',
-				count: 25
+				xp: 25
 			}
 			]
 		},
 		{
 			id: "0000000000000039",
-			title: "Zinc, mon ami",
-			icon: "create:zinc_ingot",
 			x: 5.0,
 			y: 0.0,
-			subtitle: "Le métal des âges avancés",
-			description: [
-				"Trouve du minerai de zinc (généré sous les couches moyennes) et fais-le fondre.",
-				"Le zinc est la moitié de l'alliage le plus important du jeu : le laiton."
-			],
 			dependencies: [
 				"0000000000000033"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "0000000000000037",
 				type: 'item',
-				title: "Fondre du zinc",
-				icon: "create:zinc_ingot",
-				item: "create:zinc_ingot",
-				count: 4,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:zinc_ingot"},
+				count: 4L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000038",
 				type: 'xp',
-				count: 25
+				xp: 25
 			}
 			]
 		},
 		{
 			id: "000000000000003D",
-			title: "L'âge du laiton",
-			icon: "create:brass_ingot",
 			x: 6.0,
 			y: 0.0,
-			subtitle: "Cuivre + zinc = laiton",
-			description: [
-				"Dans un creuset sous un malaxeur actif, combine du cuivre et du zinc.",
-				"Le laiton ouvre la porte aux machines logiques, aux bras, aux trains et bien plus."
-			],
 			dependencies: [
 				"0000000000000039",
 				"0000000000000028"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
 			tasks: [
 			{
 				id: "000000000000003A",
 				type: 'item',
-				title: "Mélanger du laiton au creuset",
-				icon: "create:brass_ingot",
-				item: "create:brass_ingot",
-				count: 8,
-				consume_items: false,
-				only_from_crafting: false
+				item: {id: "create:brass_ingot"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000003B",
 				type: 'xp',
-				count: 40
+				xp: 40
 			},
 			{
 				id: "000000000000003C",
 				type: 'item',
-				icon: "minecraft:gold_ingot",
-				item: {item: "minecraft:gold_ingot", count: 4}
+				item: {id: "minecraft:gold_ingot", count: 4}
 			}
 			]
 		},
 		{
 			id: "0000000000000041",
-			title: "Passerelle : l'âge du laiton",
-			icon: "create:brass_ingot",
 			x: 7.0,
 			y: 0.0,
-			subtitle: "Chapitre suivant débloqué",
-			description: [
-				"Bravo ! Tu maîtrises la rotation, la presse, le malaxeur et le laiton.",
-				"Le chapitre « L'Âge du Laiton » est maintenant ouvert : assemblage séquencé, bras mécaniques et vapeur !"
-			],
+			shape: "circle",
+			size: 1.5,
 			dependencies: [
 				"000000000000003D"
 			],
-			hide_dependency_lines: false,
-			dependency_requirement: 'ALL_COMPLETED',
-			shape: "circle",
-			size: 1.5,
 			tasks: [
 			{
 				id: "000000000000003E",
-				type: 'checkmark',
-				title: "Valider l'âge du laiton"
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000003F",
 				type: "loot",
-				table: "0000000000000001"
+				table_id: 1L
 			},
 			{
 				id: "0000000000000040",
 				type: 'xp',
-				count: 30
+				xp: 30
 			}
 			]
 		}
