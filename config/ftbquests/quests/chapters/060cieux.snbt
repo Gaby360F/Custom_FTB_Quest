@@ -5,173 +5,171 @@
 	icon: {id: "create:propeller"},
 	quests: [
 		{
-			id: "00000000000000CA",
+			id: "00000000000000CC",
 			x: 0.0,
 			y: 0.0,
 			dependencies: [
-				"00000000000000C7"
+				"00000000000000C9"
 			],
 			tasks: [
 			{
-				id: "00000000000000C8",
-				type: 'item',
-				item: {id: "create_aeronautics:physics_bearing"}
+				id: "00000000000000CA",
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000C9",
+				id: "00000000000000CB",
 				type: 'xp',
 				xp: 60
 			}
 			]
 		},
 		{
-			id: "00000000000000CE",
+			id: "00000000000000D0",
 			x: 1.0,
 			y: -1.5,
 			dependencies: [
-				"00000000000000CA"
+				"00000000000000CC"
 			],
 			tasks: [
 			{
-				id: "00000000000000CB",
-				type: 'item',
-				item: {id: "create_aeronautics:airship"}
+				id: "00000000000000CD",
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000CC",
+				id: "00000000000000CE",
 				type: 'xp',
 				xp: 80
 			},
 			{
-				id: "00000000000000CD",
+				id: "00000000000000CF",
 				type: 'item',
 				item: {id: "minecraft:elytra"}
 			}
 			]
 		},
 		{
-			id: "00000000000000D1",
+			id: "00000000000000D3",
 			x: 2.0,
 			y: 0.0,
 			dependencies: [
-				"00000000000000CE"
+				"00000000000000D0"
 			],
 			tasks: [
 			{
-				id: "00000000000000CF",
+				id: "00000000000000D1",
 				type: 'item',
 				item: {id: "create_power_loader:chunk_loader"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000D0",
+				id: "00000000000000D2",
 				type: 'xp',
 				xp: 60
 			}
 			]
 		},
 		{
-			id: "00000000000000D5",
+			id: "00000000000000D7",
 			x: 3.0,
 			y: -1.5,
 			dependencies: [
-				"00000000000000D1"
+				"00000000000000D3"
 			],
 			tasks: [
 			{
-				id: "00000000000000D2",
+				id: "00000000000000D4",
 				type: 'item',
 				item: {id: "create_power_loader:grid_generator"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000D3",
+				id: "00000000000000D5",
 				type: 'xp',
 				xp: 60
 			},
 			{
-				id: "00000000000000D4",
+				id: "00000000000000D6",
 				type: "loot",
 				table_id: 1L
 			}
 			]
 		},
 		{
-			id: "00000000000000DA",
+			id: "00000000000000DC",
 			x: 4.0,
 			y: 0.0,
 			dependencies: [
-				"00000000000000D5"
+				"00000000000000D7"
 			],
 			tasks: [
 			{
-				id: "00000000000000D6",
+				id: "00000000000000D8",
 				type: 'item',
 				item: {id: "create:propeller"},
 				count: 4L
 			},
 			{
-				id: "00000000000000D7",
+				id: "00000000000000D9",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000D8",
+				id: "00000000000000DA",
 				type: 'xp',
 				xp: 80
 			},
 			{
-				id: "00000000000000D9",
+				id: "00000000000000DB",
 				type: "loot",
 				table_id: 2L
 			}
 			]
 		},
 		{
-			id: "00000000000000E1",
+			id: "00000000000000E3",
 			x: 5.0,
 			y: 0.0,
 			shape: "gear",
 			size: 1.8,
 			dependencies: [
-				"00000000000000DA"
+				"00000000000000DC"
 			],
 			tasks: [
 			{
-				id: "00000000000000DB",
+				id: "00000000000000DD",
 				type: 'item',
 				item: {id: "minecraft:netherite_ingot"}
 			},
 			{
-				id: "00000000000000DC",
+				id: "00000000000000DE",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000DD",
+				id: "00000000000000DF",
 				type: "loot",
 				table_id: 2L
 			},
 			{
-				id: "00000000000000DE",
+				id: "00000000000000E0",
 				type: "choice",
 				table_id: 2L
 			},
 			{
-				id: "00000000000000DF",
+				id: "00000000000000E1",
 				type: 'xp',
 				xp: 100
 			},
 			{
-				id: "00000000000000E0",
+				id: "00000000000000E2",
 				type: 'item',
 				item: {id: "minecraft:dragon_egg"}
 			}

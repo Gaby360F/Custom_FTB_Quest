@@ -242,12 +242,12 @@
 			{
 				id: "0000000000000063",
 				type: 'item',
-				item: {id: "create:train_station"}
+				item: {id: "create:track_station"}
 			},
 			{
 				id: "0000000000000064",
 				type: 'item',
-				item: {id: "create:train_controls"}
+				item: {id: "create:controls"}
 			}
 			],
 			rewards: [

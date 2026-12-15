@@ -49,17 +49,12 @@ quête des chapitres suivants : impossible de sauter les étapes.
 Récompenses : XP, items, deux tables de butin (`Coffre du bricoleur`,
 `Trésor de l'industriel`) et des récompenses au choix sur les jalons.
 
-## ⚠️ IDs à vérifier en jeu (EMI/JEDI)
+## Correspondance des IDs (vérifiés dans les sources des mods)
 
-Les IDs des addons évoluent selon les versions. Vérifie surtout :
-
-- `create_aeronautics:physics_bearing` et `create_aeronautics:airship` (Aeronautics 0.7)
-- `create_power_loader:chunk_loader` / `grid_generator`
-- `sophisticatedstorage:wooden_chest` et les upgrades de tier
-- `tfmg:creosote`, `tfmg:concrete`, `tfmg:pumpjack`, `tfmg:combustion_engine`
-
-Si un ID diffère, édite la ligne `item:` de la tâche correspondante dans le
-chapitre concerné (ou remplace l'objet de la quête en mode édition).
-
-Note : ta modlist contient deux versions de Create Connected
-(`1.2.4-mc1.20.1` **et** `1.3.4-mc1.21.1`) — ne garde que celle pour 1.21.1.
+- Create 6 : `train_station` → **`create:track_station`**, `train_controls` → **`create:controls`**
+- TFMG 1.2.0 : fer industriel → **`tfmg:cast_iron_block`**, moteur à combustion → **`tfmg:regular_engine`**,
+  pompe pétrolière = multibloc (`pumpjack_base` + `pumpjack_crank` + `pumpjack_hammer`)
+- Create Connected 1.3.x : `item_gate` supprimé → quête remplacée par le **`item_silo`**
+- Sophisticated Storage : coffre en bois = **`sophisticatedstorage:oak_chest`**
+- Create Crafts & Additions : **`createaddition:modular_accumulator`** (l'ancien `accumulator` n'existe plus)
+- Create Aeronautics (closed-source) : quêtes en tâches à cocher, à valider manuellement en jeu

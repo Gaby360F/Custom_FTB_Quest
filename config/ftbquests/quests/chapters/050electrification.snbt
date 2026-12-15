@@ -5,15 +5,15 @@
 	icon: {id: "createaddition:electric_motor"},
 	quests: [
 		{
-			id: "00000000000000AF",
+			id: "00000000000000B1",
 			x: 0.0,
 			y: 0.0,
 			dependencies: [
-				"000000000000008E"
+				"0000000000000090"
 			],
 			tasks: [
 			{
-				id: "00000000000000AD",
+				id: "00000000000000AF",
 				type: 'item',
 				item: {id: "createaddition:copper_wire"},
 				count: 8L
@@ -21,121 +21,121 @@
 			],
 			rewards: [
 			{
-				id: "00000000000000AE",
+				id: "00000000000000B0",
 				type: 'xp',
 				xp: 30
 			}
 			]
 		},
 		{
-			id: "00000000000000B3",
+			id: "00000000000000B5",
 			x: 1.0,
 			y: -1.5,
 			dependencies: [
-				"00000000000000AF"
+				"00000000000000B1"
 			],
 			tasks: [
 			{
-				id: "00000000000000B0",
+				id: "00000000000000B2",
 				type: 'item',
 				item: {id: "createaddition:electric_motor"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000B1",
+				id: "00000000000000B3",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "00000000000000B2",
+				id: "00000000000000B4",
 				type: 'item',
 				item: {id: "minecraft:redstone", count: 32}
 			}
 			]
 		},
 		{
-			id: "00000000000000B7",
+			id: "00000000000000B9",
 			x: 2.0,
 			y: 0.0,
 			dependencies: [
-				"00000000000000B3"
+				"00000000000000B5"
 			],
 			tasks: [
 			{
-				id: "00000000000000B4",
+				id: "00000000000000B6",
 				type: 'item',
 				item: {id: "createaddition:alternator"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000B5",
+				id: "00000000000000B7",
 				type: 'xp',
 				xp: 50
 			},
 			{
-				id: "00000000000000B6",
+				id: "00000000000000B8",
 				type: "loot",
 				table_id: 1L
 			}
 			]
 		},
 		{
-			id: "00000000000000BA",
+			id: "00000000000000BC",
 			x: 3.0,
 			y: 1.5,
 			dependencies: [
-				"00000000000000B7"
+				"00000000000000B9"
 			],
 			tasks: [
 			{
-				id: "00000000000000B8",
+				id: "00000000000000BA",
 				type: 'item',
-				item: {id: "createaddition:accumulator"},
+				item: {id: "createaddition:modular_accumulator"},
 				count: 2L
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000B9",
+				id: "00000000000000BB",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "00000000000000BD",
+			id: "00000000000000BF",
 			x: 3.0,
 			y: -3.0,
 			dependencies: [
-				"00000000000000B3"
+				"00000000000000B5"
 			],
 			tasks: [
 			{
-				id: "00000000000000BB",
+				id: "00000000000000BD",
 				type: 'item',
 				item: {id: "createaddition:rolling_mill"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000BC",
+				id: "00000000000000BE",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "00000000000000C0",
+			id: "00000000000000C2",
 			x: 4.0,
 			y: -1.5,
 			dependencies: [
-				"00000000000000BD"
+				"00000000000000BF"
 			],
 			tasks: [
 			{
-				id: "00000000000000BE",
+				id: "00000000000000C0",
 				type: 'item',
 				item: {id: "createaddition:gold_wire"},
 				count: 8L
@@ -143,22 +143,22 @@
 			],
 			rewards: [
 			{
-				id: "00000000000000BF",
+				id: "00000000000000C1",
 				type: 'xp',
 				xp: 30
 			}
 			]
 		},
 		{
-			id: "00000000000000C3",
+			id: "00000000000000C5",
 			x: 5.0,
 			y: 0.0,
 			dependencies: [
-				"00000000000000BD"
+				"00000000000000BF"
 			],
 			tasks: [
 			{
-				id: "00000000000000C1",
+				id: "00000000000000C3",
 				type: 'item',
 				item: {id: "createaddition:portable_energy_interface"},
 				count: 2L
@@ -166,36 +166,36 @@
 			],
 			rewards: [
 			{
-				id: "00000000000000C2",
+				id: "00000000000000C4",
 				type: 'xp',
 				xp: 50
 			}
 			]
 		},
 		{
-			id: "00000000000000C7",
+			id: "00000000000000C9",
 			x: 6.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"00000000000000C3",
-				"00000000000000AC"
+				"00000000000000C5",
+				"00000000000000AE"
 			],
 			tasks: [
 			{
-				id: "00000000000000C4",
+				id: "00000000000000C6",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000C5",
+				id: "00000000000000C7",
 				type: "loot",
 				table_id: 2L
 			},
 			{
-				id: "00000000000000C6",
+				id: "00000000000000C8",
 				type: 'xp',
 				xp: 60
 			}

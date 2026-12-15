@@ -210,16 +210,16 @@
 		"Elle sert au traitement du bois et à la construction de l'industrie.",
 		"Astuce : vérifie le nom exact du fluide dans EMI (recherche « créosote » ou « creosote »)."
 	],
-	"quest.0000000000000075.title": "Le fer industriel",
+	"quest.0000000000000075.title": "Le fer coulé",
 	"quest.0000000000000075.quest_subtitle": "Du fer qui tient bon",
 	"quest.0000000000000075.quest_desc": [
-		"Le fer industriel est la structure de base des machines lourdes TFMG.",
+		"Le fer coulé (cast iron) est la structure de base des machines lourdes TFMG.",
 		"Combine du fer avec de la créosote selon la recette d'EMI."
 	],
 	"quest.0000000000000079.title": "L'acier, roi des métaux",
 	"quest.0000000000000079.quest_subtitle": "Le haut fourneau entre en scène",
 	"quest.0000000000000079.quest_desc": [
-		"Construis le haut fourneau (blast furnace) de TFMG, un grand multiblock en fer industriel.",
+		"Construis le haut fourneau (blast furnace) de TFMG, un grand multiblock en fer coulé.",
 		"Alimente-le en coke et en air chaud pour convertir le fer en acier."
 	],
 	"quest.000000000000007C.title": "Le revêtement d'acier",
@@ -240,147 +240,147 @@
 		"Le moteur à combustion brûle du gaz ou du carburant pour générer une rotation énorme.",
 		"Alimente-le en carburant et refroidis-le, il chauffe vite !"
 	],
-	"quest.0000000000000086.title": "Or noir",
-	"quest.0000000000000086.quest_subtitle": "Le pétrole change tout",
-	"quest.0000000000000086.quest_desc": [
+	"quest.0000000000000088.title": "Or noir",
+	"quest.0000000000000088.quest_subtitle": "Le pétrole change tout",
+	"quest.0000000000000088.quest_desc": [
 		"Trouve les gisements de pétrole (lacs noirs en surface), puis installe une pompe pétrolière.",
 		"Envoie le brut vers une tour de raffinage pour obtenir essence, carburant et lubrifiant."
 	],
-	"quest.000000000000008A.title": "Ciment et béton",
-	"quest.000000000000008A.quest_subtitle": "L'usine sort de terre",
-	"quest.000000000000008A.quest_desc": [
+	"quest.000000000000008C.title": "Ciment et béton",
+	"quest.000000000000008C.quest_subtitle": "L'usine sort de terre",
+	"quest.000000000000008C.quest_desc": [
 		"Fabrique du ciment puis coule du béton TFMG pour tes bâtiments industriels.",
 		"Le béton se peint et se polit : construis une vraie cité usinière."
 	],
-	"quest.000000000000008E.title": "Passerelle : le futur est électrique",
-	"quest.000000000000008E.quest_subtitle": "Chapitre suivant débloqué",
-	"quest.000000000000008E.quest_desc": [
+	"quest.0000000000000090.title": "Passerelle : le futur est électrique",
+	"quest.0000000000000090.quest_subtitle": "Chapitre suivant débloqué",
+	"quest.0000000000000090.quest_desc": [
 		"Coke, acier, pétrole, béton : ton complexe industriel est lancé.",
 		"Le chapitre « L'Électrification » est ouvert : moteurs et alternateurs t'attendent."
 	],
-	"quest.0000000000000091.title": "Le sac à dos du travailleur",
-	"quest.0000000000000091.quest_subtitle": "Transporter toute son usine sur le dos",
-	"quest.0000000000000091.quest_desc": [
+	"quest.0000000000000093.title": "Le sac à dos du travailleur",
+	"quest.0000000000000093.quest_subtitle": "Transporter toute son usine sur le dos",
+	"quest.0000000000000093.quest_desc": [
 		"Le sac à dos sophistiqué dispose de 81 emplacements et se modifie sur l'établi d'upgrade.",
 		"Fabrique l'établi d'upgrade (upgrade bench) pour y poser des améliorations."
 	],
-	"quest.0000000000000095.title": "Des poches en plus",
-	"quest.0000000000000095.quest_subtitle": "Un sac qui travaille pour toi",
-	"quest.0000000000000095.quest_desc": [
+	"quest.0000000000000097.title": "Des poches en plus",
+	"quest.0000000000000097.quest_subtitle": "Un sac qui travaille pour toi",
+	"quest.0000000000000097.quest_desc": [
 		"L'upgrade de ramassage aspire les items autour de toi ; le magnet les attire encore plus loin.",
 		"Combines-les avec des filtres pour trier automatiquement pendant l'exploration."
 	],
-	"quest.0000000000000099.title": "Le cuir de l'upgrade fer",
-	"quest.0000000000000099.quest_subtitle": "Une capacité multipliée",
-	"quest.0000000000000099.quest_desc": [
+	"quest.000000000000009B.title": "Le cuir de l'upgrade fer",
+	"quest.000000000000009B.quest_subtitle": "Une capacité multipliée",
+	"quest.000000000000009B.quest_desc": [
 		"Améliore ton sac en version fer : plus de rangement et plus de slots d'upgrade.",
 		"Continue ensuite vers les versions or, diamant et netherite."
 	],
-	"quest.000000000000009C.title": "Coffres sophistiqués",
-	"quest.000000000000009C.quest_subtitle": "Le stockage évolué en base",
-	"quest.000000000000009C.quest_desc": [
+	"quest.000000000000009E.title": "Coffres sophistiqués",
+	"quest.000000000000009E.quest_subtitle": "Le stockage évolué en base",
+	"quest.000000000000009E.quest_desc": [
 		"Les coffres sophistiqués reçoivent eux aussi des upgrades de capacité, de filtre et de stack.",
 		"Améliore-les en fer puis en or avec les upgrades de tier."
 	],
-	"quest.00000000000000A1.title": "Tiroirs en folie",
-	"quest.00000000000000A1.quest_subtitle": "Le stockage massif par type",
-	"quest.00000000000000A1.quest_desc": [
+	"quest.00000000000000A3.title": "Tiroirs en folie",
+	"quest.00000000000000A3.quest_subtitle": "Le stockage massif par type",
+	"quest.00000000000000A3.quest_desc": [
 		"Les tiroirs stockent des milliers d'items d'un même type, parfaits pour l'usine.",
 		"Relie-les à un contrôleur : un seul point d'accès pour tout le réseau de tiroirs."
 	],
-	"quest.00000000000000A5.title": "Le réseau logistique Create 6",
-	"quest.00000000000000A5.quest_subtitle": "Commander son stock à distance",
-	"quest.00000000000000A5.quest_desc": [
+	"quest.00000000000000A7.title": "Le réseau logistique Create 6",
+	"quest.00000000000000A7.quest_subtitle": "Commander son stock à distance",
+	"quest.00000000000000A7.quest_desc": [
 		"Create 6 introduit la logistique des paquets : emballe tes items en carton et commande-les via le stock ticker.",
 		"Associe-le à des inventaires stockés (stock link) pour passer des commandes n'importe où."
 	],
-	"quest.00000000000000A8.title": "Les portes logiques",
-	"quest.00000000000000A8.quest_subtitle": "Create Connected à la rescousse",
-	"quest.00000000000000A8.quest_desc": [
-		"Les item gates de Create Connected détectent le passage d'items sur une ceinture.",
-		"Idéal pour déclencher des machines, des valves ou des pauses de production."
+	"quest.00000000000000AA.title": "Le silo d'items",
+	"quest.00000000000000AA.quest_subtitle": "Create Connected à la rescousse",
+	"quest.00000000000000AA.quest_desc": [
+		"Le silo d'items de Create Connected stocke en masse les items en pile, comme un item vault vertical.",
+		"Complète ton réseau de tiroirs pour la logistique de l'usine."
 	],
-	"quest.00000000000000AC.title": "Passerelle : l'usine bien rangée",
-	"quest.00000000000000AC.quest_subtitle": "Chapitre suivant débloqué",
-	"quest.00000000000000AC.quest_desc": [
+	"quest.00000000000000AE.title": "Passerelle : l'usine bien rangée",
+	"quest.00000000000000AE.quest_subtitle": "Chapitre suivant débloqué",
+	"quest.00000000000000AE.quest_desc": [
 		"Sac à dos amélioré, tiroirs, coffres sophistiqués et logistique Create 6 : plus rien ne traîne.",
 		"Le chapitre « Vers les Cieux » se débloque une fois l'électrification terminée aussi."
 	],
-	"quest.00000000000000AF.title": "Fil de cuivre",
-	"quest.00000000000000AF.quest_subtitle": "Le nerf de l'électricité",
-	"quest.00000000000000AF.quest_desc": [
+	"quest.00000000000000B1.title": "Fil de cuivre",
+	"quest.00000000000000B1.quest_subtitle": "Le nerf de l'électricité",
+	"quest.00000000000000B1.quest_desc": [
 		"Le fil de cuivre s'étire au laminoir (rolling mill) de Crafts et Additions.",
 		"Il sert aux moteurs, alternateurs et connecteurs."
 	],
-	"quest.00000000000000B3.title": "Le moteur électrique",
-	"quest.00000000000000B3.quest_subtitle": "De la rotation propre",
-	"quest.00000000000000B3.quest_desc": [
+	"quest.00000000000000B5.title": "Le moteur électrique",
+	"quest.00000000000000B5.quest_subtitle": "De la rotation propre",
+	"quest.00000000000000B5.quest_desc": [
 		"Le moteur convertit l'énergie FE en rotation mécanique : plus besoin de charbon près des machines.",
 		"Alimente-le en énergie depuis un accumulateur ou le réseau."
 	],
-	"quest.00000000000000B7.title": "L'alternateur",
-	"quest.00000000000000B7.quest_subtitle": "La rotation devient énergie",
-	"quest.00000000000000B7.quest_desc": [
+	"quest.00000000000000B9.title": "L'alternateur",
+	"quest.00000000000000B9.quest_subtitle": "La rotation devient énergie",
+	"quest.00000000000000B9.quest_desc": [
 		"L'alternateur fait l'inverse du moteur : il transforme ta rotation mécanique en énergie FE.",
 		"Branche-le sur ta chaudière à vapeur pour électrifier toute la base."
 	],
-	"quest.00000000000000BD.title": "Le laminoir",
-	"quest.00000000000000BD.quest_subtitle": "La fonderie électrique",
-	"quest.00000000000000BD.quest_desc": [
+	"quest.00000000000000BF.title": "Le laminoir",
+	"quest.00000000000000BF.quest_subtitle": "La fonderie électrique",
+	"quest.00000000000000BF.quest_desc": [
 		"Le laminoir étire lingots et plaques en fils et tiges automatiquement.",
 		"Il tourne en rotation mécanique ou s'automatise avec bras et ceintures."
 	],
-	"quest.00000000000000C0.title": "Les fils d'or",
-	"quest.00000000000000C0.quest_subtitle": "Conducteur supérieur",
-	"quest.00000000000000C0.quest_desc": [
+	"quest.00000000000000C2.title": "Les fils d'or",
+	"quest.00000000000000C2.quest_subtitle": "Conducteur supérieur",
+	"quest.00000000000000C2.quest_desc": [
 		"Le fil d'or étire au laminoir sert aux circuits et connecteurs avancés.",
 		"La chaîne complète : or -> plaque -> fil, entièrement automatisable."
 	],
-	"quest.00000000000000C3.title": "L'interface d'énergie portable",
-	"quest.00000000000000C3.quest_subtitle": "Énergie sur les machines mobiles",
-	"quest.00000000000000C3.quest_desc": [
+	"quest.00000000000000C5.title": "L'interface d'énergie portable",
+	"quest.00000000000000C5.quest_subtitle": "Énergie sur les machines mobiles",
+	"quest.00000000000000C5.quest_desc": [
 		"Les interfaces permettent de transférer de l'énergie vers et depuis les contraptions en mouvement.",
 		"Ton train ou ton usine volante pourra rester alimentée pendant le déplacement."
 	],
-	"quest.00000000000000C7.title": "Passerelle : le ciel n'est plus la limite",
-	"quest.00000000000000C7.quest_subtitle": "Chapitre final débloqué",
-	"quest.00000000000000C7.quest_desc": [
+	"quest.00000000000000C9.title": "Passerelle : le ciel n'est plus la limite",
+	"quest.00000000000000C9.quest_subtitle": "Chapitre final débloqué",
+	"quest.00000000000000C9.quest_desc": [
 		"Énergie électrique, alternateurs, accumulateurs : ta base vit sa vie sans toi.",
 		"Dernier chapitre : les machines volantes et le chunk loading ambulant !"
 	],
-	"quest.00000000000000CA.title": "Le palier physique",
-	"quest.00000000000000CA.quest_subtitle": "La physique s'invite dans Create",
-	"quest.00000000000000CA.quest_desc": [
+	"quest.00000000000000CC.title": "Le palier physique",
+	"quest.00000000000000CC.quest_subtitle": "La physique s'invite dans Create",
+	"quest.00000000000000CC.quest_desc": [
 		"Le palier physique de Create Aeronautics anime des structures avec une vraie physique et une collision dynamique.",
 		"Monte une plateforme rotative pour comprendre son fonctionnement."
 	],
-	"quest.00000000000000CE.title": "Le vol du siècle",
-	"quest.00000000000000CE.quest_subtitle": "Ton premier aéronef",
-	"quest.00000000000000CE.quest_desc": [
+	"quest.00000000000000D0.title": "Le vol du siècle",
+	"quest.00000000000000D0.quest_subtitle": "Ton premier aéronef",
+	"quest.00000000000000D0.quest_desc": [
 		"Construis la structure de ton dirigeable avec les blocs ballon d'Aeronautics, puis fais-le flotter.",
 		"Transporte machines et passagers au-dessus de ton empire."
 	],
-	"quest.00000000000000D1.title": "Le chargeur de chunks ambulant",
-	"quest.00000000000000D1.quest_subtitle": "Ton usine travaille sans toi",
-	"quest.00000000000000D1.quest_desc": [
+	"quest.00000000000000D3.title": "Le chargeur de chunks ambulant",
+	"quest.00000000000000D3.quest_subtitle": "Ton usine travaille sans toi",
+	"quest.00000000000000D3.quest_desc": [
 		"Le chunk loader de Create Power Loader garde les chunks chargés, même monté sur une contraption.",
 		"Fixe-le à un wagon ou à ton dirigeable pour garder la chaîne logistique active."
 	],
-	"quest.00000000000000D5.title": "Le générateur de grille",
-	"quest.00000000000000D5.quest_subtitle": "Un réseau de chunks maîtrisé",
-	"quest.00000000000000D5.quest_desc": [
+	"quest.00000000000000D7.title": "Le générateur de grille",
+	"quest.00000000000000D7.quest_subtitle": "Un réseau de chunks maîtrisé",
+	"quest.00000000000000D7.quest_desc": [
 		"Le générateur de grille délimite les chunks chargés autour de tes contraptions mobiles.",
 		"Configure sa zone pour optimiser le serveur tout en couvrant ta chaîne de production."
 	],
-	"quest.00000000000000DA.title": "L'usine volante",
-	"quest.00000000000000DA.quest_subtitle": "Le rêve d'ingénieur",
-	"quest.00000000000000DA.quest_desc": [
+	"quest.00000000000000DC.title": "L'usine volante",
+	"quest.00000000000000DC.quest_subtitle": "Le rêve d'ingénieur",
+	"quest.00000000000000DC.quest_desc": [
 		"Monte un dirigeable équipé d'une chaudière, d'un bras, de tiroirs et d'un chargeur de chunks.",
 		"Fais tourner la production complète pendant le vol : c'est l'apothéose du pack."
 	],
-	"quest.00000000000000E1.title": "Maître de l'industrie",
-	"quest.00000000000000E1.quest_subtitle": "Le trophée final",
-	"quest.00000000000000E1.quest_desc": [
+	"quest.00000000000000E3.title": "Maître de l'industrie",
+	"quest.00000000000000E3.quest_subtitle": "Le trophée final",
+	"quest.00000000000000E3.quest_desc": [
 		"De l'andésite au dirigeable à réacteur : tu as tout construit.",
 		"Cette quête est la pierre angulaire de ton empire. Fierté d'ingénieur garantie."
 	],

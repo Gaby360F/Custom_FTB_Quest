@@ -64,7 +64,7 @@
 			{
 				id: "0000000000000073",
 				type: 'item',
-				item: {id: "tfmg:industrial_iron_block"},
+				item: {id: "tfmg:cast_iron_block"},
 				count: 4L
 			}
 			],
@@ -161,7 +161,7 @@
 			{
 				id: "0000000000000080",
 				type: 'item',
-				item: {id: "tfmg:combustion_engine"}
+				item: {id: "tfmg:regular_engine"}
 			}
 			],
 			rewards: [
@@ -173,7 +173,7 @@
 			]
 		},
 		{
-			id: "0000000000000086",
+			id: "0000000000000088",
 			x: 5.0,
 			y: 0.0,
 			dependencies: [
@@ -183,24 +183,34 @@
 			{
 				id: "0000000000000083",
 				type: 'item',
-				item: {id: "tfmg:pumpjack"}
+				item: {id: "tfmg:pumpjack_base"}
+			},
+			{
+				id: "0000000000000084",
+				type: 'item',
+				item: {id: "tfmg:pumpjack_crank"}
+			},
+			{
+				id: "0000000000000085",
+				type: 'item',
+				item: {id: "tfmg:pumpjack_hammer"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000084",
+				id: "0000000000000086",
 				type: 'xp',
 				xp: 60
 			},
 			{
-				id: "0000000000000085",
+				id: "0000000000000087",
 				type: "loot",
 				table_id: 1L
 			}
 			]
 		},
 		{
-			id: "000000000000008A",
+			id: "000000000000008C",
 			x: 5.0,
 			y: -3.0,
 			dependencies: [
@@ -208,7 +218,7 @@
 			],
 			tasks: [
 			{
-				id: "0000000000000087",
+				id: "0000000000000089",
 				type: 'item',
 				item: {id: "tfmg:concrete"},
 				count: 16L
@@ -216,41 +226,41 @@
 			],
 			rewards: [
 			{
-				id: "0000000000000088",
+				id: "000000000000008A",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "0000000000000089",
+				id: "000000000000008B",
 				type: 'item',
 				item: {id: "minecraft:emerald", count: 8}
 			}
 			]
 		},
 		{
-			id: "000000000000008E",
+			id: "0000000000000090",
 			x: 6.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"0000000000000086",
-				"000000000000008A"
+				"0000000000000088",
+				"000000000000008C"
 			],
 			tasks: [
 			{
-				id: "000000000000008B",
+				id: "000000000000008D",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "000000000000008C",
+				id: "000000000000008E",
 				type: "loot",
 				table_id: 2L
 			},
 			{
-				id: "000000000000008D",
+				id: "000000000000008F",
 				type: 'xp',
 				xp: 50
 			}
