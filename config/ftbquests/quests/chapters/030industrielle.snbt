@@ -1,0 +1,243 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "030industrielle"
+	group: ""
+	icon: {
+		id: "tfmg:steel_ingot"
+	}
+	id: "00000000000003EB"
+	images: [ ]
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["000000000000006E"]
+			id: "0000000000000072"
+			rewards: [
+				{
+					id: "0000000000000070"
+					type: "xp"
+					xp: 40
+				}
+				{
+					count: 32
+					id: "0000000000000071"
+					item: {
+						count: 1
+						id: "minecraft:coal"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				count: 8L
+				id: "000000000000006F"
+				item: { count: 1, id: "tfmg:coal_coke" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000072"]
+			id: "0000000000000075"
+			rewards: [{
+				id: "0000000000000074"
+				type: "xp"
+				xp: 30
+			}]
+			tasks: [{
+				id: "0000000000000073"
+				type: "checkmark"
+			}]
+			x: 1.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0000000000000075"]
+			id: "0000000000000078"
+			rewards: [{
+				id: "0000000000000077"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
+				count: 4L
+				id: "0000000000000076"
+				item: { count: 1, id: "tfmg:cast_iron_block" }
+				type: "item"
+			}]
+			x: 1.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0000000000000078"]
+			id: "000000000000007C"
+			rewards: [
+				{
+					id: "000000000000007A"
+					type: "xp"
+					xp: 60
+				}
+				{
+					count: 3
+					id: "000000000000007B"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				count: 16L
+				id: "0000000000000079"
+				item: { count: 1, id: "tfmg:steel_ingot" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["000000000000007C"]
+			id: "000000000000007F"
+			rewards: [{
+				id: "000000000000007E"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
+				count: 8L
+				id: "000000000000007D"
+				item: { count: 1, id: "tfmg:steel_casing" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["000000000000007F"]
+			id: "0000000000000082"
+			rewards: [{
+				id: "0000000000000081"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
+				count: 8L
+				id: "0000000000000080"
+				item: { count: 1, id: "tfmg:rebar" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["000000000000007F"]
+			id: "0000000000000085"
+			rewards: [{
+				id: "0000000000000084"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				id: "0000000000000083"
+				item: { count: 1, id: "tfmg:regular_engine" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0000000000000085"]
+			id: "000000000000008B"
+			rewards: [
+				{
+					id: "0000000000000089"
+					type: "xp"
+					xp: 60
+				}
+				{
+					id: "000000000000008A"
+					table_id: 8193L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "0000000000000086"
+					item: { count: 1, id: "tfmg:pumpjack_base" }
+					type: "item"
+				}
+				{
+					id: "0000000000000087"
+					item: { count: 1, id: "tfmg:pumpjack_crank" }
+					type: "item"
+				}
+				{
+					id: "0000000000000088"
+					item: { count: 1, id: "tfmg:pumpjack_hammer" }
+					type: "item"
+				}
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000082"]
+			id: "000000000000008F"
+			rewards: [
+				{
+					id: "000000000000008D"
+					type: "xp"
+					xp: 40
+				}
+				{
+					count: 8
+					id: "000000000000008E"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				count: 16L
+				id: "000000000000008C"
+				item: { count: 1, id: "tfmg:concrete" }
+				type: "item"
+			}]
+			x: 5.0d
+			y: -3.0d
+		}
+		{
+			dependencies: [
+				"000000000000008B"
+				"000000000000008F"
+			]
+			id: "0000000000000093"
+			rewards: [
+				{
+					id: "0000000000000091"
+					table_id: 8194L
+					type: "loot"
+				}
+				{
+					id: "0000000000000092"
+					type: "xp"
+					xp: 50
+				}
+			]
+			shape: "circle"
+			size: 1.5d
+			tasks: [{
+				id: "0000000000000090"
+				type: "checkmark"
+			}]
+			x: 6.0d
+			y: 0.0d
+		}
+	]
+}

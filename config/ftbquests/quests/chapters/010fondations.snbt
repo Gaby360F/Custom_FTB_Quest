@@ -1,0 +1,244 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "010fondations"
+	group: ""
+	icon: {
+		id: "create:shaft"
+	}
+	id: "00000000000003E9"
+	images: [ ]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["000000000000001E"]
+			id: "0000000000000022"
+			rewards: [
+				{
+					id: "0000000000000020"
+					type: "xp"
+					xp: 20
+				}
+				{
+					count: 8
+					id: "0000000000000021"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "000000000000001F"
+				item: { count: 1, id: "create:mechanical_press" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000022"]
+			id: "0000000000000025"
+			rewards: [{
+				id: "0000000000000024"
+				type: "xp"
+				xp: 20
+			}]
+			tasks: [{
+				count: 2L
+				id: "0000000000000023"
+				item: { count: 1, id: "create:basin" }
+				type: "item"
+			}]
+			x: 1.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0000000000000025"]
+			id: "0000000000000028"
+			rewards: [{
+				id: "0000000000000027"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				id: "0000000000000026"
+				item: { count: 1, id: "create:mechanical_mixer" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000028"]
+			id: "000000000000002C"
+			rewards: [
+				{
+					id: "000000000000002A"
+					type: "xp"
+					xp: 30
+				}
+				{
+					count: 4
+					id: "000000000000002B"
+					item: {
+						count: 1
+						id: "minecraft:blaze_rod"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "0000000000000029"
+				item: { count: 1, id: "create:blaze_burner" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0000000000000022"]
+			id: "000000000000002F"
+			rewards: [{
+				id: "000000000000002E"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				count: 4L
+				id: "000000000000002D"
+				item: { count: 1, id: "create:zinc_ingot" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"000000000000002F"
+				"0000000000000028"
+			]
+			id: "0000000000000033"
+			rewards: [
+				{
+					id: "0000000000000031"
+					type: "xp"
+					xp: 40
+				}
+				{
+					count: 4
+					id: "0000000000000032"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				count: 8L
+				id: "0000000000000030"
+				item: { count: 1, id: "create:brass_ingot" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000022"]
+			id: "0000000000000036"
+			rewards: [{
+				id: "0000000000000035"
+				type: "xp"
+				xp: 25
+			}]
+			tasks: [{
+				count: 8L
+				id: "0000000000000034"
+				item: { count: 1, id: "create:iron_sheet" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0000000000000033"]
+			id: "000000000000003A"
+			rewards: [{
+				id: "0000000000000039"
+				type: "xp"
+				xp: 30
+			}]
+			tasks: [
+				{
+					count: 2L
+					id: "0000000000000037"
+					item: { count: 1, id: "create:crushing_wheel" }
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "0000000000000038"
+					item: { count: 1, id: "create:brass_ingot" }
+					type: "item"
+				}
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["000000000000003A"]
+			id: "000000000000003E"
+			rewards: [
+				{
+					id: "000000000000003C"
+					type: "xp"
+					xp: 25
+				}
+				{
+					count: 16
+					id: "000000000000003D"
+					item: {
+						count: 1
+						id: "minecraft:coal"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				count: 8L
+				id: "000000000000003B"
+				item: { count: 1, id: "create:crushed_raw_iron" }
+				type: "item"
+			}]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["000000000000003E"]
+			id: "0000000000000042"
+			rewards: [
+				{
+					id: "0000000000000040"
+					table_id: 8193L
+					type: "loot"
+				}
+				{
+					id: "0000000000000041"
+					type: "xp"
+					xp: 30
+				}
+			]
+			shape: "circle"
+			size: 1.5d
+			tasks: [{
+				id: "000000000000003F"
+				type: "checkmark"
+			}]
+			x: 7.0d
+			y: 0.0d
+		}
+	]
+}
