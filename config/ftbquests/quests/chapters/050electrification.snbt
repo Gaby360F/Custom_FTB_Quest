@@ -1,205 +1,176 @@
 {
-	id: "00000000000003ED",
-	filename: "050electrification",
-	order_index: 5,
-	icon: {id: "createaddition:electric_motor"},
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "050electrification"
+	group: ""
+	icon: {
+		id: "createaddition:electric_motor"
+	}
+	id: "00000000000003ED"
+	images: [ ]
+	order_index: 5
+	quest_links: [ ]
 	quests: [
 		{
-			id: "00000000000000B4",
-			x: 0.0,
-			y: 0.0,
-			dependencies: [
-				"0000000000000093"
-			],
-			tasks: [
-			{
-				id: "00000000000000B2",
-				type: 'item',
-				item: {id: "createaddition:copper_wire"},
-				count: 8L
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000B3",
-				type: 'xp',
+			dependencies: ["0000000000000093"]
+			id: "00000000000000B4"
+			rewards: [{
+				id: "00000000000000B3"
+				type: "xp"
 				xp: 30
-			}
-			]
-		},
-		{
-			id: "00000000000000B8",
-			x: 1.0,
-			y: -1.5,
-			dependencies: [
-				"00000000000000B4"
-			],
-			tasks: [
-			{
-				id: "00000000000000B5",
-				type: 'item',
-				item: {id: "createaddition:electric_motor"}
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000B6",
-				type: 'xp',
-				xp: 40
-			},
-			{
-				id: "00000000000000B7",
-				type: 'item',
-				item: {id: "minecraft:redstone", count: 32}
-			}
-			]
-		},
-		{
-			id: "00000000000000BC",
-			x: 2.0,
-			y: 0.0,
-			dependencies: [
-				"00000000000000B8"
-			],
-			tasks: [
-			{
-				id: "00000000000000B9",
-				type: 'item',
-				item: {id: "createaddition:alternator"}
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000BA",
-				type: 'xp',
-				xp: 50
-			},
-			{
-				id: "00000000000000BB",
-				type: "loot",
-				table_id: 8193L
-			}
-			]
-		},
-		{
-			id: "00000000000000BF",
-			x: 3.0,
-			y: 1.5,
-			dependencies: [
-				"00000000000000BC"
-			],
-			tasks: [
-			{
-				id: "00000000000000BD",
-				type: 'item',
-				item: {id: "createaddition:modular_accumulator"},
-				count: 2L
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000BE",
-				type: 'xp',
-				xp: 40
-			}
-			]
-		},
-		{
-			id: "00000000000000C2",
-			x: 3.0,
-			y: -3.0,
-			dependencies: [
-				"00000000000000B8"
-			],
-			tasks: [
-			{
-				id: "00000000000000C0",
-				type: 'item',
-				item: {id: "createaddition:rolling_mill"}
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000C1",
-				type: 'xp',
-				xp: 40
-			}
-			]
-		},
-		{
-			id: "00000000000000C5",
-			x: 4.0,
-			y: -1.5,
-			dependencies: [
-				"00000000000000C2"
-			],
-			tasks: [
-			{
-				id: "00000000000000C3",
-				type: 'item',
-				item: {id: "createaddition:gold_wire"},
+			}]
+			tasks: [{
 				count: 8L
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000C4",
-				type: 'xp',
-				xp: 30
-			}
-			]
-		},
+				id: "00000000000000B2"
+				item: { count: 1, id: "createaddition:copper_wire" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
 		{
-			id: "00000000000000C8",
-			x: 5.0,
-			y: 0.0,
-			dependencies: [
-				"00000000000000C2"
-			],
-			tasks: [
-			{
-				id: "00000000000000C6",
-				type: 'item',
-				item: {id: "createaddition:portable_energy_interface"},
+			dependencies: ["00000000000000B4"]
+			id: "00000000000000B8"
+			rewards: [
+				{
+					id: "00000000000000B6"
+					type: "xp"
+					xp: 40
+				}
+				{
+					count: 32
+					id: "00000000000000B7"
+					item: {
+						count: 1
+						id: "minecraft:redstone"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "00000000000000B5"
+				item: { count: 1, id: "createaddition:electric_motor" }
+				type: "item"
+			}]
+			x: 1.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["00000000000000B8"]
+			id: "00000000000000BC"
+			rewards: [
+				{
+					id: "00000000000000BA"
+					type: "xp"
+					xp: 50
+				}
+				{
+					id: "00000000000000BB"
+					table_id: 8193L
+					type: "loot"
+				}
+			]
+			tasks: [{
+				id: "00000000000000B9"
+				item: { count: 1, id: "createaddition:alternator" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["00000000000000BC"]
+			id: "00000000000000BF"
+			rewards: [{
+				id: "00000000000000BE"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
 				count: 2L
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000C7",
-				type: 'xp',
-				xp: 50
-			}
-			]
-		},
+				id: "00000000000000BD"
+				item: { count: 1, id: "createaddition:modular_accumulator" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: 1.5d
+		}
 		{
-			id: "00000000000000CC",
-			x: 6.0,
-			y: 0.0,
-			shape: "circle",
-			size: 1.5,
+			dependencies: ["00000000000000B8"]
+			id: "00000000000000C2"
+			rewards: [{
+				id: "00000000000000C1"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
+				id: "00000000000000C0"
+				item: { count: 1, id: "createaddition:rolling_mill" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["00000000000000C2"]
+			id: "00000000000000C5"
+			rewards: [{
+				id: "00000000000000C4"
+				type: "xp"
+				xp: 30
+			}]
+			tasks: [{
+				count: 8L
+				id: "00000000000000C3"
+				item: { count: 1, id: "createaddition:gold_wire" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["00000000000000C2"]
+			id: "00000000000000C8"
+			rewards: [{
+				id: "00000000000000C7"
+				type: "xp"
+				xp: 50
+			}]
+			tasks: [{
+				count: 2L
+				id: "00000000000000C6"
+				item: { count: 1, id: "createaddition:portable_energy_interface" }
+				type: "item"
+			}]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
 			dependencies: [
-				"00000000000000C8",
+				"00000000000000C8"
 				"00000000000000B1"
-			],
-			tasks: [
-			{
-				id: "00000000000000C9",
-				type: 'checkmark'
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000CA",
-				type: "loot",
-				table_id: 8194L
-			},
-			{
-				id: "00000000000000CB",
-				type: 'xp',
-				xp: 60
-			}
 			]
+			id: "00000000000000CC"
+			rewards: [
+				{
+					id: "00000000000000CA"
+					table_id: 8194L
+					type: "loot"
+				}
+				{
+					id: "00000000000000CB"
+					type: "xp"
+					xp: 60
+				}
+			]
+			shape: "circle"
+			size: 1.5d
+			tasks: [{
+				id: "00000000000000C9"
+				type: "checkmark"
+			}]
+			x: 6.0d
+			y: 0.0d
 		}
 	]
 }

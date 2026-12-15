@@ -1,179 +1,168 @@
 {
-	id: "00000000000003EE",
-	filename: "060cieux",
-	order_index: 6,
-	icon: {id: "create:propeller"},
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "060cieux"
+	group: ""
+	icon: {
+		id: "create:propeller"
+	}
+	id: "00000000000003EE"
+	images: [ ]
+	order_index: 6
+	quest_links: [ ]
 	quests: [
 		{
-			id: "00000000000000CF",
-			x: 0.0,
-			y: 0.0,
-			dependencies: [
-				"00000000000000CC"
-			],
-			tasks: [
-			{
-				id: "00000000000000CD",
-				type: 'checkmark'
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000CE",
-				type: 'xp',
+			dependencies: ["00000000000000CC"]
+			id: "00000000000000CF"
+			rewards: [{
+				id: "00000000000000CE"
+				type: "xp"
 				xp: 60
-			}
-			]
-		},
+			}]
+			tasks: [{
+				id: "00000000000000CD"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
 		{
-			id: "00000000000000D3",
-			x: 1.0,
-			y: -1.5,
-			dependencies: [
-				"00000000000000CF"
-			],
-			tasks: [
-			{
-				id: "00000000000000D0",
-				type: 'checkmark'
-			}
-			],
+			dependencies: ["00000000000000CF"]
+			id: "00000000000000D3"
 			rewards: [
-			{
-				id: "00000000000000D1",
-				type: 'xp',
-				xp: 80
-			},
-			{
-				id: "00000000000000D2",
-				type: 'item',
-				item: {id: "minecraft:elytra"}
-			}
+				{
+					id: "00000000000000D1"
+					type: "xp"
+					xp: 80
+				}
+				{
+					id: "00000000000000D2"
+					item: {
+						count: 1
+						id: "minecraft:elytra"
+					}
+					type: "item"
+				}
 			]
-		},
+			tasks: [{
+				id: "00000000000000D0"
+				type: "checkmark"
+			}]
+			x: 1.0d
+			y: -1.5d
+		}
 		{
-			id: "00000000000000D6",
-			x: 2.0,
-			y: 0.0,
-			dependencies: [
-				"00000000000000D3"
-			],
-			tasks: [
-			{
-				id: "00000000000000D4",
-				type: 'item',
-				item: {id: "create_power_loader:chunk_loader"}
-			}
-			],
-			rewards: [
-			{
-				id: "00000000000000D5",
-				type: 'xp',
+			dependencies: ["00000000000000D3"]
+			id: "00000000000000D6"
+			rewards: [{
+				id: "00000000000000D5"
+				type: "xp"
 				xp: 60
-			}
-			]
-		},
+			}]
+			tasks: [{
+				id: "4E857BAF13DF0211"
+				item: { count: 1, id: "create_power_loader:empty_andesite_chunk_loader" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
 		{
-			id: "00000000000000DA",
-			x: 3.0,
-			y: -1.5,
-			dependencies: [
-				"00000000000000D6"
-			],
-			tasks: [
-			{
-				id: "00000000000000D7",
-				type: 'item',
-				item: {id: "create_power_loader:grid_generator"}
-			}
-			],
+			dependencies: ["00000000000000D6"]
+			id: "00000000000000DA"
 			rewards: [
-			{
-				id: "00000000000000D8",
-				type: 'xp',
-				xp: 60
-			},
-			{
-				id: "00000000000000D9",
-				type: "loot",
-				table_id: 8193L
-			}
+				{
+					id: "00000000000000D8"
+					type: "xp"
+					xp: 60
+				}
+				{
+					id: "00000000000000D9"
+					table_id: 8193L
+					type: "loot"
+				}
 			]
-		},
+			tasks: [{
+				id: "04E7B08AD9525473"
+				item: { count: 1, id: "create_power_loader:brass_chunk_loader" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: -1.5d
+		}
 		{
-			id: "00000000000000DF",
-			x: 4.0,
-			y: 0.0,
-			dependencies: [
-				"00000000000000DA"
-			],
-			tasks: [
-			{
-				id: "00000000000000DB",
-				type: 'item',
-				item: {id: "create:propeller"},
-				count: 4L
-			},
-			{
-				id: "00000000000000DC",
-				type: 'checkmark'
-			}
-			],
+			dependencies: ["00000000000000DA"]
+			id: "00000000000000DF"
 			rewards: [
-			{
-				id: "00000000000000DD",
-				type: 'xp',
-				xp: 80
-			},
-			{
-				id: "00000000000000DE",
-				type: "loot",
-				table_id: 8194L
-			}
+				{
+					id: "00000000000000DD"
+					type: "xp"
+					xp: 80
+				}
+				{
+					id: "00000000000000DE"
+					table_id: 8194L
+					type: "loot"
+				}
 			]
-		},
+			tasks: [
+				{
+					count: 4L
+					id: "00000000000000DB"
+					item: { count: 1, id: "create:propeller" }
+					type: "item"
+				}
+				{
+					id: "00000000000000DC"
+					type: "checkmark"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
 		{
-			id: "00000000000000E6",
-			x: 5.0,
-			y: 0.0,
-			shape: "gear",
-			size: 1.8,
-			dependencies: [
-				"00000000000000DF"
-			],
-			tasks: [
-			{
-				id: "00000000000000E0",
-				type: 'item',
-				item: {id: "minecraft:netherite_ingot"}
-			},
-			{
-				id: "00000000000000E1",
-				type: 'checkmark'
-			}
-			],
+			dependencies: ["00000000000000DF"]
+			id: "00000000000000E6"
 			rewards: [
-			{
-				id: "00000000000000E2",
-				type: "loot",
-				table_id: 8194L
-			},
-			{
-				id: "00000000000000E3",
-				type: "choice",
-				table_id: 8194L
-			},
-			{
-				id: "00000000000000E4",
-				type: 'xp',
-				xp: 100
-			},
-			{
-				id: "00000000000000E5",
-				type: 'item',
-				item: {id: "minecraft:dragon_egg"}
-			}
+				{
+					id: "00000000000000E2"
+					table_id: 8194L
+					type: "loot"
+				}
+				{
+					id: "00000000000000E3"
+					table_id: 8194L
+					type: "choice"
+				}
+				{
+					id: "00000000000000E4"
+					type: "xp"
+					xp: 100
+				}
+				{
+					id: "00000000000000E5"
+					item: {
+						count: 1
+						id: "minecraft:dragon_egg"
+					}
+					type: "item"
+				}
 			]
+			shape: "gear"
+			size: 1.8d
+			tasks: [
+				{
+					id: "00000000000000E0"
+					item: { count: 1, id: "minecraft:netherite_ingot" }
+					type: "item"
+				}
+				{
+					id: "00000000000000E1"
+					type: "checkmark"
+				}
+			]
+			x: 5.0d
+			y: 0.0d
 		}
 	]
 }

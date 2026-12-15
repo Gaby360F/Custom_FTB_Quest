@@ -1,48 +1,69 @@
 {
-	id: "0000000000002001",
-	order_index: 0,
-	loot_size: 1,
+	id: "0000000000002001"
+	loot_size: 1
+	order_index: 0
 	rewards: [
 		{
-			id: "0000000000001388",
-			type: 'item',
-			item: {id: "minecraft:iron_ingot", count: 16},
+			count: 16
+			id: "0000000000001388"
+			item: {
+				count: 1
+				id: "minecraft:iron_ingot"
+			}
 			weight: 40.0f
-		},
+		}
 		{
-			id: "0000000000001389",
-			type: 'item',
-			item: {id: "minecraft:copper_ingot", count: 16},
+			count: 16
+			id: "0000000000001389"
+			item: {
+				count: 1
+				id: "minecraft:copper_ingot"
+			}
 			weight: 30.0f
-		},
+		}
 		{
-			id: "000000000000138A",
-			type: 'item',
-			item: {id: "minecraft:gold_ingot", count: 8},
+			count: 8
+			id: "000000000000138A"
+			item: {
+				count: 1
+				id: "minecraft:gold_ingot"
+			}
 			weight: 20.0f
-		},
+		}
 		{
-			id: "000000000000138B",
-			type: 'item',
-			item: {id: "minecraft:emerald", count: 6},
+			count: 6
+			id: "000000000000138B"
+			item: {
+				count: 1
+				id: "minecraft:emerald"
+			}
 			weight: 15.0f
-		},
+		}
 		{
-			id: "000000000000138C",
-			type: 'item',
-			item: {id: "create:andesite_alloy", count: 24},
+			count: 24
+			id: "000000000000138C"
+			item: {
+				count: 1
+				id: "create:andesite_alloy"
+			}
 			weight: 30.0f
-		},
+		}
 		{
-			id: "000000000000138D",
-			type: 'item',
-			item: {id: "minecraft:coal", count: 32},
+			count: 32
+			id: "000000000000138D"
+			item: {
+				count: 1
+				id: "minecraft:coal"
+			}
 			weight: 25.0f
-		},
+		}
 		{
-			id: "000000000000138E",
-			type: 'item',
-			item: {id: "minecraft:experience_bottle", count: 8},
+			count: 8
+			id: "000000000000138E"
+			item: {
+				count: 1
+				id: "minecraft:experience_bottle"
+			}
 			weight: 20.0f
 		}
 	]

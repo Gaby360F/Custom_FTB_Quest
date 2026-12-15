@@ -1,209 +1,189 @@
 {
-	id: "00000000000003E8",
-	filename: "000bienvenue",
-	order_index: 0,
-	icon: {id: "minecraft:andesite"},
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "000bienvenue"
+	group: ""
+	icon: {
+		id: "minecraft:andesite"
+	}
+	id: "00000000000003E8"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
 	quests: [
 		{
-			id: "0000000000000006",
-			x: 0.0,
-			y: 0.0,
-			tasks: [
-			{
-				id: "0000000000000003",
-				type: 'item',
-				item: {id: "minecraft:andesite"},
+			id: "0000000000000006"
+			rewards: [
+				{
+					id: "0000000000000004"
+					type: "xp"
+					xp: 10
+				}
+				{
+					id: "0000000000000005"
+					item: {
+						count: 1
+						id: "minecraft:iron_pickaxe"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
 				count: 16L
-			}
-			],
-			rewards: [
-			{
-				id: "0000000000000004",
-				type: 'xp',
-				xp: 10
-			},
-			{
-				id: "0000000000000005",
-				type: 'item',
-				item: {id: "minecraft:iron_pickaxe"}
-			}
-			]
-		},
+				id: "0000000000000003"
+				item: { count: 1, id: "minecraft:andesite" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
 		{
-			id: "000000000000000A",
-			x: 1.0,
-			y: -1.5,
-			dependencies: [
-				"0000000000000006"
-			],
-			tasks: [
-			{
-				id: "0000000000000007",
-				type: 'item',
-				item: {id: "create:andesite_alloy"},
+			dependencies: ["0000000000000006"]
+			id: "000000000000000A"
+			rewards: [
+				{
+					id: "0000000000000008"
+					type: "xp"
+					xp: 10
+				}
+				{
+					count: 16
+					id: "0000000000000009"
+					item: {
+						count: 1
+						id: "minecraft:iron_nugget"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
 				count: 8L
-			}
-			],
-			rewards: [
-			{
-				id: "0000000000000008",
-				type: 'xp',
-				xp: 10
-			},
-			{
-				id: "0000000000000009",
-				type: 'item',
-				item: {id: "minecraft:iron_nugget", count: 16}
-			}
-			]
-		},
+				id: "0000000000000007"
+				item: { count: 1, id: "create:andesite_alloy" }
+				type: "item"
+			}]
+			x: 1.0d
+			y: -1.5d
+		}
 		{
-			id: "000000000000000D",
-			x: 2.0,
-			y: 0.0,
-			dependencies: [
-				"000000000000000A"
-			],
-			tasks: [
-			{
-				id: "000000000000000B",
-				type: 'item',
-				item: {id: "create:cogwheel"},
+			dependencies: ["000000000000000A"]
+			id: "000000000000000D"
+			rewards: [{
+				id: "000000000000000C"
+				type: "xp"
+				xp: 15
+			}]
+			tasks: [{
 				count: 4L
-			}
-			],
-			rewards: [
-			{
-				id: "000000000000000C",
-				type: 'xp',
-				xp: 15
-			}
-			]
-		},
+				id: "000000000000000B"
+				item: { count: 1, id: "create:cogwheel" }
+				type: "item"
+			}]
+			x: 2.0d
+			y: 0.0d
+		}
 		{
-			id: "0000000000000010",
-			x: 3.0,
-			y: -1.5,
-			dependencies: [
-				"000000000000000D"
-			],
-			tasks: [
-			{
-				id: "000000000000000E",
-				type: 'item',
-				item: {id: "create:large_cogwheel"},
+			dependencies: ["000000000000000D"]
+			id: "0000000000000010"
+			rewards: [{
+				id: "000000000000000F"
+				type: "xp"
+				xp: 15
+			}]
+			tasks: [{
 				count: 2L
-			}
-			],
-			rewards: [
-			{
-				id: "000000000000000F",
-				type: 'xp',
-				xp: 15
-			}
-			]
-		},
+				id: "000000000000000E"
+				item: { count: 1, id: "create:large_cogwheel" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: -1.5d
+		}
 		{
-			id: "0000000000000013",
-			x: 3.0,
-			y: 1.5,
-			dependencies: [
-				"000000000000000D"
-			],
-			tasks: [
-			{
-				id: "0000000000000011",
-				type: 'item',
-				item: {id: "create:shaft"},
+			dependencies: ["000000000000000D"]
+			id: "0000000000000013"
+			rewards: [{
+				id: "0000000000000012"
+				type: "xp"
+				xp: 15
+			}]
+			tasks: [{
 				count: 8L
-			}
-			],
-			rewards: [
-			{
-				id: "0000000000000012",
-				type: 'xp',
-				xp: 15
-			}
-			]
-		},
+				id: "0000000000000011"
+				item: { count: 1, id: "create:shaft" }
+				type: "item"
+			}]
+			x: 3.0d
+			y: 1.5d
+		}
 		{
-			id: "0000000000000017",
-			x: 4.0,
-			y: 0.0,
-			dependencies: [
-				"0000000000000013"
-			],
-			tasks: [
-			{
-				id: "0000000000000014",
-				type: 'item',
-				item: {id: "create:water_wheel"}
-			}
-			],
+			dependencies: ["0000000000000013"]
+			id: "0000000000000017"
 			rewards: [
-			{
-				id: "0000000000000015",
-				type: 'xp',
+				{
+					id: "0000000000000015"
+					type: "xp"
+					xp: 20
+				}
+				{
+					count: 2
+					id: "0000000000000016"
+					item: {
+						count: 1
+						id: "minecraft:water_bucket"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				id: "0000000000000014"
+				item: { count: 1, id: "create:water_wheel" }
+				type: "item"
+			}]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000017"]
+			id: "000000000000001A"
+			rewards: [{
+				id: "0000000000000019"
+				type: "xp"
 				xp: 20
-			},
-			{
-				id: "0000000000000016",
-				type: 'item',
-				item: {id: "minecraft:water_bucket", count: 2}
-			}
-			]
-		},
+			}]
+			tasks: [{
+				id: "0000000000000018"
+				item: { count: 1, id: "create:millstone" }
+				type: "item"
+			}]
+			x: 5.0d
+			y: 0.0d
+		}
 		{
-			id: "000000000000001A",
-			x: 5.0,
-			y: 0.0,
-			dependencies: [
-				"0000000000000017"
-			],
-			tasks: [
-			{
-				id: "0000000000000018",
-				type: 'item',
-				item: {id: "create:millstone"}
-			}
-			],
+			dependencies: ["000000000000001A"]
+			id: "000000000000001E"
 			rewards: [
-			{
-				id: "0000000000000019",
-				type: 'xp',
-				xp: 20
-			}
+				{
+					id: "000000000000001C"
+					table_id: 8193L
+					type: "loot"
+				}
+				{
+					id: "000000000000001D"
+					table_id: 8193L
+					type: "choice"
+				}
 			]
-		},
-		{
-			id: "000000000000001E",
-			x: 6.0,
-			y: 0.0,
-			shape: "circle",
-			size: 1.5,
-			dependencies: [
-				"000000000000001A"
-			],
-			tasks: [
-			{
-				id: "000000000000001B",
-				type: 'item',
-				item: {id: "create:wheat_flour"},
+			shape: "circle"
+			size: 1.5d
+			tasks: [{
 				count: 16L
-			}
-			],
-			rewards: [
-			{
-				id: "000000000000001C",
-				type: "loot",
-				table_id: 8193L
-			},
-			{
-				id: "000000000000001D",
-				type: "choice",
-				table_id: 8193L
-			}
-			]
+				id: "000000000000001B"
+				item: { count: 1, id: "create:wheat_flour" }
+				type: "item"
+			}]
+			x: 6.0d
+			y: 0.0d
 		}
 	]
 }
