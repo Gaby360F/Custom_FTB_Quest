@@ -5,15 +5,15 @@
 	icon: {id: "tfmg:steel_ingot"},
 	quests: [
 		{
-			id: "000000000000006F",
+			id: "0000000000000072",
 			x: 0.0,
 			y: 0.0,
 			dependencies: [
-				"000000000000006B"
+				"000000000000006E"
 			],
 			tasks: [
 			{
-				id: "000000000000006C",
+				id: "000000000000006F",
 				type: 'item',
 				item: {id: "tfmg:coal_coke"},
 				count: 8L
@@ -21,65 +21,42 @@
 			],
 			rewards: [
 			{
-				id: "000000000000006D",
+				id: "0000000000000070",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "000000000000006E",
+				id: "0000000000000071",
 				type: 'item',
 				item: {id: "minecraft:coal", count: 32}
 			}
 			]
 		},
 		{
-			id: "0000000000000072",
-			x: 1.0,
-			y: -1.5,
-			dependencies: [
-				"000000000000006F"
-			],
-			tasks: [
-			{
-				id: "0000000000000070",
-				type: 'checkmark'
-			}
-			],
-			rewards: [
-			{
-				id: "0000000000000071",
-				type: 'xp',
-				xp: 30
-			}
-			]
-		},
-		{
 			id: "0000000000000075",
 			x: 1.0,
-			y: 1.5,
+			y: -1.5,
 			dependencies: [
 				"0000000000000072"
 			],
 			tasks: [
 			{
 				id: "0000000000000073",
-				type: 'item',
-				item: {id: "tfmg:cast_iron_block"},
-				count: 4L
+				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000074",
 				type: 'xp',
-				xp: 40
+				xp: 30
 			}
 			]
 		},
 		{
-			id: "0000000000000079",
-			x: 2.0,
-			y: 0.0,
+			id: "0000000000000078",
+			x: 1.0,
+			y: 1.5,
 			dependencies: [
 				"0000000000000075"
 			],
@@ -87,50 +64,50 @@
 			{
 				id: "0000000000000076",
 				type: 'item',
-				item: {id: "tfmg:steel_ingot"},
-				count: 16L
+				item: {id: "tfmg:cast_iron_block"},
+				count: 4L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000077",
 				type: 'xp',
+				xp: 40
+			}
+			]
+		},
+		{
+			id: "000000000000007C",
+			x: 2.0,
+			y: 0.0,
+			dependencies: [
+				"0000000000000078"
+			],
+			tasks: [
+			{
+				id: "0000000000000079",
+				type: 'item',
+				item: {id: "tfmg:steel_ingot"},
+				count: 16L
+			}
+			],
+			rewards: [
+			{
+				id: "000000000000007A",
+				type: 'xp',
 				xp: 60
 			},
 			{
-				id: "0000000000000078",
+				id: "000000000000007B",
 				type: 'item',
 				item: {id: "minecraft:diamond", count: 3}
 			}
 			]
 		},
 		{
-			id: "000000000000007C",
+			id: "000000000000007F",
 			x: 3.0,
 			y: 0.0,
-			dependencies: [
-				"0000000000000079"
-			],
-			tasks: [
-			{
-				id: "000000000000007A",
-				type: 'item',
-				item: {id: "tfmg:steel_casing"},
-				count: 8L
-			}
-			],
-			rewards: [
-			{
-				id: "000000000000007B",
-				type: 'xp',
-				xp: 40
-			}
-			]
-		},
-		{
-			id: "000000000000007F",
-			x: 4.0,
-			y: -1.5,
 			dependencies: [
 				"000000000000007C"
 			],
@@ -138,7 +115,7 @@
 			{
 				id: "000000000000007D",
 				type: 'item',
-				item: {id: "tfmg:rebar"},
+				item: {id: "tfmg:steel_casing"},
 				count: 8L
 			}
 			],
@@ -153,72 +130,95 @@
 		{
 			id: "0000000000000082",
 			x: 4.0,
-			y: 1.5,
+			y: -1.5,
 			dependencies: [
-				"000000000000007C"
+				"000000000000007F"
 			],
 			tasks: [
 			{
 				id: "0000000000000080",
 				type: 'item',
-				item: {id: "tfmg:regular_engine"}
+				item: {id: "tfmg:rebar"},
+				count: 8L
 			}
 			],
 			rewards: [
 			{
 				id: "0000000000000081",
 				type: 'xp',
-				xp: 50
+				xp: 40
 			}
 			]
 		},
 		{
-			id: "0000000000000088",
-			x: 5.0,
-			y: 0.0,
+			id: "0000000000000085",
+			x: 4.0,
+			y: 1.5,
 			dependencies: [
-				"0000000000000082"
+				"000000000000007F"
 			],
 			tasks: [
 			{
 				id: "0000000000000083",
 				type: 'item',
+				item: {id: "tfmg:regular_engine"}
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000084",
+				type: 'xp',
+				xp: 50
+			}
+			]
+		},
+		{
+			id: "000000000000008B",
+			x: 5.0,
+			y: 0.0,
+			dependencies: [
+				"0000000000000085"
+			],
+			tasks: [
+			{
+				id: "0000000000000086",
+				type: 'item',
 				item: {id: "tfmg:pumpjack_base"}
 			},
 			{
-				id: "0000000000000084",
+				id: "0000000000000087",
 				type: 'item',
 				item: {id: "tfmg:pumpjack_crank"}
 			},
 			{
-				id: "0000000000000085",
+				id: "0000000000000088",
 				type: 'item',
 				item: {id: "tfmg:pumpjack_hammer"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000086",
+				id: "0000000000000089",
 				type: 'xp',
 				xp: 60
 			},
 			{
-				id: "0000000000000087",
+				id: "000000000000008A",
 				type: "loot",
-				table_id: 1L
+				table_id: 8193L
 			}
 			]
 		},
 		{
-			id: "000000000000008C",
+			id: "000000000000008F",
 			x: 5.0,
 			y: -3.0,
 			dependencies: [
-				"000000000000007F"
+				"0000000000000082"
 			],
 			tasks: [
 			{
-				id: "0000000000000089",
+				id: "000000000000008C",
 				type: 'item',
 				item: {id: "tfmg:concrete"},
 				count: 16L
@@ -226,41 +226,41 @@
 			],
 			rewards: [
 			{
-				id: "000000000000008A",
+				id: "000000000000008D",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "000000000000008B",
+				id: "000000000000008E",
 				type: 'item',
 				item: {id: "minecraft:emerald", count: 8}
 			}
 			]
 		},
 		{
-			id: "0000000000000090",
+			id: "0000000000000093",
 			x: 6.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"0000000000000088",
-				"000000000000008C"
+				"000000000000008B",
+				"000000000000008F"
 			],
 			tasks: [
 			{
-				id: "000000000000008D",
+				id: "0000000000000090",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "000000000000008E",
+				id: "0000000000000091",
 				type: "loot",
-				table_id: 2L
+				table_id: 8194L
 			},
 			{
-				id: "000000000000008F",
+				id: "0000000000000092",
 				type: 'xp',
 				xp: 50
 			}

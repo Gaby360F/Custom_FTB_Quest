@@ -196,12 +196,12 @@
 			{
 				id: "000000000000001C",
 				type: "loot",
-				table_id: 1L
+				table_id: 8193L
 			},
 			{
 				id: "000000000000001D",
 				type: "choice",
-				table_id: 1L
+				table_id: 8193L
 			}
 			]
 		}

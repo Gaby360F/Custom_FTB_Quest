@@ -101,17 +101,17 @@
 		"Va au Nether récupérer des tiges de blaze, puis fabrique le brûleur.",
 		"Alimente-le avec de la poudre à canon : il chauffe les creusets pour les fusions."
 	],
-	"quest.000000000000002F.title": "Les roues d'écrasement",
-	"quest.000000000000002F.quest_subtitle": "Le broyage industriel",
+	"quest.000000000000002F.title": "Zinc, mon ami",
+	"quest.000000000000002F.quest_subtitle": "Le métal des âges avancés",
 	"quest.000000000000002F.quest_desc": [
-		"Place deux roues face à face à un bloc d'écart pour broyer minerais et blocs.",
-		"Bonus : broyer des minerais rapporte plus qu'un four classique !"
+		"Trouve du minerai de zinc (généré sous les couches moyennes) et fais-le fondre.",
+		"Le zinc est la moitié de l'alliage le plus important du jeu : le laiton."
 	],
-	"quest.0000000000000033.title": "Minerais broyés",
-	"quest.0000000000000033.quest_subtitle": "Doubler la production de fer",
+	"quest.0000000000000033.title": "L'âge du laiton",
+	"quest.0000000000000033.quest_subtitle": "Cuivre + zinc = laiton",
 	"quest.0000000000000033.quest_desc": [
-		"Écrase du minerai de fer brut pour obtenir du minerai broyé.",
-		"Fais-le cuire ensuite en lingots : tu obtiens un rendement supérieur."
+		"Dans un creuset sous un malaxeur actif, combine du cuivre et du zinc.",
+		"Le laiton ouvre la porte aux machines logiques, aux bras, aux trains et bien plus."
 	],
 	"quest.0000000000000036.title": "Des plaques bien lisses",
 	"quest.0000000000000036.quest_subtitle": "La presse à l'œuvre",
@@ -119,271 +119,272 @@
 		"Presse 8 lingots de fer en plaques sur un dépôt.",
 		"Les plaques servent à presque toutes les machines avancées."
 	],
-	"quest.0000000000000039.title": "Zinc, mon ami",
-	"quest.0000000000000039.quest_subtitle": "Le métal des âges avancés",
-	"quest.0000000000000039.quest_desc": [
-		"Trouve du minerai de zinc (généré sous les couches moyennes) et fais-le fondre.",
-		"Le zinc est la moitié de l'alliage le plus important du jeu : le laiton."
+	"quest.000000000000003A.title": "Les roues d'écrasement",
+	"quest.000000000000003A.quest_subtitle": "Le broyage industriel",
+	"quest.000000000000003A.quest_desc": [
+		"Place deux roues face à face à un bloc d'écart pour broyer minerais et blocs.",
+		"Le laiton est désormais ton alliage de référence : le broyage double ton rendement en minerais."
 	],
-	"quest.000000000000003D.title": "L'âge du laiton",
-	"quest.000000000000003D.quest_subtitle": "Cuivre + zinc = laiton",
-	"quest.000000000000003D.quest_desc": [
-		"Dans un creuset sous un malaxeur actif, combine du cuivre et du zinc.",
-		"Le laiton ouvre la porte aux machines logiques, aux bras, aux trains et bien plus."
+	"quest.000000000000003E.title": "Minerais broyés",
+	"quest.000000000000003E.quest_subtitle": "Doubler la production de fer",
+	"quest.000000000000003E.quest_desc": [
+		"Écrase du minerai de fer brut pour obtenir du minerai broyé.",
+		"Fais-le cuire ensuite en lingots : tu obtiens un rendement supérieur."
 	],
-	"quest.0000000000000041.title": "Passerelle : l'âge du laiton",
-	"quest.0000000000000041.quest_subtitle": "Chapitre suivant débloqué",
-	"quest.0000000000000041.quest_desc": [
+	"quest.0000000000000042.title": "Passerelle : l'âge du laiton",
+	"quest.0000000000000042.quest_subtitle": "Chapitre suivant débloqué",
+	"quest.0000000000000042.quest_desc": [
 		"Bravo ! Tu maîtrises la rotation, la presse, le malaxeur et le laiton.",
 		"Le chapitre « L'Âge du Laiton » est maintenant ouvert : assemblage séquencé, bras mécaniques et vapeur !"
 	],
-	"quest.0000000000000045.title": "L'artisan mécanique",
-	"quest.0000000000000045.quest_subtitle": "Le crafting automatisé",
-	"quest.0000000000000045.quest_desc": [
+	"quest.0000000000000048.title": "L'artisan mécanique",
+	"quest.0000000000000048.quest_subtitle": "Le crafting automatisé",
+	"quest.0000000000000048.quest_desc": [
 		"Dispose les artisans en mur ou en anneau, place ton schéma, et le crafting s'exécute en rotation.",
+		"Les tubes nixie et le laiton en quantité prouvent que ta chaîne de production tourne.",
 		"Indispensable pour l'assemblage séquencé des mécanismes."
 	],
-	"quest.0000000000000049.title": "Assemblage séquencé",
-	"quest.0000000000000049.quest_subtitle": "Le composant le plus précieux",
-	"quest.0000000000000049.quest_desc": [
+	"quest.000000000000004C.title": "Assemblage séquencé",
+	"quest.000000000000004C.quest_subtitle": "Le composant le plus précieux",
+	"quest.000000000000004C.quest_desc": [
 		"Le mécanisme de précision s'obtient par assemblage séquencé sur une ceinture : plaque de laiton, rai d'andésite, ailier de rotation, plaque d'or.",
 		"Regarde la recette dans EMI pour l'ordre exact des étapes."
 	],
-	"quest.000000000000004C.title": "Le bras automate",
-	"quest.000000000000004C.quest_subtitle": "La main d'œuvre infatigable",
-	"quest.000000000000004C.quest_desc": [
+	"quest.000000000000004F.title": "Le bras automate",
+	"quest.000000000000004F.quest_subtitle": "La main d'œuvre infatigable",
+	"quest.000000000000004F.quest_desc": [
 		"Le bras déplace les items entre inventaires, dépôts et ceintures sur une zone de travail.",
 		"Configure ses entrées/sorties avec le clic droit."
 	],
-	"quest.0000000000000050.title": "Le déployeur",
-	"quest.0000000000000050.quest_subtitle": "Des mains mécaniques",
-	"quest.0000000000000050.quest_desc": [
+	"quest.0000000000000053.title": "Le déployeur",
+	"quest.0000000000000053.quest_subtitle": "Des mains mécaniques",
+	"quest.0000000000000053.quest_desc": [
 		"Le déployeur utilise l'objet qu'on lui donne : piocher, placer, tondre, nourrir, faire du crafting sur la ceinture.",
 		"Combinaison redoutable avec le bras mécanique."
 	],
-	"quest.0000000000000054.title": "Le réseau de fluides",
-	"quest.0000000000000054.quest_subtitle": "L'eau, la lave et le reste",
-	"quest.0000000000000054.quest_desc": [
+	"quest.0000000000000057.title": "Le réseau de fluides",
+	"quest.0000000000000057.quest_subtitle": "L'eau, la lave et le reste",
+	"quest.0000000000000057.quest_desc": [
 		"Les tuyaux créent un réseau dynamique : relie deux réservoirs et observe.",
 		"Les réservoirs de grande taille servent aussi de chaudières à vapeur."
 	],
-	"quest.0000000000000058.title": "Le spout et le drain",
-	"quest.0000000000000058.quest_subtitle": "Remplir et vider automatiquement",
-	"quest.0000000000000058.quest_desc": [
+	"quest.000000000000005B.title": "Le spout et le drain",
+	"quest.000000000000005B.quest_subtitle": "Remplir et vider automatiquement",
+	"quest.000000000000005B.quest_desc": [
 		"Le spout remplit les seaux et bidons sous lui ; l'égouttoir les vide.",
 		"C'est la base des chaînes de lavage et de remplissage automatiques."
 	],
-	"quest.000000000000005D.title": "La chaudière à vapeur",
-	"quest.000000000000005D.quest_subtitle": "Une puissance nouvelle",
-	"quest.000000000000005D.quest_desc": [
+	"quest.0000000000000060.title": "La chaudière à vapeur",
+	"quest.0000000000000060.quest_subtitle": "Une puissance nouvelle",
+	"quest.0000000000000060.quest_desc": [
 		"Monte une chaudière : réservoir d'eau + feu (brûleur à blaze) + moteur à vapeur accroché.",
 		"La vapeur fournit bien plus de SU qu'une simple roue hydraulique."
 	],
-	"quest.0000000000000061.title": "La vitesse sous contrôle",
-	"quest.0000000000000061.quest_subtitle": "Le réglage fin",
-	"quest.0000000000000061.quest_desc": [
+	"quest.0000000000000064.title": "La vitesse sous contrôle",
+	"quest.0000000000000064.quest_subtitle": "Le réglage fin",
+	"quest.0000000000000064.quest_desc": [
 		"Le contrôleur de vitesse ajuste les RPM à la volée, parfait pour les machines sensibles.",
 		"Le volant d'inertie adoucit les pics de charge du moteur à vapeur."
 	],
-	"quest.0000000000000067.title": "Le chemin de fer",
-	"quest.0000000000000067.quest_subtitle": "La logistique ferroviaire",
-	"quest.0000000000000067.quest_desc": [
+	"quest.000000000000006A.title": "Le chemin de fer",
+	"quest.000000000000006A.quest_subtitle": "La logistique ferroviaire",
+	"quest.000000000000006A.quest_desc": [
 		"Fabrique un châssis ferroviaire (railway casing) puis assemble ta première locomotive.",
 		"Relie des gares, programme des horaires : le fret traverse désormais ta base."
 	],
-	"quest.000000000000006B.title": "Passerelle : l'ère industrielle",
-	"quest.000000000000006B.quest_subtitle": "Deux chapitres débloqués",
-	"quest.000000000000006B.quest_desc": [
+	"quest.000000000000006E.title": "Passerelle : l'ère industrielle",
+	"quest.000000000000006E.quest_subtitle": "Deux chapitres débloqués",
+	"quest.000000000000006E.quest_desc": [
 		"Machines séquencées, bras, fluides, vapeur et trains : tu es prêt pour l'industrie lourde.",
 		"Les chapitres « L'Ère Industrielle » et « Logistique et Stockage » sont ouverts."
 	],
-	"quest.000000000000006F.title": "La cokerie",
-	"quest.000000000000006F.quest_subtitle": "Le charbon devient du coke",
-	"quest.000000000000006F.quest_desc": [
+	"quest.0000000000000072.title": "La cokerie",
+	"quest.0000000000000072.quest_subtitle": "Le charbon devient du coke",
+	"quest.0000000000000072.quest_desc": [
 		"Construis la cokerie (coke oven) : une structure 3x3x3 en blocs de coke oven.",
 		"Elle transforme le charbon en coke, un combustible bien plus dense, et produit de la créosote."
 	],
-	"quest.0000000000000072.title": "La créosote",
-	"quest.0000000000000072.quest_subtitle": "Le sous-produit qui sert",
-	"quest.0000000000000072.quest_desc": [
+	"quest.0000000000000075.title": "La créosote",
+	"quest.0000000000000075.quest_subtitle": "Le sous-produit qui sert",
+	"quest.0000000000000075.quest_desc": [
 		"Récupère la créosote produite par la cokerie dans un bidon ou un réservoir.",
 		"Elle sert au traitement du bois et à la construction de l'industrie.",
 		"Astuce : vérifie le nom exact du fluide dans EMI (recherche « créosote » ou « creosote »)."
 	],
-	"quest.0000000000000075.title": "Le fer coulé",
-	"quest.0000000000000075.quest_subtitle": "Du fer qui tient bon",
-	"quest.0000000000000075.quest_desc": [
+	"quest.0000000000000078.title": "Le fer coulé",
+	"quest.0000000000000078.quest_subtitle": "Du fer qui tient bon",
+	"quest.0000000000000078.quest_desc": [
 		"Le fer coulé (cast iron) est la structure de base des machines lourdes TFMG.",
 		"Combine du fer avec de la créosote selon la recette d'EMI."
 	],
-	"quest.0000000000000079.title": "L'acier, roi des métaux",
-	"quest.0000000000000079.quest_subtitle": "Le haut fourneau entre en scène",
-	"quest.0000000000000079.quest_desc": [
+	"quest.000000000000007C.title": "L'acier, roi des métaux",
+	"quest.000000000000007C.quest_subtitle": "Le haut fourneau entre en scène",
+	"quest.000000000000007C.quest_desc": [
 		"Construis le haut fourneau (blast furnace) de TFMG, un grand multiblock en fer coulé.",
 		"Alimente-le en coke et en air chaud pour convertir le fer en acier."
 	],
-	"quest.000000000000007C.title": "Le revêtement d'acier",
-	"quest.000000000000007C.quest_subtitle": "L'ossature de l'usine",
-	"quest.000000000000007C.quest_desc": [
+	"quest.000000000000007F.title": "Le revêtement d'acier",
+	"quest.000000000000007F.quest_subtitle": "L'ossature de l'usine",
+	"quest.000000000000007F.quest_desc": [
 		"Les blocs d'acier structurent toutes les machines TFMG avancées.",
 		"Prévois-en beaucoup pour les moteurs et les raffineries."
 	],
-	"quest.000000000000007F.title": "Béton armé",
-	"quest.000000000000007F.quest_subtitle": "La construction moderne",
-	"quest.000000000000007F.quest_desc": [
+	"quest.0000000000000082.title": "Béton armé",
+	"quest.0000000000000082.quest_subtitle": "La construction moderne",
+	"quest.0000000000000082.quest_desc": [
 		"Les barres d'armature permettent de couler du béton armé, quasi indestructible.",
 		"Idéal pour les fondations de ton complexe industriel."
 	],
-	"quest.0000000000000082.title": "Le moteur à combustion",
-	"quest.0000000000000082.quest_subtitle": "Une énergie féroce",
-	"quest.0000000000000082.quest_desc": [
+	"quest.0000000000000085.title": "Le moteur à combustion",
+	"quest.0000000000000085.quest_subtitle": "Une énergie féroce",
+	"quest.0000000000000085.quest_desc": [
 		"Le moteur à combustion brûle du gaz ou du carburant pour générer une rotation énorme.",
 		"Alimente-le en carburant et refroidis-le, il chauffe vite !"
 	],
-	"quest.0000000000000088.title": "Or noir",
-	"quest.0000000000000088.quest_subtitle": "Le pétrole change tout",
-	"quest.0000000000000088.quest_desc": [
+	"quest.000000000000008B.title": "Or noir",
+	"quest.000000000000008B.quest_subtitle": "Le pétrole change tout",
+	"quest.000000000000008B.quest_desc": [
 		"Trouve les gisements de pétrole (lacs noirs en surface), puis installe une pompe pétrolière.",
 		"Envoie le brut vers une tour de raffinage pour obtenir essence, carburant et lubrifiant."
 	],
-	"quest.000000000000008C.title": "Ciment et béton",
-	"quest.000000000000008C.quest_subtitle": "L'usine sort de terre",
-	"quest.000000000000008C.quest_desc": [
+	"quest.000000000000008F.title": "Ciment et béton",
+	"quest.000000000000008F.quest_subtitle": "L'usine sort de terre",
+	"quest.000000000000008F.quest_desc": [
 		"Fabrique du ciment puis coule du béton TFMG pour tes bâtiments industriels.",
 		"Le béton se peint et se polit : construis une vraie cité usinière."
 	],
-	"quest.0000000000000090.title": "Passerelle : le futur est électrique",
-	"quest.0000000000000090.quest_subtitle": "Chapitre suivant débloqué",
-	"quest.0000000000000090.quest_desc": [
+	"quest.0000000000000093.title": "Passerelle : le futur est électrique",
+	"quest.0000000000000093.quest_subtitle": "Chapitre suivant débloqué",
+	"quest.0000000000000093.quest_desc": [
 		"Coke, acier, pétrole, béton : ton complexe industriel est lancé.",
 		"Le chapitre « L'Électrification » est ouvert : moteurs et alternateurs t'attendent."
 	],
-	"quest.0000000000000093.title": "Le sac à dos du travailleur",
-	"quest.0000000000000093.quest_subtitle": "Transporter toute son usine sur le dos",
-	"quest.0000000000000093.quest_desc": [
+	"quest.0000000000000096.title": "Le sac à dos du travailleur",
+	"quest.0000000000000096.quest_subtitle": "Transporter toute son usine sur le dos",
+	"quest.0000000000000096.quest_desc": [
 		"Le sac à dos sophistiqué dispose de 81 emplacements et se modifie sur l'établi d'upgrade.",
 		"Fabrique l'établi d'upgrade (upgrade bench) pour y poser des améliorations."
 	],
-	"quest.0000000000000097.title": "Des poches en plus",
-	"quest.0000000000000097.quest_subtitle": "Un sac qui travaille pour toi",
-	"quest.0000000000000097.quest_desc": [
+	"quest.000000000000009A.title": "Des poches en plus",
+	"quest.000000000000009A.quest_subtitle": "Un sac qui travaille pour toi",
+	"quest.000000000000009A.quest_desc": [
 		"L'upgrade de ramassage aspire les items autour de toi ; le magnet les attire encore plus loin.",
 		"Combines-les avec des filtres pour trier automatiquement pendant l'exploration."
 	],
-	"quest.000000000000009B.title": "Le cuir de l'upgrade fer",
-	"quest.000000000000009B.quest_subtitle": "Une capacité multipliée",
-	"quest.000000000000009B.quest_desc": [
+	"quest.000000000000009E.title": "Le cuir de l'upgrade fer",
+	"quest.000000000000009E.quest_subtitle": "Une capacité multipliée",
+	"quest.000000000000009E.quest_desc": [
 		"Améliore ton sac en version fer : plus de rangement et plus de slots d'upgrade.",
 		"Continue ensuite vers les versions or, diamant et netherite."
 	],
-	"quest.000000000000009E.title": "Coffres sophistiqués",
-	"quest.000000000000009E.quest_subtitle": "Le stockage évolué en base",
-	"quest.000000000000009E.quest_desc": [
+	"quest.00000000000000A1.title": "Coffres sophistiqués",
+	"quest.00000000000000A1.quest_subtitle": "Le stockage évolué en base",
+	"quest.00000000000000A1.quest_desc": [
 		"Les coffres sophistiqués reçoivent eux aussi des upgrades de capacité, de filtre et de stack.",
 		"Améliore-les en fer puis en or avec les upgrades de tier."
 	],
-	"quest.00000000000000A3.title": "Tiroirs en folie",
-	"quest.00000000000000A3.quest_subtitle": "Le stockage massif par type",
-	"quest.00000000000000A3.quest_desc": [
+	"quest.00000000000000A6.title": "Tiroirs en folie",
+	"quest.00000000000000A6.quest_subtitle": "Le stockage massif par type",
+	"quest.00000000000000A6.quest_desc": [
 		"Les tiroirs stockent des milliers d'items d'un même type, parfaits pour l'usine.",
 		"Relie-les à un contrôleur : un seul point d'accès pour tout le réseau de tiroirs."
 	],
-	"quest.00000000000000A7.title": "Le réseau logistique Create 6",
-	"quest.00000000000000A7.quest_subtitle": "Commander son stock à distance",
-	"quest.00000000000000A7.quest_desc": [
+	"quest.00000000000000AA.title": "Le réseau logistique Create 6",
+	"quest.00000000000000AA.quest_subtitle": "Commander son stock à distance",
+	"quest.00000000000000AA.quest_desc": [
 		"Create 6 introduit la logistique des paquets : emballe tes items en carton et commande-les via le stock ticker.",
 		"Associe-le à des inventaires stockés (stock link) pour passer des commandes n'importe où."
 	],
-	"quest.00000000000000AA.title": "Le silo d'items",
-	"quest.00000000000000AA.quest_subtitle": "Create Connected à la rescousse",
-	"quest.00000000000000AA.quest_desc": [
+	"quest.00000000000000AD.title": "Le silo d'items",
+	"quest.00000000000000AD.quest_subtitle": "Create Connected à la rescousse",
+	"quest.00000000000000AD.quest_desc": [
 		"Le silo d'items de Create Connected stocke en masse les items en pile, comme un item vault vertical.",
 		"Complète ton réseau de tiroirs pour la logistique de l'usine."
 	],
-	"quest.00000000000000AE.title": "Passerelle : l'usine bien rangée",
-	"quest.00000000000000AE.quest_subtitle": "Chapitre suivant débloqué",
-	"quest.00000000000000AE.quest_desc": [
+	"quest.00000000000000B1.title": "Passerelle : l'usine bien rangée",
+	"quest.00000000000000B1.quest_subtitle": "Chapitre suivant débloqué",
+	"quest.00000000000000B1.quest_desc": [
 		"Sac à dos amélioré, tiroirs, coffres sophistiqués et logistique Create 6 : plus rien ne traîne.",
 		"Le chapitre « Vers les Cieux » se débloque une fois l'électrification terminée aussi."
 	],
-	"quest.00000000000000B1.title": "Fil de cuivre",
-	"quest.00000000000000B1.quest_subtitle": "Le nerf de l'électricité",
-	"quest.00000000000000B1.quest_desc": [
+	"quest.00000000000000B4.title": "Fil de cuivre",
+	"quest.00000000000000B4.quest_subtitle": "Le nerf de l'électricité",
+	"quest.00000000000000B4.quest_desc": [
 		"Le fil de cuivre s'étire au laminoir (rolling mill) de Crafts et Additions.",
 		"Il sert aux moteurs, alternateurs et connecteurs."
 	],
-	"quest.00000000000000B5.title": "Le moteur électrique",
-	"quest.00000000000000B5.quest_subtitle": "De la rotation propre",
-	"quest.00000000000000B5.quest_desc": [
+	"quest.00000000000000B8.title": "Le moteur électrique",
+	"quest.00000000000000B8.quest_subtitle": "De la rotation propre",
+	"quest.00000000000000B8.quest_desc": [
 		"Le moteur convertit l'énergie FE en rotation mécanique : plus besoin de charbon près des machines.",
 		"Alimente-le en énergie depuis un accumulateur ou le réseau."
 	],
-	"quest.00000000000000B9.title": "L'alternateur",
-	"quest.00000000000000B9.quest_subtitle": "La rotation devient énergie",
-	"quest.00000000000000B9.quest_desc": [
+	"quest.00000000000000BC.title": "L'alternateur",
+	"quest.00000000000000BC.quest_subtitle": "La rotation devient énergie",
+	"quest.00000000000000BC.quest_desc": [
 		"L'alternateur fait l'inverse du moteur : il transforme ta rotation mécanique en énergie FE.",
 		"Branche-le sur ta chaudière à vapeur pour électrifier toute la base."
 	],
-	"quest.00000000000000BF.title": "Le laminoir",
-	"quest.00000000000000BF.quest_subtitle": "La fonderie électrique",
-	"quest.00000000000000BF.quest_desc": [
+	"quest.00000000000000C2.title": "Le laminoir",
+	"quest.00000000000000C2.quest_subtitle": "La fonderie électrique",
+	"quest.00000000000000C2.quest_desc": [
 		"Le laminoir étire lingots et plaques en fils et tiges automatiquement.",
 		"Il tourne en rotation mécanique ou s'automatise avec bras et ceintures."
 	],
-	"quest.00000000000000C2.title": "Les fils d'or",
-	"quest.00000000000000C2.quest_subtitle": "Conducteur supérieur",
-	"quest.00000000000000C2.quest_desc": [
+	"quest.00000000000000C5.title": "Les fils d'or",
+	"quest.00000000000000C5.quest_subtitle": "Conducteur supérieur",
+	"quest.00000000000000C5.quest_desc": [
 		"Le fil d'or étire au laminoir sert aux circuits et connecteurs avancés.",
 		"La chaîne complète : or -> plaque -> fil, entièrement automatisable."
 	],
-	"quest.00000000000000C5.title": "L'interface d'énergie portable",
-	"quest.00000000000000C5.quest_subtitle": "Énergie sur les machines mobiles",
-	"quest.00000000000000C5.quest_desc": [
+	"quest.00000000000000C8.title": "L'interface d'énergie portable",
+	"quest.00000000000000C8.quest_subtitle": "Énergie sur les machines mobiles",
+	"quest.00000000000000C8.quest_desc": [
 		"Les interfaces permettent de transférer de l'énergie vers et depuis les contraptions en mouvement.",
 		"Ton train ou ton usine volante pourra rester alimentée pendant le déplacement."
 	],
-	"quest.00000000000000C9.title": "Passerelle : le ciel n'est plus la limite",
-	"quest.00000000000000C9.quest_subtitle": "Chapitre final débloqué",
-	"quest.00000000000000C9.quest_desc": [
+	"quest.00000000000000CC.title": "Passerelle : le ciel n'est plus la limite",
+	"quest.00000000000000CC.quest_subtitle": "Chapitre final débloqué",
+	"quest.00000000000000CC.quest_desc": [
 		"Énergie électrique, alternateurs, accumulateurs : ta base vit sa vie sans toi.",
 		"Dernier chapitre : les machines volantes et le chunk loading ambulant !"
 	],
-	"quest.00000000000000CC.title": "Le palier physique",
-	"quest.00000000000000CC.quest_subtitle": "La physique s'invite dans Create",
-	"quest.00000000000000CC.quest_desc": [
+	"quest.00000000000000CF.title": "Le palier physique",
+	"quest.00000000000000CF.quest_subtitle": "La physique s'invite dans Create",
+	"quest.00000000000000CF.quest_desc": [
 		"Le palier physique de Create Aeronautics anime des structures avec une vraie physique et une collision dynamique.",
 		"Monte une plateforme rotative pour comprendre son fonctionnement."
 	],
-	"quest.00000000000000D0.title": "Le vol du siècle",
-	"quest.00000000000000D0.quest_subtitle": "Ton premier aéronef",
-	"quest.00000000000000D0.quest_desc": [
+	"quest.00000000000000D3.title": "Le vol du siècle",
+	"quest.00000000000000D3.quest_subtitle": "Ton premier aéronef",
+	"quest.00000000000000D3.quest_desc": [
 		"Construis la structure de ton dirigeable avec les blocs ballon d'Aeronautics, puis fais-le flotter.",
 		"Transporte machines et passagers au-dessus de ton empire."
 	],
-	"quest.00000000000000D3.title": "Le chargeur de chunks ambulant",
-	"quest.00000000000000D3.quest_subtitle": "Ton usine travaille sans toi",
-	"quest.00000000000000D3.quest_desc": [
+	"quest.00000000000000D6.title": "Le chargeur de chunks ambulant",
+	"quest.00000000000000D6.quest_subtitle": "Ton usine travaille sans toi",
+	"quest.00000000000000D6.quest_desc": [
 		"Le chunk loader de Create Power Loader garde les chunks chargés, même monté sur une contraption.",
 		"Fixe-le à un wagon ou à ton dirigeable pour garder la chaîne logistique active."
 	],
-	"quest.00000000000000D7.title": "Le générateur de grille",
-	"quest.00000000000000D7.quest_subtitle": "Un réseau de chunks maîtrisé",
-	"quest.00000000000000D7.quest_desc": [
+	"quest.00000000000000DA.title": "Le générateur de grille",
+	"quest.00000000000000DA.quest_subtitle": "Un réseau de chunks maîtrisé",
+	"quest.00000000000000DA.quest_desc": [
 		"Le générateur de grille délimite les chunks chargés autour de tes contraptions mobiles.",
 		"Configure sa zone pour optimiser le serveur tout en couvrant ta chaîne de production."
 	],
-	"quest.00000000000000DC.title": "L'usine volante",
-	"quest.00000000000000DC.quest_subtitle": "Le rêve d'ingénieur",
-	"quest.00000000000000DC.quest_desc": [
+	"quest.00000000000000DF.title": "L'usine volante",
+	"quest.00000000000000DF.quest_subtitle": "Le rêve d'ingénieur",
+	"quest.00000000000000DF.quest_desc": [
 		"Monte un dirigeable équipé d'une chaudière, d'un bras, de tiroirs et d'un chargeur de chunks.",
 		"Fais tourner la production complète pendant le vol : c'est l'apothéose du pack."
 	],
-	"quest.00000000000000E3.title": "Maître de l'industrie",
-	"quest.00000000000000E3.quest_subtitle": "Le trophée final",
-	"quest.00000000000000E3.quest_desc": [
+	"quest.00000000000000E6.title": "Maître de l'industrie",
+	"quest.00000000000000E6.quest_subtitle": "Le trophée final",
+	"quest.00000000000000E6.quest_desc": [
 		"De l'andésite au dirigeable à réacteur : tu as tout construit.",
 		"Cette quête est la pierre angulaire de ton empire. Fierté d'ingénieur garantie."
 	],
-	"reward_table.0000000000000001.title": "Coffre du bricoleur",
-	"reward_table.0000000000000002.title": "Trésor de l'industriel"
+	"reward_table.0000000000002001.title": "Coffre du bricoleur",
+	"reward_table.0000000000002002.title": "Trésor de l'industriel"
 }

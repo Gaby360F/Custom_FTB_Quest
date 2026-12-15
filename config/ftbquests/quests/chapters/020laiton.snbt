@@ -5,43 +5,55 @@
 	icon: {id: "create:brass_ingot"},
 	quests: [
 		{
-			id: "0000000000000045",
+			id: "0000000000000048",
 			x: 0.0,
 			y: 0.0,
 			dependencies: [
-				"0000000000000041"
+				"0000000000000042"
 			],
 			tasks: [
 			{
-				id: "0000000000000042",
+				id: "0000000000000043",
 				type: 'item',
 				item: {id: "create:mechanical_crafter"},
 				count: 3L
-			}
-			],
-			rewards: [
-			{
-				id: "0000000000000043",
-				type: 'xp',
-				xp: 30
 			},
 			{
 				id: "0000000000000044",
 				type: 'item',
-				item: {id: "create:brass_ingot", count: 8}
+				item: {id: "create:nixie_tube"},
+				count: 2L
+			},
+			{
+				id: "0000000000000045",
+				type: 'item',
+				item: {id: "create:brass_ingot"},
+				count: 16L
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000046",
+				type: 'xp',
+				xp: 30
+			},
+			{
+				id: "0000000000000047",
+				type: 'item',
+				item: {id: "create:brass_hand"}
 			}
 			]
 		},
 		{
-			id: "0000000000000049",
+			id: "000000000000004C",
 			x: 1.0,
 			y: -1.5,
 			dependencies: [
-				"0000000000000045"
+				"0000000000000048"
 			],
 			tasks: [
 			{
-				id: "0000000000000046",
+				id: "0000000000000049",
 				type: 'item',
 				item: {id: "create:precision_mechanism"},
 				count: 3L
@@ -49,51 +61,29 @@
 			],
 			rewards: [
 			{
-				id: "0000000000000047",
+				id: "000000000000004A",
 				type: 'xp',
 				xp: 50
 			},
 			{
-				id: "0000000000000048",
+				id: "000000000000004B",
 				type: 'item',
 				item: {id: "minecraft:gold_ingot", count: 8}
 			}
 			]
 		},
 		{
-			id: "000000000000004C",
+			id: "000000000000004F",
 			x: 2.0,
 			y: 0.0,
 			dependencies: [
-				"0000000000000049"
-			],
-			tasks: [
-			{
-				id: "000000000000004A",
-				type: 'item',
-				item: {id: "create:mechanical_arm"}
-			}
-			],
-			rewards: [
-			{
-				id: "000000000000004B",
-				type: 'xp',
-				xp: 40
-			}
-			]
-		},
-		{
-			id: "0000000000000050",
-			x: 2.0,
-			y: -3.0,
-			dependencies: [
-				"0000000000000049"
+				"000000000000004C"
 			],
 			tasks: [
 			{
 				id: "000000000000004D",
 				type: 'item',
-				item: {id: "create:deployer"}
+				item: {id: "create:mechanical_arm"}
 			}
 			],
 			rewards: [
@@ -101,191 +91,213 @@
 				id: "000000000000004E",
 				type: 'xp',
 				xp: 40
+			}
+			]
+		},
+		{
+			id: "0000000000000053",
+			x: 2.0,
+			y: -3.0,
+			dependencies: [
+				"000000000000004C"
+			],
+			tasks: [
+			{
+				id: "0000000000000050",
+				type: 'item',
+				item: {id: "create:deployer"}
+			}
+			],
+			rewards: [
+			{
+				id: "0000000000000051",
+				type: 'xp',
+				xp: 40
 			},
 			{
-				id: "000000000000004F",
+				id: "0000000000000052",
 				type: 'item',
 				item: {id: "minecraft:diamond", count: 2}
 			}
 			]
 		},
 		{
-			id: "0000000000000054",
+			id: "0000000000000057",
 			x: 3.0,
 			y: 0.0,
 			dependencies: [
-				"000000000000004C"
+				"000000000000004F"
 			],
 			tasks: [
 			{
-				id: "0000000000000051",
+				id: "0000000000000054",
 				type: 'item',
 				item: {id: "create:fluid_pipe"},
 				count: 16L
 			},
 			{
-				id: "0000000000000052",
+				id: "0000000000000055",
 				type: 'item',
 				item: {id: "create:fluid_tank"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000053",
+				id: "0000000000000056",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "0000000000000058",
+			id: "000000000000005B",
 			x: 4.0,
 			y: -1.5,
 			dependencies: [
-				"0000000000000054",
-				"0000000000000050"
+				"0000000000000057",
+				"0000000000000053"
 			],
 			tasks: [
 			{
-				id: "0000000000000055",
+				id: "0000000000000058",
 				type: 'item',
 				item: {id: "create:spout"}
 			},
 			{
-				id: "0000000000000056",
+				id: "0000000000000059",
 				type: 'item',
 				item: {id: "create:item_drain"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000057",
+				id: "000000000000005A",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "000000000000005D",
+			id: "0000000000000060",
 			x: 5.0,
 			y: 0.0,
 			dependencies: [
-				"0000000000000054",
+				"0000000000000057",
 				"000000000000002C"
 			],
 			tasks: [
 			{
-				id: "0000000000000059",
+				id: "000000000000005C",
 				type: 'item',
 				item: {id: "create:steam_engine"}
 			},
 			{
-				id: "000000000000005A",
+				id: "000000000000005D",
 				type: 'item',
 				item: {id: "create:mechanical_pump"}
 			}
 			],
 			rewards: [
 			{
-				id: "000000000000005B",
+				id: "000000000000005E",
 				type: 'xp',
 				xp: 50
-			},
-			{
-				id: "000000000000005C",
-				type: 'item',
-				item: {id: "create:flywheel"}
-			}
-			]
-		},
-		{
-			id: "0000000000000061",
-			x: 6.0,
-			y: -1.5,
-			dependencies: [
-				"000000000000005D"
-			],
-			tasks: [
-			{
-				id: "000000000000005E",
-				type: 'item',
-				item: {id: "create:rotation_speed_controller"}
 			},
 			{
 				id: "000000000000005F",
 				type: 'item',
 				item: {id: "create:flywheel"}
 			}
+			]
+		},
+		{
+			id: "0000000000000064",
+			x: 6.0,
+			y: -1.5,
+			dependencies: [
+				"0000000000000060"
+			],
+			tasks: [
+			{
+				id: "0000000000000061",
+				type: 'item',
+				item: {id: "create:rotation_speed_controller"}
+			},
+			{
+				id: "0000000000000062",
+				type: 'item',
+				item: {id: "create:flywheel"}
+			}
 			],
 			rewards: [
 			{
-				id: "0000000000000060",
+				id: "0000000000000063",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "0000000000000067",
+			id: "000000000000006A",
 			x: 6.0,
 			y: 1.5,
 			dependencies: [
-				"0000000000000061"
+				"0000000000000064"
 			],
 			tasks: [
 			{
-				id: "0000000000000062",
+				id: "0000000000000065",
 				type: 'item',
 				item: {id: "create:track"},
 				count: 64L
 			},
 			{
-				id: "0000000000000063",
+				id: "0000000000000066",
 				type: 'item',
 				item: {id: "create:track_station"}
 			},
 			{
-				id: "0000000000000064",
+				id: "0000000000000067",
 				type: 'item',
 				item: {id: "create:controls"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000065",
+				id: "0000000000000068",
 				type: 'xp',
 				xp: 60
 			},
 			{
-				id: "0000000000000066",
+				id: "0000000000000069",
 				type: "loot",
-				table_id: 1L
+				table_id: 8193L
 			}
 			]
 		},
 		{
-			id: "000000000000006B",
+			id: "000000000000006E",
 			x: 7.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"0000000000000067"
+				"000000000000006A"
 			],
 			tasks: [
 			{
-				id: "0000000000000068",
+				id: "000000000000006B",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000069",
+				id: "000000000000006C",
 				type: "loot",
-				table_id: 2L
+				table_id: 8194L
 			},
 			{
-				id: "000000000000006A",
+				id: "000000000000006D",
 				type: 'xp',
 				xp: 40
 			}

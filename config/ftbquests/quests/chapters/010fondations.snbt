@@ -108,36 +108,37 @@
 			x: 3.0,
 			y: 1.5,
 			dependencies: [
-				"0000000000000028"
+				"0000000000000022"
 			],
 			tasks: [
 			{
 				id: "000000000000002D",
 				type: 'item',
-				item: {id: "create:crushing_wheel"},
-				count: 2L
+				item: {id: "create:zinc_ingot"},
+				count: 4L
 			}
 			],
 			rewards: [
 			{
 				id: "000000000000002E",
 				type: 'xp',
-				xp: 30
+				xp: 25
 			}
 			]
 		},
 		{
 			id: "0000000000000033",
 			x: 4.0,
-			y: 1.5,
+			y: 0.0,
 			dependencies: [
-				"000000000000002F"
+				"000000000000002F",
+				"0000000000000028"
 			],
 			tasks: [
 			{
 				id: "0000000000000030",
 				type: 'item',
-				item: {id: "create:crushed_raw_iron"},
+				item: {id: "create:brass_ingot"},
 				count: 8L
 			}
 			],
@@ -145,12 +146,12 @@
 			{
 				id: "0000000000000031",
 				type: 'xp',
-				xp: 25
+				xp: 40
 			},
 			{
 				id: "0000000000000032",
 				type: 'item',
-				item: {id: "minecraft:coal", count: 16}
+				item: {id: "minecraft:gold_ingot", count: 4}
 			}
 			]
 		},
@@ -178,7 +179,7 @@
 			]
 		},
 		{
-			id: "0000000000000039",
+			id: "000000000000003A",
 			x: 5.0,
 			y: 0.0,
 			dependencies: [
@@ -188,29 +189,11 @@
 			{
 				id: "0000000000000037",
 				type: 'item',
-				item: {id: "create:zinc_ingot"},
-				count: 4L
-			}
-			],
-			rewards: [
+				item: {id: "create:crushing_wheel"},
+				count: 2L
+			},
 			{
 				id: "0000000000000038",
-				type: 'xp',
-				xp: 25
-			}
-			]
-		},
-		{
-			id: "000000000000003D",
-			x: 6.0,
-			y: 0.0,
-			dependencies: [
-				"0000000000000039",
-				"0000000000000028"
-			],
-			tasks: [
-			{
-				id: "000000000000003A",
 				type: 'item',
 				item: {id: "create:brass_ingot"},
 				count: 8L
@@ -218,40 +201,63 @@
 			],
 			rewards: [
 			{
-				id: "000000000000003B",
+				id: "0000000000000039",
 				type: 'xp',
-				xp: 40
-			},
-			{
-				id: "000000000000003C",
-				type: 'item',
-				item: {id: "minecraft:gold_ingot", count: 4}
+				xp: 30
 			}
 			]
 		},
 		{
-			id: "0000000000000041",
+			id: "000000000000003E",
+			x: 6.0,
+			y: 0.0,
+			dependencies: [
+				"000000000000003A"
+			],
+			tasks: [
+			{
+				id: "000000000000003B",
+				type: 'item',
+				item: {id: "create:crushed_raw_iron"},
+				count: 8L
+			}
+			],
+			rewards: [
+			{
+				id: "000000000000003C",
+				type: 'xp',
+				xp: 25
+			},
+			{
+				id: "000000000000003D",
+				type: 'item',
+				item: {id: "minecraft:coal", count: 16}
+			}
+			]
+		},
+		{
+			id: "0000000000000042",
 			x: 7.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"000000000000003D"
+				"000000000000003E"
 			],
 			tasks: [
 			{
-				id: "000000000000003E",
+				id: "000000000000003F",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "000000000000003F",
+				id: "0000000000000040",
 				type: "loot",
-				table_id: 1L
+				table_id: 8193L
 			},
 			{
-				id: "0000000000000040",
+				id: "0000000000000041",
 				type: 'xp',
 				xp: 30
 			}

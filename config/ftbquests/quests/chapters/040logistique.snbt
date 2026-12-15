@@ -5,91 +5,91 @@
 	icon: {id: "sophisticatedbackpacks:backpack"},
 	quests: [
 		{
-			id: "0000000000000093",
+			id: "0000000000000096",
 			x: 0.0,
 			y: 0.0,
 			dependencies: [
-				"000000000000006B"
+				"000000000000006E"
 			],
 			tasks: [
 			{
-				id: "0000000000000091",
+				id: "0000000000000094",
 				type: 'item',
 				item: {id: "sophisticatedbackpacks:backpack"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000092",
+				id: "0000000000000095",
 				type: 'xp',
 				xp: 30
 			}
 			]
 		},
 		{
-			id: "0000000000000097",
+			id: "000000000000009A",
 			x: 1.0,
 			y: -1.5,
 			dependencies: [
-				"0000000000000093"
+				"0000000000000096"
 			],
 			tasks: [
 			{
-				id: "0000000000000094",
+				id: "0000000000000097",
 				type: 'item',
 				item: {id: "sophisticatedbackpacks:pickup_upgrade"}
 			},
 			{
-				id: "0000000000000095",
+				id: "0000000000000098",
 				type: 'item',
 				item: {id: "sophisticatedbackpacks:magnet_upgrade"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000096",
+				id: "0000000000000099",
 				type: 'xp',
 				xp: 30
 			}
 			]
 		},
 		{
-			id: "000000000000009B",
+			id: "000000000000009E",
 			x: 2.0,
 			y: 0.0,
 			dependencies: [
-				"0000000000000097"
+				"000000000000009A"
 			],
 			tasks: [
 			{
-				id: "0000000000000098",
+				id: "000000000000009B",
 				type: 'item',
 				item: {id: "sophisticatedbackpacks:iron_backpack"}
 			}
 			],
 			rewards: [
 			{
-				id: "0000000000000099",
+				id: "000000000000009C",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "000000000000009A",
+				id: "000000000000009D",
 				type: 'item',
 				item: {id: "minecraft:iron_ingot", count: 16}
 			}
 			]
 		},
 		{
-			id: "000000000000009E",
+			id: "00000000000000A1",
 			x: 2.0,
 			y: -3.0,
 			dependencies: [
-				"0000000000000093"
+				"0000000000000096"
 			],
 			tasks: [
 			{
-				id: "000000000000009C",
+				id: "000000000000009F",
 				type: 'item',
 				item: {id: "sophisticatedstorage:oak_chest"},
 				count: 2L
@@ -97,120 +97,120 @@
 			],
 			rewards: [
 			{
-				id: "000000000000009D",
+				id: "00000000000000A0",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "00000000000000A3",
+			id: "00000000000000A6",
 			x: 3.0,
 			y: 0.0,
 			dependencies: [
-				"000000000000009E"
+				"00000000000000A1"
 			],
 			tasks: [
 			{
-				id: "000000000000009F",
+				id: "00000000000000A2",
 				type: 'item',
 				item: {id: "storagedrawers:oak_full_drawers_2"},
 				count: 4L
 			},
 			{
-				id: "00000000000000A0",
+				id: "00000000000000A3",
 				type: 'item',
 				item: {id: "storagedrawers:controller"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000A1",
+				id: "00000000000000A4",
 				type: 'xp',
 				xp: 40
 			},
 			{
-				id: "00000000000000A2",
+				id: "00000000000000A5",
 				type: 'item',
 				item: {id: "create:andesite_alloy", count: 16}
 			}
 			]
 		},
 		{
-			id: "00000000000000A7",
+			id: "00000000000000AA",
 			x: 4.0,
 			y: -1.5,
 			dependencies: [
-				"00000000000000A3"
+				"00000000000000A6"
 			],
 			tasks: [
 			{
-				id: "00000000000000A4",
+				id: "00000000000000A7",
 				type: 'item',
 				item: {id: "create:cardboard"},
 				count: 16L
 			},
 			{
-				id: "00000000000000A5",
+				id: "00000000000000A8",
 				type: 'item',
 				item: {id: "create:stock_ticker"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000A6",
+				id: "00000000000000A9",
 				type: 'xp',
 				xp: 50
 			}
 			]
 		},
 		{
-			id: "00000000000000AA",
+			id: "00000000000000AD",
 			x: 4.0,
 			y: -3.0,
 			dependencies: [
-				"00000000000000A3"
+				"00000000000000A6"
 			],
 			tasks: [
 			{
-				id: "00000000000000A8",
+				id: "00000000000000AB",
 				type: 'item',
 				item: {id: "create_connected:item_silo"}
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000A9",
+				id: "00000000000000AC",
 				type: 'xp',
 				xp: 40
 			}
 			]
 		},
 		{
-			id: "00000000000000AE",
+			id: "00000000000000B1",
 			x: 5.0,
 			y: 0.0,
 			shape: "circle",
 			size: 1.5,
 			dependencies: [
-				"000000000000009B",
-				"00000000000000A7",
-				"00000000000000AA"
+				"000000000000009E",
+				"00000000000000AA",
+				"00000000000000AD"
 			],
 			tasks: [
 			{
-				id: "00000000000000AB",
+				id: "00000000000000AE",
 				type: 'checkmark'
 			}
 			],
 			rewards: [
 			{
-				id: "00000000000000AC",
+				id: "00000000000000AF",
 				type: "loot",
-				table_id: 1L
+				table_id: 8193L
 			},
 			{
-				id: "00000000000000AD",
+				id: "00000000000000B0",
 				type: 'xp',
 				xp: 40
 			}
