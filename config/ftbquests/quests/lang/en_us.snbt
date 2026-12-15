@@ -207,7 +207,8 @@
 	"quest.0000000000000072.quest_subtitle": "Le sous-produit qui sert",
 	"quest.0000000000000072.quest_desc": [
 		"Récupère la créosote produite par la cokerie dans un bidon ou un réservoir.",
-		"Elle sert au traitement du bois et à la construction de l'industrie."
+		"Elle sert au traitement du bois et à la construction de l'industrie.",
+		"Astuce : vérifie le nom exact du fluide dans EMI (recherche « créosote » ou « creosote »)."
 	],
 	"quest.0000000000000075.title": "Le fer industriel",
 	"quest.0000000000000075.quest_subtitle": "Du fer qui tient bon",

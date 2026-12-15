@@ -42,8 +42,7 @@
 			tasks: [
 			{
 				id: "0000000000000070",
-				type: 'fluid',
-				fluid: {Fluid: "tfmg:creosote", Amount: 1000}
+				type: 'checkmark'
 			}
 			],
 			rewards: [
