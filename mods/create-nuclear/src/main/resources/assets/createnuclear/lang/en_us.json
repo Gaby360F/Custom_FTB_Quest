@@ -11,5 +11,6 @@
   "createnuclear.goggle.core_temperature": "Core temperature",
   "createnuclear.goggle.structure": "Structure",
   "createnuclear.goggle.fuel": "Fuel",
-  "createnuclear.goggle.scram": "Emergency scram"
+  "createnuclear.goggle.scram": "Emergency scram",
+  "createnuclear.goggle.meltdown": "MELTDOWN IMMINENT"
 }

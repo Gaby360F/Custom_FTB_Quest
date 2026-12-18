@@ -66,9 +66,14 @@ Le réacteur a une température interne (visible avec les **lunettes d'ingénieu
 | ≥ 150 °C | la fission commence à produire de la vapeur |
 | ~600 °C | rendement nominal (~23 mB vapeur / mB eau) |
 | 1000 °C | rendement max (~32 mB vapeur / mB eau) |
-| ≥ 900 °C | **SCRAM d'urgence** : production stoppée jusqu'à refroidissement < 750 °C |
+| ≥ 900 °C | **SCRAM d'urgence** (eau présente) : production stoppée jusqu'à refroidissement < 750 °C |
+| ≥ 850 °C sans eau | avertissement **MELTDOWN IMMINENT** sur les lunettes d'ingénieur |
 
-Sans eau, la température monte 3× plus vite — prévoyez un approvisionnement !
+Sans eau, la température monte 3× plus vite et le SCRAM ne peut pas la sauver :
+à **1000 °C avec zéro eau et de l'uranium encore actif, le réacteur EXPLOSE**
+(force 6 seul, **force 10 en multibloc 3×3×3** — de quoi raser le quartier).
+Le baril d'uranium est éjecté avant la détonation, le reste est de la chance.
+Prévoyez un approvisionnement en eau, ou une vanne de secours !
 La conversion d'eau en vapeur refroidit légèrement le cœur : un réacteur bien alimenté
 stabilise sa température vers 600–800 °C.
 

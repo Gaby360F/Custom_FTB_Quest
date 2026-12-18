@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -49,6 +50,10 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
     public static final float SCRAM_TEMPERATURE = 900f;
     public static final float RECOVERY_TEMPERATURE = 750f;
     public static final float MIN_OPERATING_TEMPERATURE = 150f;
+
+    public static final float MELTDOWN_WARNING_TEMPERATURE = 850f;
+    public static final float STANDALONE_MELTDOWN_POWER = 6f;
+    public static final float FORMED_MELTDOWN_POWER = 10f;
 
     protected SmartFluidTankBehaviour waterTank;
     protected SmartFluidTankBehaviour steamTank;
@@ -162,13 +167,32 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
         float heatScale = formed ? FORMED_HEAT_SCALE : 1f;
         if (burning) {
             temperature += (hasWater ? 1.25f : 3.5f) * heatScale;
-            if (temperature >= MAX_TEMPERATURE)
-                temperature = MAX_TEMPERATURE;
-            if (temperature >= SCRAM_TEMPERATURE)
+            if (hasWater && temperature >= SCRAM_TEMPERATURE)
                 scrammed = true;
+            if (temperature >= MAX_TEMPERATURE)
+                meltdown();
         } else {
             temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.5f * heatScale);
         }
+    }
+
+    /**
+     * A reactor still burning uranium with no water left at all explodes when the
+     * core reaches 1000 degrees: the SCRAM cannot save it because there is nothing
+     * to cool. A formed 3x3x3 core holds more energy and detonates harder.
+     */
+    protected void meltdown() {
+        float power = formed ? FORMED_MELTDOWN_POWER : STANDALONE_MELTDOWN_POWER;
+        ItemStack fuel = fuelInventory.getStackInSlot(0);
+
+        level.removeBlockEntity(worldPosition);
+        level.setBlock(worldPosition, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+
+        if (!fuel.isEmpty())
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition, fuel);
+
+        level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+            power, Level.ExplosionInteraction.TNT);
     }
 
     protected void tryConvertWaterToSteam() {
@@ -219,6 +243,8 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
 
         if (scrammed)
             CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.scram", "COOLING DOWN", ChatFormatting.RED);
+        else if (fuelTicks > 0 && waterAmount() <= 0 && temperature >= MELTDOWN_WARNING_TEMPERATURE)
+            CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.meltdown", "NO WATER - RUN", ChatFormatting.DARK_RED);
 
         containedFluidTooltip(tooltip, isPlayerSneaking, getFluidCapability());
         return true;
