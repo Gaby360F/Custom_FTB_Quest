@@ -6,7 +6,12 @@ on:
     paths:
       - 'mods/create-nuclear/**'
       - '.github/workflows/build-mod.yml'
+    paths-ignore:
+      - 'mods/create-nuclear/dist/**'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -25,9 +30,22 @@ jobs:
         working-directory: mods/create-nuclear
         run: ./gradlew build --no-daemon
 
-      - name: Upload jar
+      - name: Upload jar artifact
         uses: actions/upload-artifact@v4
         with:
           name: createnuclear-jar
           path: mods/create-nuclear/build/libs/*.jar
           if-no-files-found: error
+
+      - name: Commit built jar to dist/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp mods/create-nuclear/build/libs/createnuclear-*.jar mods/create-nuclear/dist/createnuclear-0.1.0.jar
+          git add mods/create-nuclear/dist
+          if git diff --cached --quiet; then
+            echo "Jar unchanged, nothing to commit"
+          else
+            git commit -m "ci: update compiled jar [skip ci]"
+            git push
+          fi
