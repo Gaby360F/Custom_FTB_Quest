@@ -6,8 +6,7 @@ on:
     paths:
       - 'mods/create-nuclear/**'
       - '.github/workflows/build-mod.yml'
-    paths-ignore:
-      - 'mods/create-nuclear/dist/**'
+      - '!mods/create-nuclear/dist/**'
   workflow_dispatch:
 
 permissions:
