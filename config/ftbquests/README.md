@@ -30,7 +30,7 @@ ce dossier : elle est conservée.
 
 En jeu : `/ftbquests editing_mode` pour ajuster, puis `/ftbquests reload`.
 
-## Structure — 7 chapitres, 60 quêtes, dépendances en chaîne
+## Structure — 8 chapitres, 70 quêtes, dépendances en chaîne
 
 | # | Chapitre | Contenu |
 |---|----------|---------|
@@ -41,6 +41,7 @@ En jeu : `/ftbquests editing_mode` pour ajuster, puis `/ftbquests reload`.
 | 4 | Logistique & Stockage | Sac à dos sophistiqué, upgrades, coffres sophistiqués, tiroirs, stock ticker, item gates |
 | 5 | L'Électrification (Crafts & Additions) | Fils de cuivre/or, moteur, alternateur, accumulateurs, laminoir, interface portable |
 | 6 | Vers les Cieux | Palier physique, dirigeable, chunk loader, générateur de grille, usine volante, quête finale |
+| 7 | Âge Nucléaire (Going Nuclear) | Caverne radioactive, yellowcake, centrifugeuses, réacteur BWR, boucle d'eau, salle de contrôle, retraitement, quête finale |
 
 Chaque quête dépend des précédentes (`dependencies`), et chaque chapitre se
 termine par une quête « Passerelle » (tâche checkmark) requise par la première

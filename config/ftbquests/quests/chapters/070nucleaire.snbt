@@ -1,0 +1,244 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "070nucleaire"
+	group: ""
+	icon: {
+		id: "create:blaze_burner"
+	}
+	id: "00000000000003EF"
+	images: [ ]
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["00000000000000E6"]
+			icon: {
+				id: "create:blaze_burner"
+			}
+			id: "0000000000000FA0"
+			rewards: [{
+				id: "0000000000000FA2"
+				type: "xp"
+				xp: 30
+			}]
+			tasks: [{
+				id: "0000000000000FA1"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000FA0"]
+			icon: {
+				id: "minecraft:deepslate"
+			}
+			id: "0000000000000FA4"
+			rewards: [{
+				id: "0000000000000FA6"
+				type: "xp"
+				xp: 30
+			}]
+			tasks: [{
+				id: "0000000000000FA5"
+				type: "checkmark"
+			}]
+			x: 1.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0000000000000FA4"]
+			icon: {
+				id: "create:deployer"
+			}
+			id: "0000000000000FA8"
+			rewards: [
+				{
+					id: "0000000000000FAA"
+					type: "xp"
+					xp: 40
+				}
+				{
+					id: "0000000000000FAB"
+					table_id: 8193L
+					type: "loot"
+				}
+			]
+			tasks: [{
+				id: "0000000000000FA9"
+				type: "checkmark"
+			}]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000FA8"]
+			icon: {
+				id: "create:mechanical_mixer"
+			}
+			id: "0000000000000FAC"
+			rewards: [{
+				id: "0000000000000FAE"
+				type: "xp"
+				xp: 40
+			}]
+			tasks: [{
+				id: "0000000000000FAD"
+				type: "checkmark"
+			}]
+			x: 4.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0000000000000FAC"]
+			icon: {
+				id: "create:cogwheel"
+			}
+			id: "0000000000000FB0"
+			rewards: [
+				{
+					id: "0000000000000FB2"
+					type: "xp"
+					xp: 50
+				}
+				{
+					id: "0000000000000FB3"
+					table_id: 8193L
+					type: "loot"
+				}
+			]
+			tasks: [{
+				id: "0000000000000FB1"
+				type: "checkmark"
+			}]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000FB0"]
+			icon: {
+				id: "create:copper_casing"
+			}
+			id: "0000000000000FB4"
+			rewards: [
+				{
+					id: "0000000000000FB6"
+					type: "xp"
+					xp: 60
+				}
+				{
+					id: "0000000000000FB7"
+					table_id: 8193L
+					type: "choice"
+				}
+			]
+			tasks: [{
+				id: "0000000000000FB5"
+				type: "checkmark"
+			}]
+			x: 7.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0000000000000FB4"]
+			icon: {
+				id: "create:steam_engine"
+			}
+			id: "0000000000000FB8"
+			rewards: [
+				{
+					id: "0000000000000FBA"
+					type: "xp"
+					xp: 60
+				}
+				{
+					id: "0000000000000FBB"
+					table_id: 8194L
+					type: "loot"
+				}
+			]
+			tasks: [{
+				id: "0000000000000FB9"
+				type: "checkmark"
+			}]
+			x: 9.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000FB8"]
+			icon: {
+				id: "create:redstone_link"
+			}
+			id: "0000000000000FBC"
+			rewards: [{
+				id: "0000000000000FBE"
+				type: "xp"
+				xp: 60
+			}]
+			tasks: [{
+				id: "0000000000000FBD"
+				type: "checkmark"
+			}]
+			x: 10.5d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0000000000000FBC"]
+			icon: {
+				id: "create:item_vault"
+			}
+			id: "0000000000000FC0"
+			rewards: [
+				{
+					id: "0000000000000FC2"
+					type: "xp"
+					xp: 80
+				}
+				{
+					id: "0000000000000FC3"
+					table_id: 8194L
+					type: "choice"
+				}
+			]
+			tasks: [{
+				id: "0000000000000FC1"
+				type: "checkmark"
+			}]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0000000000000FC0"]
+			icon: {
+				id: "create:nixie_tube"
+			}
+			id: "0000000000000FC4"
+			rewards: [
+				{
+					id: "0000000000000FC6"
+					table_id: 8194L
+					type: "loot"
+				}
+				{
+					id: "0000000000000FC7"
+					table_id: 8194L
+					type: "choice"
+				}
+				{
+					id: "0000000000000FC8"
+					type: "xp"
+					xp: 150
+				}
+			]
+			shape: "gear"
+			size: 1.8d
+			tasks: [{
+				id: "0000000000000FC5"
+				type: "checkmark"
+			}]
+			x: 13.5d
+			y: 0.0d
+		}
+	]
+}
