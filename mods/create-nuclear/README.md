@@ -24,6 +24,22 @@ Uranium ─┐
 
 Les deux blocs se trouvent dans l'onglet créatif de Create.
 
+## Interface du réacteur
+
+Clic droit sur le réacteur : une interface s'ouvre avec :
+- l'emplacement de combustible (shift-clic des lingots d'uranium),
+- la température du cœur, la charge restante (minutes), l'eau et la vapeur en mB,
+- un indicateur **SCRAM** en cas de surchauffe.
+
+Le même accès reste possible par entonnoirs/funnels (slot de combustible) et
+canalisations fluides (eau/vapeur).
+
+## Turbine animée
+
+Les faces latérales de la turbine utilisent une texture animée (8 images, interpolées)
+qui suggère la rotation des aubes. Pour un rotor 3D à vitesse réelle (comme Going
+Nuclear), il faudrait un renderer custom + Flywheel — voir *Feuille de route*.
+
 ## Température du cœur
 
 Le réacteur a une température interne (visible avec les **lunettes d'ingénieur**) :
@@ -156,6 +172,16 @@ La classe enregistre aussi (événements de cycle de vie) :
 
 > Note : la décompilation de Minecraft par NeoForm demande beaucoup de RAM ; sur une machine limitée,
 > réduire le `-Xmx` du daemon Gradle aide (voir `gradle.properties`).
+
+## Feuille de route (multibloc & rotor 3D)
+
+- **Multibloc** : Create 6 fournit `ConnectivityHandler` + `IMultiBlockEntityContainer` pour
+  *fusionner des blocs identiques* (réservoirs, coffres) — pas de structure façonnée type
+  casing/cœur. Un multibloc 3×3×3 (cœur + caisses blindées) demandera une logique de formation
+  custom (validation de la forme, contrôleur agrégé, rendu). Design envisagé : le cœur contrôle,
+  chaque caisse ajoute de la capacité d'eau/vapeur et de l'inertie thermique.
+- **Rotor 3D animé** : renderer `BlockEntityRenderer` ou instances Flywheel
+  (`SmartBlockEntity` + `BlockEntityVisual`), avec partial models pour les aubes.
 
 ## Licence
 

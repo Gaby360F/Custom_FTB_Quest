@@ -6,6 +6,7 @@ import com.createnuclear.registry.CNBlockEntities;
 import com.createnuclear.registry.CNBlocks;
 import com.createnuclear.registry.CNFluids;
 import com.createnuclear.registry.CNItems;
+import com.createnuclear.registry.CNMenuTypes;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllCreativeModeTabs;
 import com.simibubi.create.api.stress.BlockStressValues;
@@ -32,6 +33,7 @@ public class CreateNuclear {
         CNFluids.register();
         CNBlocks.register();
         CNBlockEntities.register();
+        CNMenuTypes.register();
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerCapabilities);

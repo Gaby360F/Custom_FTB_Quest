@@ -2,6 +2,7 @@ package com.createnuclear.content.reactor;
 
 import com.createnuclear.registry.CNFluids;
 import com.createnuclear.registry.CNItems;
+import com.createnuclear.registry.CNMenuTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -13,6 +14,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +30,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
 
-public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, MenuProvider {
 
     public static final int WATER_TANK_CAPACITY = 4000;
     public static final int STEAM_TANK_CAPACITY = 8000;
@@ -44,6 +49,11 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return stack.is(CNItems.URANIUM.get());
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            sendData();
         }
     };
 
@@ -183,6 +193,28 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
 
     public boolean isScrammed() {
         return scrammed;
+    }
+
+    public int fuelTicks() {
+        return fuelTicks;
+    }
+
+    public int waterAmount() {
+        return waterTank.getPrimaryHandler().getFluidAmount();
+    }
+
+    public int steamAmount() {
+        return steamTank.getPrimaryHandler().getFluidAmount();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.createnuclear.nuclear_reactor");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new NuclearReactorMenu(CNMenuTypes.NUCLEAR_REACTOR.get(), id, inventory, this);
     }
 
     @Override
