@@ -385,6 +385,73 @@
 		"De l'andésite au dirigeable à réacteur : tu as tout construit.",
 		"Cette quête est la pierre angulaire de ton empire. Fierté d'ingénieur garantie."
 	],
+	"chapter.00000000000003EF.title": "Âge Nucléaire",
+	"chapter.00000000000003EF.chapter_subtitle": [
+		"La fission au service de l'industrie",
+		"Uranium, centrifugeuses et vapeur atomique : le palier final du pack, avec le mod Create: Going Nuclear."
+	],
+	"quest.0000000000000FA0.title": "L'appel de l'atome",
+	"quest.0000000000000FA0.quest_subtitle": "Passerelle : l'industrie devient nucléaire",
+	"quest.0000000000000FA0.quest_desc": [
+		"Ton empire tourne au carburant raffiné. Il est temps de passer à une source d'énergie cent fois plus dense : la fission.",
+		"Ce chapitre s'appuie sur le mod Create: Going Nuclear : uranium traité par les machines Create, réacteur à eau bouillante, vapeur, rotation et électricité.",
+		"Coche cette quête quand tu es prêt à plonger sous terre."
+	],
+	"quest.0000000000000FA4.title": "La caverne radioactive",
+	"quest.0000000000000FA4.quest_subtitle": "Où l'uranium dort",
+	"quest.0000000000000FA4.quest_desc": [
+		"Le minerai d'uranium est très rare et se concentre dans des cavernes radioactives en profondeur, avec leurs flaques contaminées.",
+		"Équipe-toi avant de descendre : compteur Geiger, dosimètre et combinaison anti-radiation. En mode créatif ou pour tester, la commande /nuclearcavern crée une caverne sous tes pieds.",
+		"Coche cette quête quand tu as trouvé ton filon."
+	],
+	"quest.0000000000000FA8.title": "L'usine jaune",
+	"quest.0000000000000FA8.quest_subtitle": "Le yellowcake, façon Create",
+	"quest.0000000000000FA8.quest_desc": [
+		"Concasse le minerai, puis lance un sequenced assembly : le spout, la presse et le deployer travaillent ensemble pour produire du yellowcake.",
+		"C'est la première étape de tout le cycle du combustible. Coche quand ta première production sort de la ligne."
+	],
+	"quest.0000000000000FAC.title": "Dissolution",
+	"quest.0000000000000FAC.quest_subtitle": "Acide nitrique et malaxeur chauffé",
+	"quest.0000000000000FAC.quest_desc": [
+		"Le malaxeur chauffé dissout le yellowcake dans l'acide nitrique pour préparer l'enrichissement.",
+		"Prévois un stock d'acide : les centrifugeuses ont soif. Coche quand la solution coule."
+	],
+	"quest.0000000000000FB0.title": "Huit tours",
+	"quest.0000000000000FB0.quest_subtitle": "La cascade de centrifugeuses",
+	"quest.0000000000000FB0.quest_desc": [
+		"Empile huit centrifugeuses a gaz entrainees par ta rotation : chaque etage enrichit un peu plus, et huit etages atteignent la qualite combustible a 5 %.",
+		"Un bon arbre de transmission vaut mieux qu'un trésor. Coche quand le 5 % tombe."
+	],
+	"quest.0000000000000FB4.title": "La chaudiere atomique",
+	"quest.0000000000000FB4.quest_subtitle": "Réacteur à eau bouillante",
+	"quest.0000000000000FB4.quest_desc": [
+		"Construis le réacteur à eau bouillante : une boîte de Reactor Casing de 3 à 15 blocs par côté, avec Reactor Glass, Fuel Channels, modérateur en graphite, Control Rod Drives et le Controller.",
+		"Recommandation du pack : commence par le BWR, stable et docile. Le RBMK, plus puissant mais à coefficient de vide positif, c'est pour plus tard. Coche quand la structure se forme."
+	],
+	"quest.0000000000000FB8.title": "La boucle d'eau",
+	"quest.0000000000000FB8.quest_subtitle": "De la vapeur à la rotation",
+	"quest.0000000000000FB8.quest_desc": [
+		"La vapeur sort en Hot Leg et file dans la turbine à vapeur : rotation, ou Forge Energy d'un coup de clé. La vapeur d'échappement alimente une turbine basse pression qui rafle encore 50 % de plus.",
+		"Ferme la boucle : un radiateur soufflé par un ventilateur encadré recondense la vapeur en eau, et des tuyaux intelligents la renvoient au Cold Leg. Plus besoin d'appoint. Coche quand le circuit tourne tout seul."
+	],
+	"quest.0000000000000FBC.title": "Salle de controle",
+	"quest.0000000000000FBC.quest_subtitle": "SCRAM, alarmes et securite",
+	"quest.0000000000000FBC.quest_desc": [
+		"Pose le Control Desk et relie-le au réacteur par fréquence : deux items dans un nozzle, les mêmes au pupitre. Le Safety Operator gère pompe, valve et barres tout seul, et ne SCRAM que si nécessaire.",
+		"Repère les seuils : SCRAM automatique à 900 °C si l'eau suit, meltdown à 1000 °C. Les canaux Redstone Link (SCRAM, barres, alarme) branchent ta sécurité sur tes circuits. Coche quand ta salle de contrôle est opérationnelle."
+	],
+	"quest.0000000000000FC0.title": "Apres la fission",
+	"quest.0000000000000FC0.quest_subtitle": "Déchets, piscine et retraitement",
+	"quest.0000000000000FC0.quest_desc": [
+		"Le combustible usé refroidit dans la piscine dédiée, part ensuite dans un fût sec scellé, puis à l'usine de retraitement qui récupère l'uranium et le plutonium.",
+		"Stocke les déchets dans une salle blindée de plomb : la radiation ne pardonne pas. Coche quand ton cycle du combustible est fermé."
+	],
+	"quest.0000000000000FC4.title": "Maitre de l'atome",
+	"quest.0000000000000FC4.quest_subtitle": "Le réacteur qui tourne sans toi",
+	"quest.0000000000000FC4.quest_desc": [
+		"L'apothéose : un réacteur à pleine puissance, combustible chargé automatiquement par entonnoirs, boucle d'eau fermée, Safety Operator aux commandes et accumulateurs CCA en tampon pour lisser les recharges.",
+		"Tu peux partir une semaine sans y toucher. Bienvenue dans l'ère atomique."
+	],
 	"reward_table.0000000000002001.title": "Coffre du bricoleur",
 	"reward_table.0000000000002002.title": "Trésor de l'industriel"
 }
