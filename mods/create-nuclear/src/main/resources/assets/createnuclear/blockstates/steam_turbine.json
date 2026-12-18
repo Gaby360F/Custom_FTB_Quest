@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "createnuclear:block/steam_turbine", "x": 90, "y": 90 },
+    "axis=y": { "model": "createnuclear:block/steam_turbine" },
+    "axis=z": { "model": "createnuclear:block/steam_turbine", "x": 90 }
+  }
+}

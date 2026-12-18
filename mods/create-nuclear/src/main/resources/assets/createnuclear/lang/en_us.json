@@ -1,0 +1,6 @@
+{
+  "block.createnuclear.nuclear_reactor": "Nuclear Reactor",
+  "block.createnuclear.steam_turbine": "Steam Turbine",
+  "item.createnuclear.uranium": "Uranium Ingot",
+  "fluid.createnuclear.steam": "Steam"
+}

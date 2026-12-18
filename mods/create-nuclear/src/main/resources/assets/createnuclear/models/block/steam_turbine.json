@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "createnuclear:block/steam_turbine_top",
+    "side": "createnuclear:block/steam_turbine_side"
+  }
+}
