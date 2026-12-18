@@ -70,6 +70,20 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+def instanceModsDir = providers.gradleProperty('mc_instance_mods_dir').orElse('')
+
+tasks.register('installMod', Copy) {
+    group = 'createnuclear'
+    description = "Copies the built jar into the Minecraft instance mods folder (set mc_instance_mods_dir in gradle.properties)."
+    dependsOn tasks.jar
+    onlyIf { instanceModsDir != '' }
+    from tasks.jar.archiveFile
+    into instanceModsDir
+    doFirst {
+        println "Installing ${tasks.jar.archiveFile.get().asFile.name} into ${instanceModsDir}"
+    }
+}
+
 dependencies {
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")

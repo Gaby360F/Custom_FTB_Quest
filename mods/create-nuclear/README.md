@@ -189,6 +189,24 @@ La classe enregistre aussi (événements de cycle de vie) :
 > Note : la décompilation de Minecraft par NeoForm demande beaucoup de RAM ; sur une machine limitée,
 > réduire le `-Xmx` du daemon Gradle aide (voir `gradle.properties`).
 
+## Installer & itérer
+
+**1. Test rapide dans une instance (recommandé)**
+1. Renseigne le chemin du dossier `mods` de ton instance dans `gradle.properties` :
+   `mc_instance_mods_dir=C:/Users/moi/Instances/MonPack/minecraft/mods`
+2. Après chaque modification : `./gradlew installMod` (construit **et** copie le jar).
+   Relance simplement le jeu — le jar est remplacé.
+
+**2. Client de dev intégré** : `./gradlew runClient` lance un jeu directement depuis les
+sources (aucune installation). Les changements de code demandent un redémarrage,
+mais c'est l'itération la plus fiable. Pour jouer avec Create/Ton pack en dev, dépose
+les jars de Create dans le dossier `run/mods` du répertoire de lancement.
+
+**3. Build automatique sur GitHub** : le workflow `.github/workflows/build-mod.yml`
+(construit sur chaque push touchant `mods/create-nuclear/`) produit un artefact
+`createnuclear-jar` téléchargeable dans l'onglet *Actions* du dépôt — pas besoin de
+Gradle en local pour récupérer le dernier jar.
+
 ## Feuille de route (multibloc & rotor 3D)
 
 - **Multibloc** : Create 6 fournit `ConnectivityHandler` + `IMultiBlockEntityContainer` pour
