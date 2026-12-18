@@ -2,14 +2,17 @@ package com.createnuclear.content.reactor;
 
 import com.createnuclear.registry.CNFluids;
 import com.createnuclear.registry.CNItems;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,13 +25,18 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.List;
 
-public class NuclearReactorBlockEntity extends SmartBlockEntity {
+public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
     public static final int WATER_TANK_CAPACITY = 4000;
     public static final int STEAM_TANK_CAPACITY = 8000;
     public static final int WATER_PER_TICK = 25;
-    public static final int STEAM_PER_WATER = 16;
     public static final int URANIUM_BURN_TICKS = 12000;
+
+    public static final float AMBIENT_TEMPERATURE = 20f;
+    public static final float MAX_TEMPERATURE = 1000f;
+    public static final float SCRAM_TEMPERATURE = 900f;
+    public static final float RECOVERY_TEMPERATURE = 750f;
+    public static final float MIN_OPERATING_TEMPERATURE = 150f;
 
     protected SmartFluidTankBehaviour waterTank;
     protected SmartFluidTankBehaviour steamTank;
@@ -40,6 +48,8 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
     };
 
     protected int fuelTicks;
+    protected float temperature = AMBIENT_TEMPERATURE;
+    protected boolean scrammed;
     protected IFluidHandler fluidCapability;
 
     public NuclearReactorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -69,6 +79,7 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
             return;
 
         burnFuel();
+        updateTemperature();
         tryConvertWaterToSteam();
         setChanged();
     }
@@ -86,12 +97,37 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
         fuelTicks--;
     }
 
+    protected void updateTemperature() {
+        boolean burning = fuelTicks > 0;
+        boolean hasWater = !waterTank.getPrimaryHandler().isEmpty();
+
+        if (scrammed) {
+            temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 2.5f);
+            if (temperature <= RECOVERY_TEMPERATURE)
+                scrammed = false;
+            return;
+        }
+
+        if (burning) {
+            temperature += hasWater ? 1.25f : 3.5f;
+            if (temperature >= MAX_TEMPERATURE)
+                temperature = MAX_TEMPERATURE;
+            if (temperature >= SCRAM_TEMPERATURE)
+                scrammed = true;
+        } else {
+            temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.5f);
+        }
+    }
+
     protected void tryConvertWaterToSteam() {
-        if (fuelTicks <= 0)
+        if (fuelTicks <= 0 || scrammed)
+            return;
+        if (temperature < MIN_OPERATING_TEMPERATURE)
             return;
 
+        int steamPerWater = steamRatio();
         int steamRoom = steamTank.getPrimaryHandler().getSpace();
-        if (steamRoom < STEAM_PER_WATER)
+        if (steamRoom < steamPerWater)
             return;
 
         FluidStack water = waterTank.getPrimaryHandler()
@@ -101,8 +137,34 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
 
         waterTank.getPrimaryHandler().drain(water.getAmount(), FluidAction.EXECUTE);
         steamTank.getPrimaryHandler()
-            .fill(new FluidStack(CNFluids.STEAM.get(), water.getAmount() * STEAM_PER_WATER), FluidAction.EXECUTE);
+            .fill(new FluidStack(CNFluids.STEAM.get(), water.getAmount() * steamPerWater), FluidAction.EXECUTE);
+        temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.4f);
         sendData();
+    }
+
+    /**
+     * Steam produced per mB of water, growing with core temperature:
+     * ~9x when cold, up to ~32x at 1000 degrees.
+     */
+    protected int steamRatio() {
+        float efficiency = 8f + (temperature / MAX_TEMPERATURE) * 24f;
+        return Math.round(efficiency);
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.core_temperature",
+            (int) temperature + "°C", scrammed ? ChatFormatting.RED : ChatFormatting.GOLD);
+
+        CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.fuel",
+            fuelTicks > 0 ? (fuelTicks / 1200 + " min") : "empty",
+            fuelTicks > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+
+        if (scrammed)
+            CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.scram", "COOLING DOWN", ChatFormatting.RED);
+
+        containedFluidTooltip(tooltip, isPlayerSneaking, getFluidCapability());
+        return true;
     }
 
     public IFluidHandler getFluidCapability() {
@@ -115,10 +177,20 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
         return fuelInventory;
     }
 
+    public float getTemperature() {
+        return temperature;
+    }
+
+    public boolean isScrammed() {
+        return scrammed;
+    }
+
     @Override
     public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putInt("FuelTicks", fuelTicks);
+        tag.putFloat("Temperature", temperature);
+        tag.putBoolean("Scrammed", scrammed);
         tag.put("FuelInventory", fuelInventory.serializeNBT(registries));
     }
 
@@ -126,6 +198,8 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity {
     public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         fuelTicks = tag.getInt("FuelTicks");
+        temperature = tag.getFloat("Temperature");
+        scrammed = tag.getBoolean("Scrammed");
         fuelInventory.deserializeNBT(registries, tag.getCompound("FuelInventory"));
     }
 }

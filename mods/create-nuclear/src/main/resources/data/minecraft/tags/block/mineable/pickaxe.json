@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "createnuclear:nuclear_reactor",
+    "createnuclear:steam_turbine",
+    "createnuclear:deepslate_uranium_ore"
+  ]
+}

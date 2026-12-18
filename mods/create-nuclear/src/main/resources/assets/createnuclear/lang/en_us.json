@@ -1,6 +1,13 @@
 {
   "block.createnuclear.nuclear_reactor": "Nuclear Reactor",
   "block.createnuclear.steam_turbine": "Steam Turbine",
+  "block.createnuclear.deepslate_uranium_ore": "Deepslate Uranium Ore",
   "item.createnuclear.uranium": "Uranium Ingot",
-  "fluid.createnuclear.steam": "Steam"
+  "item.createnuclear.raw_uranium": "Raw Uranium",
+  "item.createnuclear.uranium_dust": "Uranium Dust",
+  "item.createnuclear.uranium_nugget": "Uranium Nugget",
+  "fluid.createnuclear.steam": "Steam",
+  "createnuclear.goggle.core_temperature": "Core temperature",
+  "createnuclear.goggle.fuel": "Fuel",
+  "createnuclear.goggle.scram": "Emergency scram"
 }

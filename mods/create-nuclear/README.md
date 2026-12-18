@@ -14,14 +14,65 @@ Uranium ─┐
 ```
 
 - **Réacteur nucléaire** : reçoit de l'eau (côté fluide) et des lingots d'uranium (interface d'objet).
-  1 lingot = 10 minutes de fission. Chaque tick, il consomme 25 mB d'eau et produit 400 mB de vapeur.
-  Si le réservoir de vapeur est plein, il s'arrête (l'uranium continue de brûler : gérez votre production !).
+  1 lingot = 10 minutes de fission. Il produit d'autant plus de vapeur que le cœur est chaud
+  (voir *température* ci-dessous). Si le réservoir de vapeur est plein, il s'arrête
+  (l'uranium continue de brûler : gérez votre production !).
 - **Turbine à vapeur** : consomme jusqu'à 200 mB de vapeur/tick, génère 48 RPM, restitue l'eau
   condensée dans le réservoir d'entrée et l'éjecte automatiquement vers les réservoirs voisins.
 - **Fluide `createnuclear:steam`** : la vapeur est un fluide virtuel transférable avec les canalisations
   fluides de Create (Create 6 n'expose pas la sienne).
 
 Les deux blocs se trouvent dans l'onglet créatif de Create.
+
+## Température du cœur
+
+Le réacteur a une température interne (visible avec les **lunettes d'ingénieur**) :
+
+| Température | Effet |
+|---|---|
+| 20 °C | ambiant, éteint |
+| ≥ 150 °C | la fission commence à produire de la vapeur |
+| ~600 °C | rendement nominal (~23 mB vapeur / mB eau) |
+| 1000 °C | rendement max (~32 mB vapeur / mB eau) |
+| ≥ 900 °C | **SCRAM d'urgence** : production stoppée jusqu'à refroidissement < 750 °C |
+
+Sans eau, la température monte 3× plus vite — prévoyez un approvisionnement !
+La conversion d'eau en vapeur refroidit légèrement le cœur : un réacteur bien alimenté
+stabilise sa température vers 600–800 °C.
+
+## Obtenir de l'uranium
+
+1. **Minerai** : le *minerai d'uranium en ardoise profonde* se génère dans l'overworld
+   (de la bedrock à la couche 16, pioche en fer minimum). Il lâche 1–2 *uranium brut*.
+2. **Fusion** : l'uranium brut fond en lingot (four ou four à blindage).
+3. **Broyeur** : le minerai broyé donne 2 uranium brut + 50 % de poussière d'uranium.
+
+### Synthèse longue (sans minerai)
+
+Un cycle de synthesis dans les machines de Create permet de fabriquer de l'uranium
+à partir de matériaux communs :
+
+```
+2 cuivre + 2 fer + 3 poudre de blaze
+   └─► [Mixeur, surchauffé, 400 ticks] ─► 1 poussière d'uranium
+         └─► [Lavage (spout/bassin)] ─► 1 pépite d'uranium (75 %)
+               └─► 9 pépites ─► 1 lingot d'uranium
+```
+
+## Recettes de craft
+
+- **Réacteur nucléaire** :
+  ```
+  Fer     Bloc de redstone  Fer
+  Cuivre  Uranium           Cuivre
+  Fer     Bloc de fer       Fer
+  ```
+- **Turbine à vapeur** :
+  ```
+  Fer            Fer            Fer
+  Cuivre         Arbre (Create) Cuivre
+  Alliage d'ando Alliage d'ando Alliage d'ando
+  ```
 
 ## Comment le mod est construit (pas à pas)
 
