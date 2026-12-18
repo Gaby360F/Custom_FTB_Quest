@@ -37,8 +37,24 @@ canalisations fluides (eau/vapeur).
 ## Turbine animée
 
 Les faces latérales de la turbine utilisent une texture animée (8 images, interpolées)
-qui suggère la rotation des aubes. Pour un rotor 3D à vitesse réelle (comme Going
-Nuclear), il faudrait un renderer custom + Flywheel — voir *Feuille de route*.
+qui suggère la rotation des aubes, et la turbine émet un **sifflement de vapeur dont la
+hauteur et le volume suivent le débit** : plus elle consomme de vapeur, plus elle tourne
+vite (16 → 64 RPM) et plus le son est aigu.
+
+## Multibloc 3×3×3
+
+Entoure le cœur du réacteur des **26 blocs de Reactor Casing** (fer + plomb via le tag
+`c:ingots/lead`, fourni par TFMG) pour former le multibloc :
+
+| | Autonome | Multibloc formé |
+|---|---|---|
+| Eau consommée / tick | 25 mB | **50 mB** |
+| Vapeur / mB d'eau | 9–32× | 9–32× **+ 4** |
+| Montée en température | ×1 | **×0,5** (inertie thermique) |
+| Refroidissement par ébullition | 0,4 °C | 0,8 °C |
+
+La formation est vérifiée toutes les 20 ticks ; casser un casing désactive le bonus.
+L'état est visible dans l'interface et sur les lunettes d'ingénieur.
 
 ## Température du cœur
 

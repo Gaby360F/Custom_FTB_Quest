@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "createnuclear:block/reactor_casing" }
+  }
+}

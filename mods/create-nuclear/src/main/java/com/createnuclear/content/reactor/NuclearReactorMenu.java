@@ -18,12 +18,13 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class NuclearReactorMenu extends AbstractContainerMenu {
 
-    public static final int DATA_COUNT = 5;
+    public static final int DATA_COUNT = 6;
     public static final int DATA_FUEL_TICKS = 0;
     public static final int DATA_TEMPERATURE = 1;
     public static final int DATA_WATER = 2;
     public static final int DATA_STEAM = 3;
     public static final int DATA_SCRAM = 4;
+    public static final int DATA_FORMED = 5;
 
     private final IItemHandler fuelHandler;
     private final ContainerData data;
@@ -108,6 +109,10 @@ public class NuclearReactorMenu extends AbstractContainerMenu {
         return data.get(DATA_SCRAM) != 0;
     }
 
+    public boolean formed() {
+        return data.get(DATA_FORMED) != 0;
+    }
+
     private static class ReactorData implements ContainerData {
         private final NuclearReactorBlockEntity be;
 
@@ -123,6 +128,7 @@ public class NuclearReactorMenu extends AbstractContainerMenu {
                 case DATA_WATER -> be.waterAmount();
                 case DATA_STEAM -> be.steamAmount();
                 case DATA_SCRAM -> be.isScrammed() ? 1 : 0;
+                case DATA_FORMED -> be.isFormed() ? 1 : 0;
                 default -> 0;
             };
         }

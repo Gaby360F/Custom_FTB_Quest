@@ -26,6 +26,14 @@ public class CNBlocks {
             .build()
             .register();
 
+    public static final BlockEntry<Block> REACTOR_CASING =
+        CreateNuclear.REGISTRATE.block("reactor_casing", Block::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.mapColor(MapColor.METAL).strength(4.0f, 8.0f))
+            .item()
+            .build()
+            .register();
+
     public static final BlockEntry<Block> DEEPSLATE_URANIUM_ORE =
         CreateNuclear.REGISTRATE.block("deepslate_uranium_ore", Block::new)
             .initialProperties(() -> Blocks.DEEPSLATE)

@@ -39,6 +39,9 @@ public class NuclearReactorScreen extends AbstractContainerScreen<NuclearReactor
         if (menu.scrammed())
             graphics.drawString(font, "SCRAM!", leftPos + 108, topPos + 20, 0xFF5555, false);
 
+        String structure = menu.formed() ? "3x3x3 OK" : "standalone";
+        graphics.drawString(font, structure, leftPos + 108, topPos + 31, menu.formed() ? 0x55FFFF : 0x888888, false);
+
         int fuelMinutes = menu.fuelTicks() / 1200;
         String fuelText = menu.fuelTicks() > 0 ? fuelMinutes + " min" : "Empty";
         graphics.drawString(font, "Fuel: " + fuelText, leftPos + 62, topPos + 55, 0x55FF55, false);

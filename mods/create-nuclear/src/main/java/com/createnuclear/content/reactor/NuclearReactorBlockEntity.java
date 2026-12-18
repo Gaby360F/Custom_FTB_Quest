@@ -1,5 +1,6 @@
 package com.createnuclear.content.reactor;
 
+import com.createnuclear.registry.CNBlocks;
 import com.createnuclear.registry.CNFluids;
 import com.createnuclear.registry.CNItems;
 import com.createnuclear.registry.CNMenuTypes;
@@ -37,6 +38,12 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
     public static final int WATER_PER_TICK = 25;
     public static final int URANIUM_BURN_TICKS = 12000;
 
+    public static final int FORMATION_CHECK_INTERVAL = 20;
+    public static final float FORMED_HEAT_SCALE = 0.5f;
+    public static final float FORMED_COOL_PER_CONVERT = 0.8f;
+    public static final int FORMED_WATER_PER_TICK = 50;
+    public static final int FORMED_STEAM_RATIO_BONUS = 4;
+
     public static final float AMBIENT_TEMPERATURE = 20f;
     public static final float MAX_TEMPERATURE = 1000f;
     public static final float SCRAM_TEMPERATURE = 900f;
@@ -60,6 +67,8 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
     protected int fuelTicks;
     protected float temperature = AMBIENT_TEMPERATURE;
     protected boolean scrammed;
+    protected boolean formed;
+    protected int formationCheckTimer;
     protected IFluidHandler fluidCapability;
 
     public NuclearReactorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -88,10 +97,42 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
         if (level.isClientSide)
             return;
 
+        if (++formationCheckTimer % FORMATION_CHECK_INTERVAL == 0)
+            checkFormation();
+
         burnFuel();
         updateTemperature();
         tryConvertWaterToSteam();
         setChanged();
+    }
+
+    /**
+     * The multiblock is formed when all 26 blocks around the core are reactor casings.
+     */
+    protected void checkFormation() {
+        boolean allCasings = true;
+        outer:
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0)
+                        continue;
+                    BlockState neighbor = level.getBlockState(worldPosition.offset(dx, dy, dz));
+                    if (!CNBlocks.REACTOR_CASING.has(neighbor)) {
+                        allCasings = false;
+                        break outer;
+                    }
+                }
+            }
+        }
+        if (formed != allCasings) {
+            formed = allCasings;
+            sendData();
+        }
+    }
+
+    protected int waterThroughput() {
+        return formed ? FORMED_WATER_PER_TICK : WATER_PER_TICK;
     }
 
     protected void burnFuel() {
@@ -118,14 +159,15 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
             return;
         }
 
+        float heatScale = formed ? FORMED_HEAT_SCALE : 1f;
         if (burning) {
-            temperature += hasWater ? 1.25f : 3.5f;
+            temperature += (hasWater ? 1.25f : 3.5f) * heatScale;
             if (temperature >= MAX_TEMPERATURE)
                 temperature = MAX_TEMPERATURE;
             if (temperature >= SCRAM_TEMPERATURE)
                 scrammed = true;
         } else {
-            temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.5f);
+            temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.5f * heatScale);
         }
     }
 
@@ -141,30 +183,35 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
             return;
 
         FluidStack water = waterTank.getPrimaryHandler()
-            .drain(WATER_PER_TICK, FluidAction.SIMULATE);
+            .drain(waterThroughput(), FluidAction.SIMULATE);
         if (water.isEmpty() || water.getFluid() != Fluids.WATER)
             return;
 
         waterTank.getPrimaryHandler().drain(water.getAmount(), FluidAction.EXECUTE);
         steamTank.getPrimaryHandler()
             .fill(new FluidStack(CNFluids.STEAM.get(), water.getAmount() * steamPerWater), FluidAction.EXECUTE);
-        temperature = Math.max(AMBIENT_TEMPERATURE, temperature - 0.4f);
+        float cooling = formed ? FORMED_COOL_PER_CONVERT : 0.4f;
+        temperature = Math.max(AMBIENT_TEMPERATURE, temperature - cooling);
         sendData();
     }
 
     /**
      * Steam produced per mB of water, growing with core temperature:
-     * ~9x when cold, up to ~32x at 1000 degrees.
+     * ~9x when cold, up to ~32x at 1000 degrees (+4 when the multiblock is formed).
      */
     protected int steamRatio() {
         float efficiency = 8f + (temperature / MAX_TEMPERATURE) * 24f;
-        return Math.round(efficiency);
+        return Math.round(efficiency) + (formed ? FORMED_STEAM_RATIO_BONUS : 0);
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.core_temperature",
             (int) temperature + "°C", scrammed ? ChatFormatting.RED : ChatFormatting.GOLD);
+
+        CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.structure",
+            formed ? "3x3x3 FORMED" : "standalone",
+            formed ? ChatFormatting.AQUA : ChatFormatting.GRAY);
 
         CreateLangHelper.forGoggles(tooltip, "createnuclear.goggle.fuel",
             fuelTicks > 0 ? (fuelTicks / 1200 + " min") : "empty",
@@ -193,6 +240,10 @@ public class NuclearReactorBlockEntity extends SmartBlockEntity implements IHave
 
     public boolean isScrammed() {
         return scrammed;
+    }
+
+    public boolean isFormed() {
+        return formed;
     }
 
     public int fuelTicks() {

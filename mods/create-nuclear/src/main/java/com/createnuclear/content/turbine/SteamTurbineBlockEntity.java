@@ -2,6 +2,7 @@ package com.createnuclear.content.turbine;
 
 import com.createnuclear.registry.CNBlocks;
 import com.createnuclear.registry.CNFluids;
+import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,8 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
     public static final int WATER_TANK_CAPACITY = 2000;
     public static final int STEAM_PER_TICK = 200;
     public static final int STEAM_PER_WATER = 16;
-    public static final int GENERATED_RPM = 48;
+    public static final int MIN_GENERATED_RPM = 16;
+    public static final int MAX_GENERATED_RPM = 64;
     public static final int STRESS_CAPACITY = 1024;
     public static final int EJECT_INTERVAL = 16;
 
@@ -35,6 +37,8 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
     protected int ejectTimer;
     protected float generatedSpeed;
+    protected int lastSteamUsed;
+    protected int soundCooldown;
 
     public SteamTurbineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -50,11 +54,14 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide)
+        if (level.isClientSide) {
+            tickAudio();
             return;
+        }
 
-        boolean consumed = consumeSteam();
-        float target = consumed ? GENERATED_RPM : 0;
+        int consumed = consumeSteam();
+        lastSteamUsed = consumed;
+        float target = targetSpeed(consumed);
         if (generatedSpeed != target) {
             generatedSpeed = target;
             updateGeneratedRotation();
@@ -65,16 +72,43 @@ public class SteamTurbineBlockEntity extends GeneratingKineticBlockEntity {
         setChanged();
     }
 
-    protected boolean consumeSteam() {
+    protected float targetSpeed(int consumed) {
+        if (consumed <= 0)
+            return 0;
+        float fraction = Math.min(1f, consumed / (float) STEAM_PER_TICK);
+        return MIN_GENERATED_RPM + (MAX_GENERATED_RPM - MIN_GENERATED_RPM) * fraction;
+    }
+
+    @Override
+    public void tickAudio() {
+        super.tickAudio();
+        if (getSpeed() == 0)
+            return;
+        if (--soundCooldown > 0)
+            return;
+
+        float speedFraction = Math.abs(getTheoreticalSpeed()) / (float) MAX_GENERATED_RPM;
+        float pitch = 0.6f + speedFraction * 0.9f;
+        float volume = 0.15f + speedFraction * 0.35f;
+        AllSoundEvents.STEAM.playAt(level, worldPosition, volume, pitch, false);
+        soundCooldown = 8;
+    }
+
+    protected int consumeSteam() {
         FluidStack steam = steamTank.drain(STEAM_PER_TICK, FluidAction.SIMULATE);
-        if (steam.isEmpty())
-            return false;
+        if (steam.isEmpty()) {
+            if (lastSteamUsed != 0) {
+                lastSteamUsed = 0;
+                sendData();
+            }
+            return 0;
+        }
 
         steamTank.drain(steam.getAmount(), FluidAction.EXECUTE);
         int water = steam.getAmount() / STEAM_PER_WATER;
         if (water > 0)
             waterTank.fill(new FluidStack(Fluids.WATER, water), FluidAction.EXECUTE);
-        return true;
+        return steam.getAmount();
     }
 
     protected void ejectWater() {
