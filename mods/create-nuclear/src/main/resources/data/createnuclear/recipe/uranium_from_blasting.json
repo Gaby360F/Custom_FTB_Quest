@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": { "item": "createnuclear:raw_uranium" },
+  "result": { "id": "createnuclear:uranium" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

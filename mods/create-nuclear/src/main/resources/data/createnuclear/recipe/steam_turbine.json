@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "CSC",
+    "AAA"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "S": { "item": "create:shaft" },
+    "A": { "item": "create:andesite_alloy" }
+  },
+  "result": { "id": "createnuclear:steam_turbine" }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "createnuclear:deepslate_uranium_ore" }
+  ],
+  "processing_time": 350,
+  "results": [
+    { "count": 2, "id": "createnuclear:raw_uranium" },
+    { "chance": 0.5, "count": 1, "id": "createnuclear:uranium_dust" },
+    { "chance": 0.125, "id": "minecraft:cobblestone" }
+  ]
+}

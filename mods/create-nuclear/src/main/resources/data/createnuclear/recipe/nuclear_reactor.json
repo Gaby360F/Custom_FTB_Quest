@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "CUC",
+    "IBI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone_block" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "U": { "item": "createnuclear:uranium" },
+    "B": { "item": "minecraft:iron_block" }
+  },
+  "result": { "id": "createnuclear:nuclear_reactor" }
+}

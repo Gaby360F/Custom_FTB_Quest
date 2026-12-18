@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ILI",
+    "IBI",
+    "ILI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "L": { "tag": "c:ingots/lead" },
+    "B": { "item": "minecraft:iron_block" }
+  },
+  "result": { "count": 4, "id": "createnuclear:reactor_casing" }
+}

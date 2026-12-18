@@ -1,0 +1,9 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    { "item": "createnuclear:uranium_dust" }
+  ],
+  "results": [
+    { "chance": 0.75, "count": 1, "id": "createnuclear:uranium_nugget" }
+  ]
+}
