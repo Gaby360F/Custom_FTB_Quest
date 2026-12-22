@@ -209,10 +209,13 @@ class NewProjectScreen(ModalScreen):
     }
     #new-project-dialog {
         width: 60;
-        height: auto;
+        height: 85%;
         border: thick $primary;
         background: $surface;
         padding: 1 2;
+    }
+    #np-scroll {
+        height: 1fr;
     }
     #new-project-dialog Label {
         margin-top: 1;
@@ -236,14 +239,15 @@ class NewProjectScreen(ModalScreen):
     def compose(self) -> ComposeResult:
         with Vertical(id="new-project-dialog"):
             yield Label("[bold]Create New Mod Project[/]")
-            yield Label("Mod name (internal, lowercase):")
-            yield Input(placeholder="my-awesome-mod", id="np-name")
-            yield Label("Display title:")
-            yield Input(placeholder="My Awesome Mod", id="np-title")
-            yield Label("Author:")
-            yield Input(placeholder="YourName", id="np-author")
-            yield Label("Description:")
-            yield Input(placeholder="A cool Factorio mod", id="np-desc")
+            with VerticalScroll(id="np-scroll"):
+                yield Label("Mod name (internal, lowercase):")
+                yield Input(placeholder="my-awesome-mod", id="np-name")
+                yield Label("Display title:")
+                yield Input(placeholder="My Awesome Mod", id="np-title")
+                yield Label("Author:")
+                yield Input(placeholder="YourName", id="np-author")
+                yield Label("Description:")
+                yield Input(placeholder="A cool Factorio mod", id="np-desc")
             with Horizontal(classes="button-row"):
                 yield Button("Create", variant="success", id="np-create")
                 yield Button("Cancel", variant="default", id="np-cancel")
@@ -322,6 +326,7 @@ class ProjectScreen(Screen):
         background: $panel;
     }
     .toolbar Button {
+        min-width: 8;
         margin-right: 1;
     }
     .empty-state {
@@ -354,17 +359,17 @@ class ProjectScreen(Screen):
                 with TabPane("Assets", id="assets"):
                     with Vertical():
                         with Horizontal(classes="toolbar"):
-                            yield ToolButton("+ Add Asset", variant="primary", id="add-asset-btn")
-                            yield ToolButton("Browse Files", id="browse-btn")
-                            yield ToolButton("Regenerate", id="regen-btn")
-                            yield ToolButton("Déployer", id="deploy-btn")
+                            yield ToolButton("+ Asset", variant="primary", id="add-asset-btn")
+                            yield ToolButton("Browse", id="browse-btn")
+                            yield ToolButton("Regen", id="regen-btn")
+                            yield ToolButton("Deploy", id="deploy-btn")
                         with VerticalScroll(classes="asset-list", id="asset-list"):
                             if self.project.assets:
                                 for asset in self.project.assets:
                                     yield AssetRow(asset)
                             else:
                                 yield EmptyState(
-                                    "No assets yet. Click '+ Add Asset' to get started!"
+                                    "No assets yet. Click '+ Asset' to get started!"
                                 )
                 with TabPane("Project Info", id="info"):
                     yield Static(self._info_text())
@@ -437,7 +442,7 @@ class ProjectScreen(Screen):
                 await container.mount(AssetRow(asset))
         else:
             await container.mount(EmptyState(
-                "No assets yet. Click '+ Add Asset' to get started!"
+                "No assets yet. Click '+ Asset' to get started!"
             ))
 
     @on(Button.Pressed, "#add-asset-btn")
@@ -464,13 +469,14 @@ class AssetDetailScreen(ModalScreen):
     }
     #asset-detail-dialog {
         width: 70;
-        height: auto;
+        height: 85%;
         border: thick $primary;
         background: $surface;
         padding: 1 2;
     }
     .lua-preview {
-        height: 12;
+        height: 1fr;
+        min-height: 6;
         border: solid $primary-darken-2;
         margin: 1 0;
         padding: 0 1;
@@ -543,10 +549,13 @@ class DeployScreen(ModalScreen):
     }
     #deploy-dialog {
         width: 70;
-        height: auto;
+        height: 85%;
         border: thick $primary;
         background: $surface;
         padding: 1 2;
+    }
+    #deploy-scroll {
+        height: 1fr;
     }
     #deploy-dialog Label {
         margin-top: 1;
@@ -570,11 +579,12 @@ class DeployScreen(ModalScreen):
     def compose(self) -> ComposeResult:
         with Vertical(id="deploy-dialog"):
             yield Label(f"[bold]Déployer le mod : {self.project.name}[/]")
-            yield Label("Dossier mods de Factorio :")
-            yield Input(value=str(default_mods_folder()), id="deploy-path")
-            yield Label(
-                "[dim]Le dossier du mod y est copié, ou mis à jour s'il existe déjà.[/]"
-            )
+            with VerticalScroll(id="deploy-scroll"):
+                yield Label("Dossier mods de Factorio :")
+                yield Input(value=str(default_mods_folder()), id="deploy-path")
+                yield Label(
+                    "[dim]Le dossier du mod y est copié, ou mis à jour s'il existe déjà.[/]"
+                )
             with Horizontal(classes="button-row"):
                 yield Button("Déployer / Mettre à jour", variant="success", id="deploy-go")
                 yield Button("Annuler", id="deploy-cancel")

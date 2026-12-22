@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from textual.app import App
+from textual.screen import ModalScreen
 
 from .ui.live_report import LiveResultsPanel
 from .ui.screens import DashboardScreen
@@ -66,6 +67,10 @@ class FactorioModStudioApp(App):
         try:
             screen = self.screen
         except Exception:
+            return
+        if isinstance(screen, ModalScreen):
+            # Keep modal dialogs full-width so their buttons stay visible
+            # on small terminals; the panel stays on the underlying screen.
             return
         if not screen.query(LiveResultsPanel):
             screen.mount(LiveResultsPanel())
