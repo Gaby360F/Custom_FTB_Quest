@@ -16,9 +16,9 @@ Prints a report and explains every failure. Exit code 0 = all green,
 Run from the repository root:
     python -m factorio_mod_studio.test_all           # report
     python -m factorio_mod_studio.test_all --verbose # with tracebacks
-    python -m factorio_mod_studio.test_all --live    # visible app + colored
-                                                     # results panel on the right
-                                     (green [PASS], red [FAIL], yellow [RUN])
+    python -m factorio_mod_studio.test_all --live    # opens a separate terminal
+                                                     # window with the visible app
+                                                     # and colored results panel
 
 UI tests are skipped with an explanation if `textual` is not installed.
 """
@@ -27,7 +27,9 @@ import asyncio
 import contextlib
 import inspect
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -672,6 +674,31 @@ def test_deploy_project():
 
 
 # ---------------------------------------------------------------------------
+# Live window launch tests
+# ---------------------------------------------------------------------------
+
+@test("live: terminal command construction")
+def test_terminal_command():
+    from . import test_all as ta
+
+    assert ta.terminal_command("konsole", ["cmd"]) == ["konsole", "-e", "cmd"]
+    assert ta.terminal_command("xterm", ["cmd"]) == ["xterm", "-e", "cmd"]
+    assert ta.terminal_command("gnome-terminal", ["cmd"]) == [
+        "gnome-terminal", "--", "cmd"
+    ]
+
+
+@test("live: launch falls back to current terminal when no emulator is found")
+def test_live_launch_fallback():
+    from unittest import mock
+
+    from . import test_all as ta
+
+    with mock.patch.object(ta, "_find_terminal", return_value=None):
+        assert ta._try_launch_live_window() is None
+
+
+# ---------------------------------------------------------------------------
 # Demo script test
 # ---------------------------------------------------------------------------
 
@@ -1116,9 +1143,58 @@ async def ui_empty_asset_name_rejected():
 # Report
 # ---------------------------------------------------------------------------
 
+def terminal_command(terminal: str, args: list[str]) -> list[str]:
+    """Build the command to run `args` in a new window of `terminal`."""
+    if "gnome-terminal" in terminal:
+        return [terminal, "--"] + args
+    return [terminal, "-e"] + args
+
+
+def _find_terminal():
+    """Return (name, prefix) of an available terminal emulator, or None."""
+    for term in [os.environ.get("TERMINAL"), "konsole", "xterm"]:
+        if term and shutil.which(term):
+            return term, ([term, "--"] if "gnome-terminal" in term else [term, "-e"])
+    return None
+
+
+def _try_launch_live_window():
+    """Open the live suite in a separate terminal window and wait for it.
+
+    Returns the child exit code, or None to fall back to running live in
+    the current terminal (no terminal emulator available / spawn failed).
+    """
+    found = _find_terminal()
+    if not found:
+        print("Aucun terminal (konsole/xterm) trouvé : mode live dans ce terminal.")
+        return None
+    term, _ = found
+    args = ["--live"]
+    if "--verbose" in sys.argv or "-v" in sys.argv:
+        args.append("--verbose")
+    cmd = terminal_command(term, [sys.executable, "-m", "factorio_mod_studio.test_all"] + args)
+    env = os.environ.copy()
+    env["FMS_LIVE_CHILD"] = "1"  # prevent the child from spawning another window
+    print(f"Ouverture d'une fenêtre séparée pour le mode live ({term})…")
+    try:
+        process = subprocess.Popen(cmd, env=env)
+    except OSError as exc:
+        print(f"Impossible d'ouvrir la fenêtre ({exc}) : mode live dans ce terminal.")
+        return None
+    try:
+        return process.wait()
+    except KeyboardInterrupt:
+        process.terminate()
+        return 130
+
+
 def main() -> int:
     global LIVE
     LIVE = "--live" in sys.argv
+    if LIVE and not os.environ.get("FMS_LIVE_CHILD"):
+        code = _try_launch_live_window()
+        if code is not None:
+            return code
     verbose = "--verbose" in sys.argv or "-v" in sys.argv
     if LIVE:
         reset_results()

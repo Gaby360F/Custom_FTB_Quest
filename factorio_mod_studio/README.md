@@ -146,7 +146,10 @@ python -m factorio_mod_studio.test_all --verbose # tracebacks completes
 python -m factorio_mod_studio.test_all --live    # mode visible
 ```
 
-Le mode `--live` lance l'application **dans le terminal** (pas en headless) :
-tu vois les écrans bouger pendant que les tests cliquent, avec un **panneau de
-résultats coloré à droite** — [PASS] en vert, [FAIL] en rouge avec l'erreur,
-[RUN] en jaune. Nécessite un vrai terminal (Konsole, etc.).
+Le mode `--live` ouvre une **fenêtre de terminal séparée** (Konsole ou xterm) :
+l'application y est visible (pas en headless), tu vois les écrans bouger pendant
+que les tests cliquent, avec un **panneau de résultats coloré à droite** —
+[PASS] en vert, [FAIL] en rouge avec l'erreur, [RUN] en jaune. La fenêtre
+**s'ouvre au lancement et se ferme à la fin** des tests. Si aucun terminal
+n'est disponible, le mode live se lance dans le terminal courant. Les flags
+`--verbose` / `-v` sont transmis à la fenêtre.
