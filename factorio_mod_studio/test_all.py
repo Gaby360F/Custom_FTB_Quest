@@ -35,6 +35,11 @@ from .core.generator import create_asset
 from .core.assets import AssetDetector, get_factorio_path_for_asset
 
 from .core.fieldspec import FIELD_SPECS, build_config
+from .core.placeholders import (
+    ENTITY_PLACEHOLDER_SIZE,
+    ICON_PLACEHOLDER_SIZE,
+    placeholder_png_bytes,
+)
 from .core.templates import DEFAULT_TEMPLATES
 
 try:
@@ -315,6 +320,56 @@ def test_factorio_path_conversion():
 
 
 # ---------------------------------------------------------------------------
+# Placeholder texture tests
+# ---------------------------------------------------------------------------
+
+@test("placeholders: placeholder PNG is a valid checkerboard image")
+def test_placeholder_png_valid():
+    data = placeholder_png_bytes(ICON_PLACEHOLDER_SIZE)
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", "bad PNG signature"
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    assert (width, height) == (ICON_PLACEHOLDER_SIZE, ICON_PLACEHOLDER_SIZE)
+
+
+@test("generator: item without icon gets a placeholder icon")
+def test_item_placeholder_icon():
+    with workspace() as tmp:
+        proj = make_project(tmp, "item", "iron-gear", "Iron Gear")
+        lua = data_lua(proj)
+        assert 'icon = "__test-mod/graphics/icons/placeholder.png"' in lua
+        assert (proj.path / "graphics/icons/placeholder.png").is_file()
+
+
+@test("generator: entity without picture gets placeholder picture and icon")
+def test_entity_placeholder_picture():
+    with workspace() as tmp:
+        proj = make_project(tmp, "entity", "gear-press", "Gear Press")
+        lua = data_lua(proj)
+        assert 'filename = "__test-mod/graphics/entities/placeholder.png"' in lua
+        assert 'icon = "__test-mod/graphics/icons/placeholder.png"' in lua
+        assert f"width = {ENTITY_PLACEHOLDER_SIZE}" in lua
+        assert f"height = {ENTITY_PLACEHOLDER_SIZE}" in lua
+        assert (proj.path / "graphics/entities/placeholder.png").is_file()
+
+
+@test("generator: custom entity picture keeps its path and real dimensions")
+def test_entity_custom_picture():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        pic = proj.path / "graphics/entities/custom.png"
+        pic.parent.mkdir(parents=True, exist_ok=True)
+        pic.write_bytes(placeholder_png_bytes(100))
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press",
+                     config={"picture_path": "graphics/entities/custom.png"})
+        lua = data_lua(proj)
+        assert 'filename = "__test-mod/graphics/entities/custom.png"' in lua
+        assert "width = 100" in lua and "height = 100" in lua
+        assert not (proj.path / "graphics/entities/placeholder.png").exists(), \
+            "entity placeholder should not be generated when a picture is provided"
+
+
+# ---------------------------------------------------------------------------
 # Error handling tests (core)
 # ---------------------------------------------------------------------------
 
@@ -408,6 +463,23 @@ def test_empty_values_skipped():
     assert "unit_ingredients" not in config
     assert "effects" not in config
     assert config["unit_count"] == 100
+
+
+@test("fieldspec: entity craft categories parse as a list")
+def test_entity_categories_parsing():
+    config = build_config("entity", {
+        "craft_category": "crafting, advanced-crafting",
+    })
+    assert config["craft_category"] == ["crafting", "advanced-crafting"]
+
+
+@test("generator: entity with several craft categories")
+def test_entity_categories_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "entity", "gear-press", "Gear Press",
+                            config={"craft_category": ["crafting", "advanced-crafting"]})
+        lua = data_lua(proj)
+        assert 'crafting_categories = { "crafting", "advanced-crafting" }' in lua
 
 
 @test("fieldspec: invalid integer raises an explanatory error")
@@ -599,6 +671,33 @@ async def ui_invalid_config_rejected():
             assert isinstance(app.screen, AddAssetScreen), \
                 "form closed despite invalid unit_count"
             assert len(proj.assets) == 0, "asset was created anyway"
+
+
+@test("ui: entity created without image gets generated placeholders", ui=True)
+async def ui_entity_placeholders():
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            app.screen.query_one("#aa-type", Select).value = "entity"
+            await pilot.pause()
+            await pilot.pause()
+            # machine configuration fields must exist
+            app.screen.query_one("#tf-picture_path", Input)
+            app.screen.query_one("#tf-craft_category", Input)
+            app.screen.query_one("#aa-name", Input).value = "gear-press"
+            app.screen.query_one("#aa-locale", Input).value = "Gear Press"
+            assert await pilot.click("#aa-add", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            loaded = ModProject.load(proj.path)
+            lua = data_lua(loaded)
+            assert 'filename = "__test-mod/graphics/entities/placeholder.png"' in lua
+            assert (proj.path / "graphics/entities/placeholder.png").is_file()
+            assert (proj.path / "graphics/icons/placeholder.png").is_file()
 
 
 @test("ui: asset form scroll range adapts to all type-specific fields", ui=True)

@@ -62,7 +62,9 @@ L'interface est **entièrement utilisable à la souris** :
   - *Item / Outil* : subgroup, order, taille de stack, durabilité (outil)
   - *Recette* : catégorie, énergie, activée ou non, ingrédients et résultats (`nom:quantité, ...`)
   - *Technologie* : prérequis/liens, **fioles** (science packs `pack:quantité, ...`), nombre d'unités, temps, déblocages (`unlock-recipe:recette, ...`), position
-  - *Entité / Machine* : type d'entité, catégorie de craft, vitesse, consommation d'énergie, minable, etc.
+  - *Entité / Machine* : type d'entité, image dans le monde (optionnel), catégories de craft acceptées (les recettes doivent utiliser l'une de ces catégories), vitesse, consommation d'énergie, minable, etc.
+
+**Images manquantes** : Factorio exige une icône pour chaque item et une picture pour chaque entité. Si tu n'en fournis pas, le studio génère automatiquement un **placeholder damier violet/noir (style Minecraft)** dans `graphics/icons/placeholder.png` et `graphics/entities/placeholder.png`, référencés dans le Lua généré — le mod charge donc toujours dans le jeu. Les dimensions des images personnalisées sont lues automatiquement.
   - *Groupe d'items* : order + icône
   - Les valeurs invalides sont rejetées avec un message d'erreur explicite
 - **Onglet « Detected Files »** : clic sur un fichier → copie son chemin Factorio (`__mod/chemin`) dans le presse-papiers, à coller dans le champ Icon

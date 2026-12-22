@@ -165,6 +165,9 @@ class EntityTemplate:
     entity_type: str = "assembling-machine"
     icon_path: str = ""
     picture_path: str = ""
+    picture_width: int = 32
+    picture_height: int = 32
+    direction_count: int = 1
     minable: bool = True
     minable_time: float = 0.5
     craft_category: str = "crafting"
@@ -193,7 +196,20 @@ class EntityTemplate:
         if self.icon_path:
             lines.append(f'    icon = "{self.icon_path}",')
         if self.picture_path:
-            lines.append(f"    picture = {self.picture_path},")
+            lines.extend([
+                "    picture = {",
+                f'      filename = "{self.picture_path}",',
+                f"      width = {self.picture_width},",
+                f"      height = {self.picture_height},",
+                f"      direction_count = {self.direction_count},",
+                "    },",
+            ])
+        categories = (
+            self.craft_category
+            if isinstance(self.craft_category, list)
+            else [self.craft_category]
+        )
+        categories_lua = ", ".join(f'"{c}"' for c in categories)
         lines.extend([
             f"    minable = {minable_lua},",
             "    max_health = 300,",
@@ -201,7 +217,7 @@ class EntityTemplate:
             '    dying_explosion = "medium-explosion",',
             "    collision_box = {{ -1.2, -1.2 }, { 1.2, 1.2 }},",
             "    selection_box = {{ -1.5, -1.5 }, { 1.5, 1.5 }},",
-            f'    crafting_categories = {{ "{self.craft_category}" }},',
+            f"    crafting_categories = {{ {categories_lua} }},", 
             f"    crafting_speed = {self.crafting_speed},",
             "    energy_source = {",
             '      type = "electric",',

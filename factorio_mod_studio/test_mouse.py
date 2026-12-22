@@ -86,10 +86,11 @@ async def main() -> None:
         await pilot.pause()
         assert app.screen.query_one(TabbedContent).active == "detected"
         detected = app.screen.query(DetectedAssetRow)
-        assert len(detected) == 1, f"expected 1 detected file, got {len(detected)}"
-        assert await pilot.click(detected.first(), offset=(2, 0))
+        gear_rows = [r for r in detected if r.info["path"] == "graphics/icons/gear.png"]
+        assert len(gear_rows) == 1, f"gear.png not detected: {[r.info['path'] for r in detected]}"
+        assert await pilot.click(gear_rows[0], offset=(2, 0))
         await pilot.pause()
-        assert detected.first().factorio_path() == "__test-mod/graphics/icons/gear.png"
+        assert gear_rows[0].factorio_path() == "__test-mod/graphics/icons/gear.png"
         print("5. Click detected file -> Factorio path copied OK")
 
         # 6. Back to dashboard, create a second project with the mouse

@@ -17,7 +17,17 @@ from .templates import (
     ItemGroupTemplate,
     DEFAULT_TEMPLATES,
 )
+from .assets import AssetDetector
+from .placeholders import (
+    ENTITY_PLACEHOLDER_SIZE,
+    ensure_entity_placeholder,
+    ensure_icon_placeholder,
+)
 from .project import ModProject, ModAsset
+
+
+# Asset types that need an icon for Factorio to load the mod.
+ICON_ASSET_TYPES = {"item", "tool", "ammo", "recipe", "technology", "entity", "item_group"}
 
 
 TEMPLATE_CLASS_MAP = {
@@ -37,7 +47,7 @@ TEMPLATE_FIELDS = {
     "ammo": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
     "recipe": {"name", "locale_name", "icon_path", "category", "energy", "enabled", "ingredients", "results", "extra_fields"},
     "technology": {"name", "locale_name", "description", "icon_path", "icon_size", "prerequisites", "unit_count", "unit_time", "unit_ingredients", "effects", "order", "extra_fields"},
-    "entity": {"name", "locale_name", "description", "icon_path", "picture_path", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "extra_fields"},
+    "entity": {"name", "locale_name", "description", "icon_path", "picture_path", "picture_width", "picture_height", "direction_count", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "extra_fields"},
     "item_group": {"name", "locale_name", "icon_path", "order"},
 }
 
@@ -98,12 +108,34 @@ class CodeGenerator:
         config["name"] = asset.name
         if asset.locale_name:
             config["locale_name"] = asset.locale_name
-        if asset.icon_path:
-            config["icon_path"] = self._factorio_path(asset.icon_path)
-        elif config.get("icon_path"):
-            config["icon_path"] = self._factorio_path(config["icon_path"])
-        if config.get("picture_path"):
-            config["picture_path"] = self._factorio_path(config["picture_path"])
+
+        raw_icon = asset.icon_path or config.get("icon_path")
+        if raw_icon:
+            config["icon_path"] = self._factorio_path(raw_icon)
+        elif asset.asset_type in ICON_ASSET_TYPES:
+            config["icon_path"] = self._factorio_path(
+                ensure_icon_placeholder(self.project.path)
+            )
+
+        if asset.asset_type == "technology" and config.get("icon_path"):
+            size = self._png_size(config["icon_path"])
+            if size:
+                config["icon_size"] = size[0]
+
+        if asset.asset_type == "entity":
+            raw_picture = config.get("picture_path")
+            if raw_picture:
+                config["picture_path"] = self._factorio_path(raw_picture)
+                size = self._png_size(raw_picture)
+                if size:
+                    config["picture_width"], config["picture_height"] = size
+            else:
+                config["picture_path"] = self._factorio_path(
+                    ensure_entity_placeholder(self.project.path)
+                )
+                config["picture_width"] = ENTITY_PLACEHOLDER_SIZE
+                config["picture_height"] = ENTITY_PLACEHOLDER_SIZE
+            config.setdefault("direction_count", 1)
 
         try:
             template = cls(**config)
@@ -152,6 +184,14 @@ class CodeGenerator:
         """Convert a relative path to __mod-name__/path format."""
         clean = rel_path.replace("\\", "/").lstrip("/")
         return f"__{self.project.name}/{clean}"
+
+    def _png_size(self, path: str) -> Optional[tuple[int, int]]:
+        """Read the dimensions of a PNG given a relative or __mod__/ path."""
+        prefix = f"__{self.project.name}/"
+        rel = path[len(prefix):] if path.startswith(prefix) else path
+        return AssetDetector(self.project.path).validate_icon_size(
+            self.project.path / rel
+        )
 
 
 def create_asset(
