@@ -57,6 +57,7 @@ class DashboardScreen(Screen):
     CSS = """
     DashboardScreen > Vertical {
         padding: 1 2;
+        height: 1fr;
     }
     .header-bar {
         height: 3;
@@ -71,10 +72,10 @@ class DashboardScreen(Screen):
         text-overflow: ellipsis;
     }
     .project-grid {
-        height: auto;
+        height: 1fr;
     }
     ProjectCard {
-        width: 40;
+        width: 1fr;
         height: auto;
         border: solid $primary;
         padding: 1 2;
@@ -271,6 +272,10 @@ class ProjectScreen(Screen):
     CSS = """
     ProjectScreen > Vertical {
         padding: 0 1;
+        height: 1fr;
+    }
+    TabbedContent {
+        height: 1fr;
     }
     .project-header {
         height: 3;
@@ -282,9 +287,13 @@ class ProjectScreen(Screen):
         height: 1fr;
     }
     AssetRow {
+        width: 1fr;
         height: auto;
         padding: 0 1;
         margin-bottom: 1;
+    }
+    DetectedAssetRow {
+        width: 1fr;
     }
     AssetRow:hover, DetectedAssetRow:hover {
         background: $boost;

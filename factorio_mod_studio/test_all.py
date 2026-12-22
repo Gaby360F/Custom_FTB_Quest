@@ -638,6 +638,41 @@ async def ui_new_project():
                 "project grid was not refreshed"
 
 
+@test("ui: project cards adapt to the available width", ui=True)
+async def ui_cards_fill_width():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            card = app.screen.query(ProjectCard).first()
+            grid = app.screen.query_one("#project-grid")
+            assert card.region.width > 60, \
+                f"card too narrow ({card.region.width}px), empty space on the right"
+            assert card.region.width >= grid.region.width - 8, \
+                "card does not fill the list width"
+
+
+@test("ui: mods list scrolls to reach projects below the fold", ui=True)
+async def ui_mods_list_scrolls():
+    with workspace() as tmp:
+        for i in range(1, 13):
+            create_project(tmp, f"mod-{i:02d}")
+        app = FactorioModStudioApp(projects_root=tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            grid = app.screen.query_one("#project-grid")
+            assert len(list(app.screen.query(ProjectCard))) == 12
+            grid.scroll_end(animate=False)
+            await pilot.pause()
+            assert grid.scroll_y > 0, "mods list did not scroll"
+            last_card = list(app.screen.query(ProjectCard))[-1]
+            expected_name = last_card.project.name
+            assert await pilot.click(last_card, offset=(2, 1)), \
+                "last card not clickable after scrolling"
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen), \
+                f"expected ProjectScreen, got {type(app.screen).__name__}"
+            assert app.screen.project.name == expected_name
+
+
 @test("ui: empty mod name is rejected with an error", ui=True)
 async def ui_empty_mod_name_rejected():
     with workspace() as tmp:

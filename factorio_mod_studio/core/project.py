@@ -258,6 +258,7 @@ def list_projects(root: Path) -> list[ModProject]:
             proj = ModProject.load(child)
             if proj:
                 projects.append(proj)
+    projects.sort(key=lambda p: p.name)
     return projects
 
 
