@@ -65,11 +65,13 @@ def reset_results() -> None:
 class LiveResultsPanel(VerticalScroll):
     """Docked panel listing test results with colors."""
 
-    CSS = """
+    DEFAULT_CSS = """
     LiveResultsPanel {
         dock: right;
-        width: 44;
-        height: 100%;
+        width: 30%;
+        min-width: 18;
+        max-width: 44;
+        height: 1fr;
         border-left: solid $primary;
         padding: 0 1;
     }

@@ -124,7 +124,8 @@ async def run_app(app, size=(100, 40)):
     """
     if LIVE:
         app.live_panel = True
-        async with app.run_test(size=(140, 45), headless=False) as pilot:
+        # size=None auto-detects the real terminal size so clicks land correctly
+        async with app.run_test(size=None, headless=False) as pilot:
             yield pilot
     else:
         async with app.run_test(size=size) as pilot:
@@ -811,6 +812,7 @@ async def ui_open_project():
             assert isinstance(app.screen, ProjectScreen), \
                 f"expected ProjectScreen, got {type(app.screen).__name__}"
             app.pop_screen()
+            await pilot.pause()
             await pilot.pause()
             assert await pilot.click("#open-test-mod", offset=(2, 1)), \
                 "Open button click missed"
