@@ -100,7 +100,7 @@ except ImportError:
     def report_pass(name):
         pass
 
-    def reset_results():
+    def reset_results(clear_file: bool = True):
         pass
 
 
@@ -753,6 +753,36 @@ def test_results_streaming():
         os.unlink(path)
 
 
+@test("live: results streaming recovers after the shared file is truncated")
+def test_results_streaming_after_truncation():
+    import io
+    from contextlib import redirect_stdout
+
+    from . import test_all as ta
+
+    with tempfile.NamedTemporaryFile(
+        prefix="fms-test-truncated-", suffix=".jsonl", delete=False
+    ) as f:
+        path = f.name
+    try:
+        old_entry = {"status": "PASS", "name": "old-" + "x" * 200, "detail": ""}
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(old_entry) + "\n")
+        offset = ta._print_new_results(path, 0)
+        assert offset > 0
+        new_entry = {"status": "FAIL", "name": "new", "detail": "boom"}
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(new_entry) + "\n")
+        assert os.path.getsize(path) < offset
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            new_offset = ta._print_new_results(path, offset)
+        assert "[FAIL]" in buf.getvalue() and "new" in buf.getvalue()
+        assert new_offset == os.path.getsize(path)
+    finally:
+        os.unlink(path)
+
+
 @test("live: results file append and reset", ui=True)
 def test_results_file_append():
     from unittest import mock
@@ -772,6 +802,9 @@ def test_results_file_append():
                 entries = [json.loads(line) for line in f if line.strip()]
             assert [e["status"] for e in entries] == ["PASS", "FAIL"]
             assert entries[1]["detail"] == "erreur"
+            live_report.reset_results(clear_file=False)
+            with open(path, encoding="utf-8") as f:
+                assert len([line for line in f if line.strip()]) == 2
             live_report.reset_results()
             with open(path, encoding="utf-8") as f:
                 assert f.read() == ""
@@ -1365,28 +1398,33 @@ async def ui_mods_list_scrolls():
 
 @test("ui: live results panel shows colored results without hiding buttons", ui=True)
 async def ui_live_results_panel():
+    from unittest import mock
+
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
         app.live_panel = True
-        reset_results()
-        try:
-            async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause()
-                await pilot.pause()
-                report_run("exemple de test")
-                report_pass("exemple de test")
-                await pilot.pause()
-                panels = app.screen.query(LiveResultsPanel)
-                assert len(panels) == 1, "live results panel not mounted"
-                text = panels[0].text
-                assert "[PASS]" in text and "[green]" in text
-                assert "exemple de test" in text
-                # the docked panel must not cover the header button
-                assert await pilot.click("#new-project-btn", offset=(2, 1))
-                await pilot.pause()
-                assert isinstance(app.screen, NewProjectScreen)
-        finally:
-            reset_results()
+        # This test exercises only the in-memory panel.  It must not erase or
+        # append to the real parent/child stream while the full suite is live.
+        with mock.patch.dict(os.environ, {"FMS_RESULTS_FILE": ""}):
+            reset_results(clear_file=False)
+            try:
+                async with app.run_test(size=(140, 45)) as pilot:
+                    await pilot.pause()
+                    await pilot.pause()
+                    report_run("exemple de test")
+                    report_pass("exemple de test")
+                    await pilot.pause()
+                    panels = app.screen.query(LiveResultsPanel)
+                    assert len(panels) == 1, "live results panel not mounted"
+                    text = panels[0].text
+                    assert "[PASS]" in text and "[green]" in text
+                    assert "exemple de test" in text
+                    # the docked panel must not cover the header button
+                    assert await pilot.click("#new-project-btn", offset=(2, 1))
+                    await pilot.pause()
+                    assert isinstance(app.screen, NewProjectScreen)
+            finally:
+                reset_results(clear_file=False)
 
 
 @test("ui: deploy button copies the mod to the chosen mods folder", ui=True)
@@ -1830,6 +1868,12 @@ def _print_new_results(path: str, offset: int) -> int:
     """
     try:
         with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            if offset > size:
+                # The child (or a test) truncated the shared file.  An offset
+                # beyond EOF would otherwise skip every subsequent result.
+                offset = 0
             f.seek(offset)
             data = f.read()
             new_offset = f.tell()
@@ -1920,7 +1964,9 @@ def main() -> int:
             return code
     verbose = "--verbose" in sys.argv or "-v" in sys.argv
     if LIVE:
-        reset_results()
+        # The parent created and owns the shared file; do not truncate it
+        # after the parent has started consuming results.
+        reset_results(clear_file=False)
     passed = failed = skipped = 0
     failures = []
     current_category = None

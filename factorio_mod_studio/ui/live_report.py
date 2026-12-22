@@ -51,10 +51,16 @@ def report_fail(name: str, error: str) -> None:
     _append_result("FAIL", name, error)
 
 
-def reset_results() -> None:
+def reset_results(clear_file: bool = True) -> None:
+    """Clear the panel; optionally truncate the shared streaming file.
+
+    The parent process owns that file during a live run, so the child must be
+    able to clear only its in-memory panel without erasing results already
+    consumed by the parent.
+    """
     RESULTS.clear()
     path = os.environ.get("FMS_RESULTS_FILE")
-    if path:
+    if clear_file and path:
         try:
             open(path, "w").close()
         except OSError:
