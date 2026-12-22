@@ -1005,18 +1005,31 @@ async def ui_open_project():
         async with run_app(app) as pilot:
             assert isinstance(app.screen, DashboardScreen)
             card = app.screen.query(ProjectCard).first()
-            await pilot.hover(card)
-            assert await pilot.click(card, offset=(2, 1)), "card click missed"
+            title = card.query_one(".card-title")
+            title.scroll_visible(animate=False)
+            await pilot.hover(title)
             await pilot.pause()
+            assert await pilot.click(title, offset=(0, 0)), "card title click missed"
+            for _ in range(10):
+                if isinstance(app.screen, ProjectScreen):
+                    break
+                await pilot.pause()
             assert isinstance(app.screen, ProjectScreen), \
                 f"expected ProjectScreen, got {type(app.screen).__name__}"
             app.pop_screen()
             await pilot.pause()
             await pilot.pause()
-            assert await pilot.click("#open-test-mod", offset=(2, 1)), \
-                "Open button click missed"
+            open_button = app.screen.query_one("#open-test-mod")
+            open_button.scroll_visible(animate=False)
             await pilot.pause()
-            assert isinstance(app.screen, ProjectScreen)
+            assert await pilot.click(open_button, offset=(2, 1)), \
+                "Open button click missed"
+            for _ in range(10):
+                if isinstance(app.screen, ProjectScreen):
+                    break
+                await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen), \
+                f"expected ProjectScreen after Open, got {type(app.screen).__name__}"
 
 
 @test("ui: clicking an asset row opens details and Delete removes it", ui=True)
