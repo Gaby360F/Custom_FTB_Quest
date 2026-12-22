@@ -1,0 +1,569 @@
+"""Comprehensive test suite for Factorio Mod Studio.
+
+Covers every feature:
+  - core:       project creation, structure, metadata, sanitization, reload
+  - generator:  Lua + locale generation for EVERY asset type, idempotency
+  - assets:     image/sound detection, Factorio path conversion
+  - errors:     unknown asset types, empty names (core + UI validation)
+  - demo:       the demo script generates a complete mod
+  - ui:         real mouse clicks through Textual's Pilot (open project,
+                inspect/delete asset, add asset form, detected files,
+                new project, form validation errors)
+
+Prints a report and explains every failure. Exit code 0 = all green,
+1 = at least one failure.
+
+Run from the repository root:
+    python -m factorio_mod_studio.test_all           # report
+    python -m factorio_mod_studio.test_all --verbose # with tracebacks
+
+UI tests are skipped with an explanation if `textual` is not installed.
+"""
+
+import asyncio
+import contextlib
+import inspect
+import json
+import shutil
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+from .core.project import ModProject, create_project, list_projects, sanitize_name
+from .core.generator import create_asset
+from .core.assets import AssetDetector, get_factorio_path_for_asset
+
+try:
+    from textual.widgets import Input, TabbedContent
+
+    from .app import FactorioModStudioApp
+    from .ui.screens import (
+        AddAssetScreen,
+        AssetDetailScreen,
+        DashboardScreen,
+        NewProjectScreen,
+        ProjectScreen,
+    )
+    from .ui.widgets import AssetRow, DetectedAssetRow, ProjectCard
+
+    UI_AVAILABLE = True
+except ImportError:
+    UI_AVAILABLE = False
+
+
+# ---------------------------------------------------------------------------
+# Test registry
+# ---------------------------------------------------------------------------
+
+TESTS = []
+
+
+def test(name, ui=False):
+    def decorator(func):
+        TESTS.append((name, func, ui))
+        return func
+
+    return decorator
+
+
+@contextlib.contextmanager
+def workspace():
+    tmp = Path(tempfile.mkdtemp(prefix="fms-test-"))
+    try:
+        yield tmp
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def data_lua(proj) -> str:
+    return proj.data_lua_path.read_text()
+
+
+# ---------------------------------------------------------------------------
+# Core tests
+# ---------------------------------------------------------------------------
+
+@test("core: project folder structure is created")
+def test_project_structure():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod", title="Test Mod", author="Tester")
+        for rel in [
+            "info.json",
+            "data.lua",
+            "data-final-fixes.lua",
+            "settings.lua",
+            "locale/en/test-mod.cfg",
+        ]:
+            assert (proj.path / rel).is_file(), f"missing file: {rel}"
+        for rel in ["graphics/icons", "graphics/entities", "sounds", "locale/en"]:
+            assert (proj.path / rel).is_dir(), f"missing folder: {rel}"
+
+
+@test("core: info.json contains valid metadata")
+def test_info_json():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod", title="Test Mod", author="Tester")
+        info = json.loads(proj.info_json_path.read_text())
+        assert info["name"] == "test-mod"
+        assert info["title"] == "Test Mod"
+        assert info["author"] == "Tester"
+        assert info["version"] == "0.0.1"
+        assert info["factorio_version"] == "2.0"
+        assert isinstance(info["dependencies"], list)
+
+
+@test("core: mod names are sanitized")
+def test_sanitize_names():
+    assert sanitize_name("Mon Super Mod!") == "mon_super_mod"
+    assert sanitize_name("  Already_OK-2  ") == "already_ok-2"
+    assert sanitize_name("!!!") == ""
+
+
+@test("core: project reload preserves its assets")
+def test_reload_preserves_assets():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+        create_asset(
+            proj, "recipe", "gear-recipe", locale_name="Gear Recipe",
+            config={"ingredients": [("iron-plate", 2)],
+                    "results": [("test-mod-iron-gear", 1)]},
+        )
+        loaded = ModProject.load(proj.path)
+        assert loaded is not None, "project could not be reloaded"
+        assert len(loaded.assets) == 2, f"expected 2 assets, got {len(loaded.assets)}"
+        assert {a.name for a in loaded.assets} == {"iron-gear", "gear-recipe"}
+
+
+@test("core: list_projects finds all projects")
+def test_list_projects():
+    with workspace() as tmp:
+        create_project(tmp, "mod-one")
+        create_project(tmp, "mod-two")
+        names = {p.name for p in list_projects(tmp)}
+        assert names == {"mod-one", "mod-two"}, f"found: {names}"
+
+
+@test("core: settings.lua contains a data:extend block")
+def test_settings_lua():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        settings = (proj.path / "settings.lua").read_text()
+        assert "data:extend" in settings
+        assert "bool-setting" in settings
+
+
+# ---------------------------------------------------------------------------
+# Generator tests — one per asset type
+# ---------------------------------------------------------------------------
+
+def make_project(tmp, asset_type, name, locale, config=None, icon=""):
+    proj = create_project(tmp, "test-mod")
+    create_asset(proj, asset_type, name, locale_name=locale,
+                 config=config or {}, icon_path=icon)
+    return proj
+
+
+@test("generator: item asset generates valid lua")
+def test_item_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "item", "iron-gear", "Iron Gear",
+                            config={"description": "A gear", "stack_size": 50})
+        lua = data_lua(proj)
+        assert 'type = "item"' in lua
+        assert 'name = "test-mod-iron-gear"' in lua
+        assert 'localised_name = { "item-name.test-mod-iron-gear" }' in lua
+        assert "stack_size = 50" in lua
+
+
+@test("generator: tool asset includes durability")
+def test_tool_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "tool", "iron-wrench", "Iron Wrench", config={
+            "item_type": "tool", "subgroup": "tool", "stack_size": 1,
+            "extra_fields": {"durability": "10"},
+        })
+        lua = data_lua(proj)
+        assert 'type = "tool"' in lua
+        assert "durability = 10" in lua
+
+
+@test("generator: recipe asset includes ingredients and results")
+def test_recipe_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "recipe", "gear-recipe", "Gear Recipe", config={
+            "ingredients": [("iron-plate", 2)],
+            "results": [("test-mod-iron-gear", 1)],
+            "energy": 0.5,
+        })
+        lua = data_lua(proj)
+        assert 'type = "recipe"' in lua
+        assert 'ingredients = { {type="item", name="iron-plate", amount=2} }' in lua
+        assert 'results = { {type="item", name="test-mod-iron-gear", amount=1} }' in lua
+        assert "energy_required = 0.5" in lua
+
+
+@test("generator: technology asset includes unit and prerequisites")
+def test_technology_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "technology", "gear-tech", "Gear Tech", config={
+            "unit_count": 50, "prerequisites": ["engineering"],
+        })
+        lua = data_lua(proj)
+        assert 'type = "technology"' in lua
+        assert "count = 50" in lua
+        assert 'prerequisites = { "engineering" }' in lua
+
+
+@test("generator: entity asset generates an assembling-machine")
+def test_entity_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "entity", "gear-press", "Gear Press", config={
+            "crafting_speed": 2.0, "energy_usage": "120kW",
+        })
+        lua = data_lua(proj)
+        assert 'type = "assembling-machine"' in lua
+        assert "crafting_speed = 2.0" in lua
+        assert 'energy_usage = "120kW"' in lua
+
+
+@test("generator: item group asset uses the __mod__ icon path")
+def test_item_group_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "item_group", "mes-items", "Mes Items",
+                            config={"icon_path": "graphics/icons/group.png"})
+        lua = data_lua(proj)
+        assert 'type = "item-group"' in lua
+        assert 'icon = "__test-mod/graphics/icons/group.png"' in lua
+
+
+@test("generator: locale file contains every asset")
+def test_locale_generation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear",
+                     config={"description": "A gear"})
+        create_asset(proj, "technology", "gear-tech", locale_name="Gear Tech")
+        locale = (proj.path / "locale" / "en" / "test-mod.cfg").read_text()
+        assert "[item-name]" in locale
+        assert "[technology-name]" in locale
+        assert "test-mod-iron-gear=Iron Gear" in locale
+        assert "test-mod-gear-tech=Gear Tech" in locale
+
+
+@test("generator: data.lua braces and parentheses are balanced")
+def test_lua_balance():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press")
+        create_asset(proj, "technology", "gear-tech", locale_name="Gear Tech",
+                     config={"effects": [
+                         '{ type = "unlock-recipe", recipe = "test-mod-x" }'
+                     ]})
+        lua = data_lua(proj)
+        assert lua.count("{") == lua.count("}"), "unbalanced braces in data.lua"
+        assert lua.count("(") == lua.count(")"), "unbalanced parentheses in data.lua"
+        assert lua.count("data:extend({") == 3, "expected 3 data:extend blocks"
+
+
+@test("generator: regeneration is idempotent")
+def test_regeneration_idempotent():
+    with workspace() as tmp:
+        proj = make_project(tmp, "item", "iron-gear", "Iron Gear")
+        first = data_lua(proj)
+        proj.regenerate_code()
+        assert data_lua(proj) == first, "regenerating changed the output"
+
+
+# ---------------------------------------------------------------------------
+# Asset detector tests
+# ---------------------------------------------------------------------------
+
+@test("assets: images are detected with a suggested use")
+def test_detect_images():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        icons = proj.path / "graphics" / "icons"
+        icons.mkdir(parents=True, exist_ok=True)
+        (icons / "gear.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 32)
+        found = AssetDetector(proj.path).scan_images()
+        assert len(found) == 1, f"expected 1 image, got {len(found)}"
+        assert found[0]["path"] == "graphics/icons/gear.png"
+        assert "icon" in found[0]["suggested_use"].lower()
+
+
+@test("assets: sounds are detected")
+def test_detect_sounds():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        (proj.path / "sounds" / "machine.ogg").write_bytes(b"OggS" + b"\0" * 32)
+        found = AssetDetector(proj.path).scan_sounds()
+        assert len(found) == 1, f"expected 1 sound, got {len(found)}"
+        assert found[0]["type"] == "sound"
+
+
+@test("assets: factorio paths are converted")
+def test_factorio_path_conversion():
+    assert get_factorio_path_for_asset("mon-mod", "graphics/icons/a.png") == \
+        "__mon-mod/graphics/icons/a.png"
+
+
+# ---------------------------------------------------------------------------
+# Error handling tests (core)
+# ---------------------------------------------------------------------------
+
+@test("errors: unknown asset type does not crash the generator")
+def test_unknown_asset_type():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "unknown-thing", "mystery")
+        lua = data_lua(proj)
+        assert "-- Unknown asset type: unknown-thing" in lua, \
+            "expected an error comment in data.lua"
+
+
+@test("errors: empty mod names sanitize to an empty string")
+def test_empty_name_sanitizes():
+    # The UI rejects empty names (see ui tests); core must return "" so the
+    # caller can detect the invalid input.
+    assert sanitize_name("!!!") == ""
+    assert sanitize_name("   ") == ""
+
+
+# ---------------------------------------------------------------------------
+# Demo script test
+# ---------------------------------------------------------------------------
+
+@test("demo: demo script generates a complete mod")
+def test_demo_script():
+    with workspace() as tmp:
+        from . import demo
+
+        old_argv = sys.argv
+        sys.argv = ["demo.py", str(tmp)]
+        try:
+            demo.main()
+        finally:
+            sys.argv = old_argv
+        proj = ModProject.load(tmp / "atelier-cuivre")
+        assert proj is not None, "demo mod was not created"
+        assert len(proj.assets) == 8, f"expected 8 demo assets, got {len(proj.assets)}"
+        assert data_lua(proj).count("data:extend({") == 8
+
+
+# ---------------------------------------------------------------------------
+# UI tests — real mouse clicks via Textual's Pilot
+# ---------------------------------------------------------------------------
+
+def make_ui_app(tmp, with_asset=False, with_file=False):
+    proj = create_project(tmp, "test-mod", title="Test Mod")
+    if with_asset:
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+    if with_file:
+        icons = proj.path / "graphics" / "icons"
+        icons.mkdir(parents=True, exist_ok=True)
+        (icons / "gear.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 32)
+    return FactorioModStudioApp(projects_root=tmp), proj
+
+
+@test("ui: clicking a project card or Open button opens the project", ui=True)
+async def ui_open_project():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            assert isinstance(app.screen, DashboardScreen)
+            card = app.screen.query(ProjectCard).first()
+            await pilot.hover(card)
+            assert await pilot.click(card, offset=(2, 1)), "card click missed"
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen), \
+                f"expected ProjectScreen, got {type(app.screen).__name__}"
+            app.pop_screen()
+            await pilot.pause()
+            assert await pilot.click("#open-test-mod", offset=(2, 1)), \
+                "Open button click missed"
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+
+
+@test("ui: clicking an asset row opens details and Delete removes it", ui=True)
+async def ui_asset_detail_and_delete():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp, with_asset=True)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            assert await pilot.click(app.screen.query(AssetRow).first(), offset=(2, 0))
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen), \
+                f"expected AssetDetailScreen, got {type(app.screen).__name__}"
+            assert await pilot.click("#ad-delete", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            assert len(app.screen.project.assets) == 0, "asset was not deleted"
+            assert len(app.screen.query(AssetRow)) == 0, "asset list not refreshed"
+
+
+@test("ui: the Add Asset form creates an asset and refreshes the list", ui=True)
+async def ui_add_asset_form():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            assert await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen)
+            app.screen.query_one("#aa-name", Input).value = "copper-wire"
+            app.screen.query_one("#aa-locale", Input).value = "Copper Wire"
+            assert await pilot.click("#aa-add", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            rows = app.screen.query(AssetRow)
+            assert len(rows) == 1, f"expected 1 asset row, got {len(rows)}"
+
+
+@test("ui: Browse Files switches tab and clicking a file copies its path", ui=True)
+async def ui_detected_files():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp, with_file=True)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            assert await pilot.click("#browse-btn", offset=(2, 1))
+            await pilot.pause()
+            await pilot.pause()
+            assert app.screen.query_one(TabbedContent).active == "detected", \
+                "Browse Files did not switch to the Detected Files tab"
+            row = app.screen.query(DetectedAssetRow).first()
+            assert await pilot.click(row, offset=(2, 0)), "file row click missed"
+            await pilot.pause()
+            assert row.factorio_path() == "__test-mod/graphics/icons/gear.png"
+
+
+@test("ui: New Project button creates a project and refreshes the grid", ui=True)
+async def ui_new_project():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            assert await pilot.click("#new-project-btn", offset=(2, 1)), \
+                "New Project button click missed (off-screen or covered?)"
+            await pilot.pause()
+            assert isinstance(app.screen, NewProjectScreen)
+            app.screen.query_one("#np-name", Input).value = "second-mod"
+            app.screen.query_one("#np-title", Input).value = "Second Mod"
+            assert await pilot.click("#np-create", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, DashboardScreen)
+            assert (tmp / "second-mod" / "info.json").exists(), \
+                "project folder was not created on disk"
+            assert len(app.screen.query(ProjectCard)) == 2, \
+                "project grid was not refreshed"
+
+
+@test("ui: empty mod name is rejected with an error", ui=True)
+async def ui_empty_mod_name_rejected():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click("#new-project-btn", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, NewProjectScreen)
+            await pilot.click("#np-create", offset=(2, 1))  # name left empty
+            await pilot.pause()
+            assert isinstance(app.screen, NewProjectScreen), \
+                "modal closed despite empty name"
+            assert len(list_projects(tmp)) == 1, "a project was created anyway"
+
+
+@test("ui: duplicate mod name is rejected with an error", ui=True)
+async def ui_duplicate_mod_name_rejected():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)  # test-mod already exists
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click("#new-project-btn", offset=(2, 1))
+            await pilot.pause()
+            app.screen.query_one("#np-name", Input).value = "test-mod"
+            await pilot.click("#np-create", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, NewProjectScreen), \
+                "modal closed despite duplicate name"
+            assert len(list_projects(tmp)) == 1
+
+
+@test("ui: empty asset name is rejected with an error", ui=True)
+async def ui_empty_asset_name_rejected():
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen)
+            await pilot.click("#aa-add", offset=(2, 1))  # name left empty
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen), \
+                "modal closed despite empty asset name"
+            assert len(proj.assets) == 0, "an asset was created anyway"
+
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    verbose = "--verbose" in sys.argv or "-v" in sys.argv
+    passed = failed = skipped = 0
+    failures = []
+    current_category = None
+
+    print("Factorio Mod Studio — full test suite")
+    if not UI_AVAILABLE:
+        print("(textual not installed: UI tests will be skipped)")
+    print("=" * 60)
+
+    for name, func, ui in TESTS:
+        category, label = name.split(": ", 1)
+        if category != current_category:
+            current_category = category
+            print(f"\n[{category.upper()}]")
+        if ui and not UI_AVAILABLE:
+            skipped += 1
+            print(f"  [SKIP] {label} (textual is not installed)")
+            continue
+        try:
+            if inspect.iscoroutinefunction(func):
+                asyncio.run(func())
+            else:
+                func()
+        except Exception as exc:
+            failed += 1
+            failures.append((name, exc, traceback.format_exc()))
+            print(f"  [FAIL] {label}: {type(exc).__name__}: {exc}")
+        else:
+            passed += 1
+            print(f"  [PASS] {label}")
+
+    print("\n" + "=" * 60)
+    print(f"RESULT: {passed} passed, {failed} failed, {skipped} skipped "
+          f"out of {len(TESTS)} tests")
+    print("=" * 60)
+
+    if failures:
+        print("\nFailed tests:")
+        for name, exc, tb in failures:
+            print(f"\n  ✗ {name}")
+            print(f"    {type(exc).__name__}: {exc}")
+            if verbose:
+                print(tb)
+        if not verbose:
+            print("\nRe-run with --verbose for full tracebacks.")
+
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
