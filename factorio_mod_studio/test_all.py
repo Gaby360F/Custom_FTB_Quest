@@ -765,6 +765,32 @@ def test_results_file_append():
 
 
 # ---------------------------------------------------------------------------
+# PNG decoder and colored renderer tests
+# ---------------------------------------------------------------------------
+
+@test("graphics: PNG decode roundtrip")
+def test_png_decode():
+    from .core.png import decode_png
+
+    data = placeholder_png_bytes(32)
+    w, h, pixels = decode_png(data)
+    assert (w, h) == (32, 32)
+    assert pixels[0][0] == (192, 0, 192, 255)
+    assert pixels[0][8] == (0, 0, 0, 255)
+
+
+@test("graphics: colored render produces block text", ui=True)
+def test_colored_render():
+    from .core.png import decode_png
+    from .core.render import pixels_to_text
+
+    _, _, pixels = decode_png(placeholder_png_bytes(32))
+    text = pixels_to_text(pixels)
+    assert "▀" in text.plain
+    assert len(text.spans) > 0
+
+
+# ---------------------------------------------------------------------------
 # Graphics validator tests (textures, animations, machine interface)
 # ---------------------------------------------------------------------------
 
@@ -961,6 +987,49 @@ async def ui_asset_detail_and_delete():
             assert isinstance(app.screen, ProjectScreen)
             assert len(app.screen.project.assets) == 0, "asset was not deleted"
             assert len(app.screen.query(AssetRow)) == 0, "asset list not refreshed"
+
+
+@test("viewer: asset viewer shows asset on left and tests on right", ui=True)
+async def test_viewer_app():
+    from .ui.asset_viewer import AssetViewerApp
+
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "good-item", locale_name="Good Item")
+        create_asset(proj, "item", "bad-item", locale_name="Bad Item",
+                     icon_path="graphics/icons/missing.png")
+        app = AssetViewerApp(proj, proj.assets[0])
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            app.screen.query_one("#viewer-icon")
+            app.screen.query_one("#viewer-results")
+            assert "OK" in app._results_text().plain
+        app2 = AssetViewerApp(proj, proj.assets[1])
+        async with app2.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            app2.screen.query_one("#viewer-results")
+            assert "ERROR" in app2._results_text().plain
+
+
+@test("viewer: viewer button handles missing terminal", ui=True)
+async def test_viewer_button_no_terminal():
+    from unittest import mock
+
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "good-item", locale_name="Good Item")
+        app = FactorioModStudioApp(projects_root=tmp)
+        async with run_app(app) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click(app.screen.query(AssetRow).first(), offset=(2, 0))
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen)
+            with mock.patch("factorio_mod_studio.core.window.find_terminal",
+                            return_value=None):
+                await pilot.click("#ad-viewer", offset=(2, 1))
+                await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen)
 
 
 @test("ui: test button validates selected asset graphically", ui=True)

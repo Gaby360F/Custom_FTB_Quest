@@ -179,3 +179,15 @@ Dans l'interface, clique sur une ligne d'asset puis bouton **Tester** : la
 validation graphique est exécutée pour **cet asset seul** (`validate_asset`),
 avec le résultat coloré affiché dans la fenêtre ([OK] vert, [ERROR] rouge,
 [WARN] jaune).
+
+## Viewer graphique (fenêtre séparée)
+
+Dans la fenêtre de détail d'un asset, bouton **Viewer** : ouvre une fenêtre
+séparée avec **l'asset rendu à gauche** (icône, picture, frames d'animation
+en blocs de couleur terminal, transparence compositée sur un damier style
+Factorio) et **les tests à droite en temps réel** (rafraîchis chaque seconde).
+
+Commande directe :
+```bash
+python -m factorio_mod_studio.viewer <dossier_du_mod> <nom_asset>
+```

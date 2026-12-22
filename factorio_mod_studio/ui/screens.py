@@ -5,6 +5,8 @@ Lists rebuild themselves after modal dialogs close so the UI always
 reflects the project on disk.
 """
 
+import subprocess
+import sys
 from pathlib import Path
 
 from textual.app import ComposeResult
@@ -28,6 +30,7 @@ from textual import on
 
 from ..core.project import ModProject, create_project, list_projects, sanitize_name
 from ..core.generator import CodeGenerator, create_asset
+from ..core import window as window_utils
 from ..core.assets import AssetDetector
 from ..core.deploy import default_mods_folder, deploy_project
 from ..core.fieldspec import (
@@ -524,9 +527,29 @@ class AssetDetailScreen(ModalScreen):
             yield Static("", id="ad-test-result")
             with Horizontal(classes="button-row"):
                 yield Button("Tester", id="ad-test")
+                yield Button("Viewer", id="ad-viewer")
                 yield Button("Copy code", id="ad-copy")
                 yield Button("Delete", variant="error", id="ad-delete")
                 yield Button("Close", id="ad-close")
+
+    @on(Button.Pressed, "#ad-viewer")
+    def open_viewer(self) -> None:
+        """Open the graphical asset viewer in a separate window."""
+        term = window_utils.find_terminal()
+        if not term:
+            self.app.notify(
+                "Aucun terminal (konsole/xterm) pour ouvrir le viewer", severity="error"
+            )
+            return
+        cmd = window_utils.terminal_command(term, [
+            sys.executable, "-m", "factorio_mod_studio.viewer",
+            str(self.project.path), self.asset.name,
+        ])
+        try:
+            subprocess.Popen(cmd)
+            self.app.notify("Viewer ouvert dans une fenêtre séparée", severity="information")
+        except OSError as exc:
+            self.app.notify(f"Impossible d'ouvrir le viewer : {exc}", severity="error")
 
     @on(Button.Pressed, "#ad-test")
     def test_asset(self) -> None:
