@@ -799,6 +799,16 @@ def make_ui_app(tmp, with_asset=False, with_file=False):
     return FactorioModStudioApp(projects_root=tmp), proj
 
 
+@test("ui: lua_text_area enables Lua syntax highlighting", ui=True)
+def test_lua_text_area_highlighting():
+    from .ui.screens import lua_text_area
+
+    area = lua_text_area("data:extend({ })")
+    assert area.language == "lua"
+    assert area.is_syntax_aware, \
+        "Lua syntax highlighter should be active (tree-sitter-lua installed)"
+
+
 @test("ui: clicking a project card or Open button opens the project", ui=True)
 async def ui_open_project():
     with workspace() as tmp:
@@ -856,6 +866,7 @@ async def ui_asset_code_shortcut():
             assert "data:extend" in code.text
             assert code.read_only
             assert code.language == "lua", "code view should use Lua highlighting"
+            assert code.is_syntax_aware, "code view highlighter should be active"
             assert await pilot.click("#ad-copy", offset=(2, 1))
             await pilot.pause()
             assert isinstance(app.screen, AssetDetailScreen), \
@@ -990,6 +1001,7 @@ async def ui_custom_lua_field():
             await pilot.pause()
             code_area = app.screen.query_one("#tf-custom_lua", TextArea)
             assert code_area.language == "lua", "custom code field should use Lua highlighting"
+            assert code_area.is_syntax_aware, "custom code field highlighter should be active"
             code_area.text = "-- mon comportement"
             app.screen.query_one("#aa-name", Input).value = "my-machine"
             assert await pilot.click("#aa-add", offset=(2, 1))
