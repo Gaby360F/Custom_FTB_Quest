@@ -147,12 +147,56 @@ class PySideInterfaceTests(unittest.TestCase):
         preferences = StudioPreferences()
         dialog = self.track(PreferencesDialog(preferences, self.settings_path))
         dialog.folder_edit.setText(str(self.root))
+        dialog.language_combo.setCurrentIndex(dialog.language_combo.findData("fr"))
         dialog.save()
         self.assertTrue(dialog.saved)
-        self.assertEqual(
-            StudioPreferences.load(self.settings_path).factorio_data_folder,
-            str(self.root),
+        loaded = StudioPreferences.load(self.settings_path)
+        self.assertEqual(loaded.factorio_data_folder, str(self.root))
+        self.assertEqual(loaded.language, "fr")
+        translated = self.track(PreferencesDialog(loaded, self.settings_path))
+        self.assertEqual(translated.windowTitle(), "Paramètres de Factorio Mod Studio")
+        self.assertEqual(translated.language_combo.currentData(), "fr")
+        window = self.track(MainWindow(self.root, self.settings_path))
+        settings_button = window.findChild(QPushButton, "app-settings-btn")
+        self.assertEqual(settings_button.text(), "Paramètres")
+        window.translator.set_language("en")
+        window.retranslate_ui()
+        self.assertEqual(settings_button.text(), "Settings")
+        window.translator.set_language("fr")
+        window.retranslate_ui()
+        self.assertEqual(settings_button.text(), "Paramètres")
+
+    def test_settings_folder_enables_base_item_search(self):
+        factorio = self.root / "factorio-install"
+        icons = factorio / "data" / "base" / "graphics" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "iron-plate.png").write_bytes(placeholder_png_bytes(32))
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "items.lua").write_text(
+            "data:extend({\n"
+            "  {\n"
+            "    type = \"item\",\n"
+            "    name = \"iron-plate\",\n"
+            "    icon = \"__base__/graphics/icons/iron-plate.png\"\n"
+            "  }\n"
+            "})\n",
+            encoding="utf-8",
         )
+        preferences = StudioPreferences()
+        settings = self.track(PreferencesDialog(preferences, self.settings_path))
+        settings.folder_edit.setText(str(factorio))
+        settings.test_folder()
+        self.assertIn("1 items", settings.status.text())
+        settings.save()
+        browser = self.track(BaseAssetsDialog(StudioPreferences.load(self.settings_path)))
+        self.assertEqual(len(browser.assets), 1)
+        browser.search_edit.setText("iron")
+        self.assertEqual(browser.list_widget.count(), 1)
+        browser.list_widget.setCurrentRow(0)
+        self.app.processEvents()
+        self.assertEqual(browser.selected_asset.name, "iron-plate")
+        self.assertEqual(browser.selected_asset.asset_type, "item")
 
     def test_base_asset_browser_filters_and_previews_icon(self):
         factorio = self.root / "factorio"

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.i18n import TranslationManager
 from ..core.preferences import StudioPreferences, default_preferences_path
 from ..core.project import ModProject, list_projects
 from ..core.validator import validate_asset
@@ -46,8 +47,9 @@ class MainWindow(QMainWindow):
         self.projects_root.mkdir(parents=True, exist_ok=True)
         self.settings_path = Path(settings_path) if settings_path else default_preferences_path()
         self.preferences = StudioPreferences.load(self.settings_path)
+        self.translator = TranslationManager(self.preferences.language)
         self.current_project = None
-        self.setWindowTitle("Factorio Mod Studio — PySide6")
+        self.setWindowTitle(self.tr("app.window_title"))
         self.resize(1200, 800)
         self.stack = QStackedWidget()
         self.setCentralWidget(self.stack)
@@ -57,35 +59,41 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.project_page)
         self.show_dashboard()
 
+    def tr(self, key, **values):
+        return self.translator.tr(key, **values)
+
     def _build_dashboard(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        title = QLabel("Factorio Mod Studio")
-        title.setObjectName("titleLabel")
-        layout.addWidget(title)
-        self.dashboard_path = QLabel(f"Projects: {self.projects_root}")
+        self.dashboard_title = QLabel(self.tr("app.title"))
+        self.dashboard_title.setObjectName("titleLabel")
+        layout.addWidget(self.dashboard_title)
+        self.dashboard_path = QLabel(self.tr("dashboard.projects_path", path=self.projects_root))
         self.dashboard_path.setObjectName("subtitleLabel")
         layout.addWidget(self.dashboard_path)
         actions = QHBoxLayout()
-        for label, name, callback in (
-            ("+ New Project", "new-project-btn", self.new_project),
-            ("+ Import", "import-project-btn", self.import_project),
-            ("Settings", "app-settings-btn", self.open_preferences),
-            ("Refresh", "refresh-btn", self.refresh_dashboard),
+        self._dashboard_action_keys = {}
+        for key, name, callback in (
+            ("dashboard.new_project", "new-project-btn", self.new_project),
+            ("dashboard.import", "import-project-btn", self.import_project),
+            ("dashboard.settings", "app-settings-btn", self.open_preferences),
+            ("dashboard.refresh", "refresh-btn", self.refresh_dashboard),
         ):
-            button = QPushButton(label)
+            button = QPushButton(self.tr(key))
             button.setObjectName(name)
             button.clicked.connect(callback)
+            self._dashboard_action_keys[name] = key
             actions.addWidget(button)
         actions.addStretch()
         layout.addLayout(actions)
-        layout.addWidget(QLabel("Tes mods — double-clique pour ouvrir un projet :"))
+        self.dashboard_hint = QLabel(self.tr("dashboard.hint"))
+        layout.addWidget(self.dashboard_hint)
         self.project_list = QListWidget()
         self.project_list.setObjectName("project-list")
         self.project_list.itemDoubleClicked.connect(self.open_project_item)
         layout.addWidget(self.project_list)
         row = QHBoxLayout()
-        self.open_project_button = QPushButton("Open")
+        self.open_project_button = QPushButton(self.tr("dashboard.open"))
         self.open_project_button.setObjectName("open-project-btn")
         self.open_project_button.clicked.connect(self.open_selected_project)
         row.addWidget(self.open_project_button)
@@ -97,10 +105,10 @@ class MainWindow(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         header = QHBoxLayout()
-        back = QPushButton("← Projets")
-        back.setObjectName("back-dashboard-btn")
-        back.clicked.connect(self.show_dashboard)
-        header.addWidget(back)
+        self.back_button = QPushButton(self.tr("project.back"))
+        self.back_button.setObjectName("back-dashboard-btn")
+        self.back_button.clicked.connect(self.show_dashboard)
+        header.addWidget(self.back_button)
         self.project_title = QLabel()
         self.project_title.setObjectName("titleLabel")
         header.addWidget(self.project_title)
@@ -110,16 +118,18 @@ class MainWindow(QMainWindow):
         self.project_path_label.setObjectName("subtitleLabel")
         layout.addWidget(self.project_path_label)
         actions = QHBoxLayout()
-        for label, name, callback in (
-            ("+ Add Asset", "add-asset-btn", self.add_asset),
-            ("Browse Files", "browse-btn", self.browse_files),
-            ("Deploy", "deploy-btn", self.deploy),
-            ("Tools", "tools-btn", self.tools),
-            ("Refresh", "project-refresh-btn", self.refresh_assets),
+        self._project_action_keys = {}
+        for key, name, callback in (
+            ("project.add_asset", "add-asset-btn", self.add_asset),
+            ("project.browse_files", "browse-btn", self.browse_files),
+            ("project.deploy", "deploy-btn", self.deploy),
+            ("project.tools", "tools-btn", self.tools),
+            ("project.refresh", "project-refresh-btn", self.refresh_assets),
         ):
-            button = QPushButton(label)
+            button = QPushButton(self.tr(key))
             button.setObjectName(name)
             button.clicked.connect(callback)
+            self._project_action_keys[name] = key
             actions.addWidget(button)
         actions.addStretch()
         layout.addLayout(actions)
@@ -131,7 +141,7 @@ class MainWindow(QMainWindow):
         splitter.addWidget(self.asset_list)
         details = QWidget()
         details_layout = QVBoxLayout(details)
-        self.asset_preview = PixmapLabel("Sélectionne un asset")
+        self.asset_preview = PixmapLabel(self.tr("project.select_asset"))
         self.asset_preview.setObjectName("asset-preview")
         details_layout.addWidget(self.asset_preview)
         self.asset_name = QLabel()
@@ -143,15 +153,17 @@ class MainWindow(QMainWindow):
         self.asset_meta.setWordWrap(True)
         details_layout.addWidget(self.asset_meta)
         detail_actions = QHBoxLayout()
-        for label, name, callback in (
-            ("Details / Code", "asset-details-btn", self.open_details),
-            ("Tester", "asset-test-btn", self.test_asset),
-            ("Viewer", "asset-viewer-btn", self.open_viewer),
-            ("Delete", "asset-delete-btn", self.delete_asset),
+        self._asset_action_keys = {}
+        for key, name, callback in (
+            ("project.details_code", "asset-details-btn", self.open_details),
+            ("project.test", "asset-test-btn", self.test_asset),
+            ("project.viewer", "asset-viewer-btn", self.open_viewer),
+            ("project.delete", "asset-delete-btn", self.delete_asset),
         ):
-            button = QPushButton(label)
+            button = QPushButton(self.tr(key))
             button.setObjectName(name)
             button.clicked.connect(callback)
+            self._asset_action_keys[name] = key
             detail_actions.addWidget(button)
         details_layout.addLayout(detail_actions)
         details_layout.addStretch()
@@ -178,7 +190,7 @@ class MainWindow(QMainWindow):
             self.project_list.addItem(item)
             if str(project.path) == selected_path:
                 self.project_list.setCurrentItem(item)
-        self.dashboard_path.setText(f"Projects: {self.projects_root}")
+        self.dashboard_path.setText(self.tr("dashboard.projects_path", path=self.projects_root))
 
     def open_project_item(self, item):
         if item is not None:
@@ -220,8 +232,8 @@ class MainWindow(QMainWindow):
             self.asset_list.setCurrentRow(0)
         elif not self.asset_list.count():
             self.asset_preview.show_pixmap(None)
-            self.asset_name.setText("Aucun asset")
-            self.asset_meta.setText("Clique sur '+ Add Asset' pour commencer.")
+            self.asset_name.setText(self.tr("project.no_assets"))
+            self.asset_meta.setText(self.tr("project.add_first"))
 
     def selected_asset(self):
         item = self.asset_list.currentItem()
@@ -251,7 +263,31 @@ class MainWindow(QMainWindow):
             self.refresh_dashboard()
 
     def open_preferences(self):
-        PreferencesDialog(self.preferences, self.settings_path, self).exec()
+        dialog = PreferencesDialog(
+            self.preferences, self.settings_path, self, translator=self.translator
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.saved:
+            self.translator.set_language(self.preferences.language)
+            self.retranslate_ui()
+
+    def retranslate_ui(self):
+        self.setWindowTitle(self.tr("app.window_title"))
+        self.dashboard_title.setText(self.tr("app.title"))
+        self.dashboard_hint.setText(self.tr("dashboard.hint"))
+        self.open_project_button.setText(self.tr("dashboard.open"))
+        self.back_button.setText(self.tr("project.back"))
+        for mapping in (
+            self._dashboard_action_keys,
+            self._project_action_keys,
+            self._asset_action_keys,
+        ):
+            for name, key in mapping.items():
+                button = self.findChild(QPushButton, name)
+                if button is not None:
+                    button.setText(self.tr(key))
+        self.refresh_dashboard()
+        if self.current_project is not None:
+            self.refresh_assets()
 
     def add_asset(self):
         if self.current_project is None:

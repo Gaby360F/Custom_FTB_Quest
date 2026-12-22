@@ -9,6 +9,7 @@ from pathlib import Path
 @dataclass
 class StudioPreferences:
     factorio_data_folder: str = ""
+    language: str = "en"
 
     @classmethod
     def load(cls, path: Path) -> "StudioPreferences":
@@ -21,14 +22,19 @@ class StudioPreferences:
             return cls()
         if not isinstance(data, dict):
             return cls()
-        return cls(factorio_data_folder=str(data.get("factorio_data_folder", "")))
+        return cls(
+            factorio_data_folder=str(data.get("factorio_data_folder", "")),
+            language=str(data.get("language") or "en"),
+        )
 
     def save(self, path: Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"factorio_data_folder": self.factorio_data_folder},
-                       indent=2, ensure_ascii=False) + "\n",
+            json.dumps({
+                "factorio_data_folder": self.factorio_data_folder,
+                "language": self.language,
+            }, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
 

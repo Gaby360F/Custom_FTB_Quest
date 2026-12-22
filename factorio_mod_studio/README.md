@@ -32,6 +32,14 @@ de charger aussi les JPEG, WebP et autres formats pris en charge par Qt. Le
 bouton **Viewer** affiche les images natives à gauche et les tests en temps réel
 à droite. Le code Lua est sélectionnable, copiable et coloré.
 
+## Traduction JSON
+
+Ouvre **Settings → Langue** pour choisir **Français** ou **English**. La langue
+est enregistrée dans les préférences et appliquée à l'interface sans redémarrage.
+Les traductions sont des fichiers JSON plats dans `factorio_mod_studio/i18n/` :
+`fr.json` et `en.json`. Le chargeur `core/i18n.py` vérifie leur format, utilise
+l'anglais comme fallback et conserve la clé si une traduction manque.
+
 Sous Debian, si Qt signale une bibliothèque graphique absente, installe les
 dépendances système habituelles de Qt (`libgl1`, `libegl1`, `libxkbcommon0`,
 `libglib2.0-0t64`, `libfreetype6`, `libfontconfig1` et `libdbus-1-3`).
@@ -105,7 +113,11 @@ La navigation principale se fait à la souris ; les anciens raccourcis Textual s
 factorio_mod_studio/
 ├── app.py              # Point d'entrée PySide6
 ├── legacy_textual_app.py # Ancienne interface Textual (tests legacy)
+├── i18n/
+│   ├── en.json         # Traduction anglaise
+│   └── fr.json         # Traduction française
 ├── core/
+│   ├── i18n.py         # Chargeur JSON des langues
 │   ├── project.py      # Gestion des projets (création, chargement)
 │   ├── assets.py       # Détection d'assets (images, sons)
 │   ├── generator.py    # Génération du code Lua
@@ -159,8 +171,8 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-`test_all` réunit le moteur, l'interface legacy Textual et les **11 tests
-PySide6** (124 tests au total) :
+`test_all` réunit le moteur, l'interface legacy Textual et les **12 tests
+PySide6** (126 tests au total) :
 
 ```bash
 python -m factorio_mod_studio.test_all
@@ -281,7 +293,10 @@ Pour créer une recette avec les ressources du jeu de base :
 1. Ouvre **Settings** sur le dashboard et indique le dossier
    de données Factorio, par exemple `/opt/factorio/data`,
    `/usr/share/factorio/data` ou le dossier `data/base` de ton installation.
-   Les préférences sont enregistrées dans la configuration utilisateur.
+   Les préférences sont enregistrées dans la configuration utilisateur. Clique
+   **Vérifier** : le studio indexe les prototypes et affiche aussi le nombre
+   d'items trouvés. Les arborescences `data/base` des installations Factorio sont
+   prises en charge.
 2. Dans **Add Asset**, choisis le type **Recette**, puis clique
    **Base game assets**.
 3. Recherche un nom, filtre le type, sélectionne une ligne pour afficher son

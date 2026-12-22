@@ -30,6 +30,7 @@ from ..core.assets import AssetDetector
 from ..core.factorio_assets import FactorioAssetIndex
 from ..core.fieldspec import DESCRIPTION_TYPES, FIELD_SPECS, build_config
 from ..core.generator import CodeGenerator, create_asset
+from ..core.i18n import LANGUAGE_NAMES, TranslationManager
 from ..core.preferences import StudioPreferences
 from ..core.project import create_project, sanitize_name
 from ..core.validator import validate_asset
@@ -362,57 +363,81 @@ class AssetDetailDialog(QDialog):
 
 
 class PreferencesDialog(QDialog):
-    def __init__(self, preferences, settings_path, parent=None):
+    def __init__(self, preferences, settings_path, parent=None, translator=None):
         super().__init__(parent)
         self.preferences = preferences
         self.settings_path = Path(settings_path)
+        self.translator = translator or TranslationManager(preferences.language)
+        self._initial_language = preferences.language
         self.saved = False
-        self.setWindowTitle("Paramètres de Factorio Mod Studio")
+        self.language_changed = False
+        self.setWindowTitle(self.tr("preferences.title"))
         layout = QVBoxLayout(self)
         form = QFormLayout()
+        self.language_combo = QComboBox()
+        self.language_combo.setObjectName("preferences-language")
+        for code in self.translator.available_languages:
+            label = LANGUAGE_NAMES.get(code, code)
+            self.language_combo.addItem(f"{label} ({code})", code)
+        language_index = self.language_combo.findData(preferences.language)
+        if language_index >= 0:
+            self.language_combo.setCurrentIndex(language_index)
+        form.addRow(self.tr("preferences.language"), self.language_combo)
         self.folder_edit = QLineEdit(preferences.factorio_data_folder)
         self.folder_edit.setObjectName("preferences-folder")
         row = QHBoxLayout()
         row.addWidget(self.folder_edit)
-        browse = QPushButton("Parcourir")
+        browse = QPushButton(self.tr("preferences.browse"))
         browse.clicked.connect(self.browse)
         row.addWidget(browse)
-        form.addRow("Dossier Factorio", row)
+        form.addRow(self.tr("preferences.factorio_folder"), row)
         layout.addLayout(form)
-        layout.addWidget(QLabel("Exemples : /opt/factorio/data, /usr/share/factorio/data ou data/base."))
+        layout.addWidget(QLabel(self.tr("preferences.examples")))
         self.status = QLabel()
         self.status.setObjectName("preferences-status")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         row = QHBoxLayout()
-        test_button = QPushButton("Vérifier")
+        test_button = QPushButton(self.tr("preferences.verify"))
+        test_button.setObjectName("preferences-test")
         test_button.clicked.connect(self.test_folder)
-        self.buttons = _button_box(self, "Save")
+        self.buttons = _button_box(self, self.tr("preferences.save"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(self.tr("preferences.cancel"))
         self.buttons.accepted.connect(self.save)
         self.buttons.rejected.connect(self.reject)
         row.addWidget(test_button)
         row.addWidget(self.buttons)
         layout.addLayout(row)
 
+    def tr(self, key, **values):
+        return self.translator.tr(key, **values)
+
     def browse(self):
-        selected = QFileDialog.getExistingDirectory(self, "Dossier Factorio", self.folder_edit.text())
+        selected = QFileDialog.getExistingDirectory(
+            self, self.tr("preferences.factorio_folder"), self.folder_edit.text()
+        )
         if selected:
             self.folder_edit.setText(selected)
 
     def test_folder(self):
         folder = self.folder_edit.text().strip()
         if not folder:
-            self.status.setText("Renseigne le dossier Factorio")
+            self.status.setText(self.tr("preferences.folder_required"))
             return
         try:
             assets = FactorioAssetIndex(Path(folder).expanduser()).scan()
         except (OSError, ValueError) as error:
             self.status.setText(str(error))
             return
-        self.status.setText(f"{len(assets)} assets indexés dans {folder}")
+        items = sum(asset.asset_type == "item" for asset in assets)
+        self.status.setText(self.tr(
+            "preferences.assets_indexed", count=len(assets), items=items, folder=folder
+        ))
 
     def save(self):
         self.preferences.factorio_data_folder = self.folder_edit.text().strip()
+        self.preferences.language = self.language_combo.currentData() or self.preferences.language
+        self.language_changed = self.preferences.language != self._initial_language
         try:
             self.preferences.save(self.settings_path)
         except OSError as error:
@@ -423,36 +448,47 @@ class PreferencesDialog(QDialog):
 
 
 class BaseAssetsDialog(QDialog):
-    def __init__(self, preferences, target_fields=False, parent=None):
+    def __init__(self, preferences, target_fields=False, parent=None, translator=None):
         super().__init__(parent)
         self.preferences = preferences
+        self.translator = translator or TranslationManager(preferences.language)
         self.target_fields = target_fields
         self.assets = []
         self._visible = {}
         self.selected_asset = None
         self.selected_target = "ingredients"
-        self.setWindowTitle("Assets du jeu Factorio")
+        self.setWindowTitle(self.tr("base.title"))
         self.resize(900, 650)
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
         self.search_edit = QLineEdit()
         self.search_edit.setObjectName("base-search")
-        self.search_edit.setPlaceholderText("Rechercher un nom...")
+        self.search_edit.setPlaceholderText(self.tr("base.search_placeholder"))
         self.search_edit.textChanged.connect(self.refresh_list)
         controls.addWidget(self.search_edit)
         self.type_combo = QComboBox()
         self.type_combo.setObjectName("base-type")
-        for label, key in (("Items", "item"), ("Recettes", "recipe"), ("Technologies", "technology"), ("Entités / ennemis", "entity"), ("Tous", "all")):
-            self.type_combo.addItem(label, key)
+        for label_key, key in (
+            ("base.type_items", "item"),
+            ("base.type_recipes", "recipe"),
+            ("base.type_technologies", "technology"),
+            ("base.type_entities", "entity"),
+            ("base.type_all", "all"),
+        ):
+            self.type_combo.addItem(self.tr(label_key), key)
         self.type_combo.currentIndexChanged.connect(self.refresh_list)
         controls.addWidget(self.type_combo)
         self.target_combo = QComboBox()
         self.target_combo.setObjectName("base-target")
         if target_fields:
-            for label, key in (("Ingrédients", "ingredients"), ("Résultats", "results"), ("Fioles", "unit_ingredients")):
-                self.target_combo.addItem(label, key)
+            for label_key, key in (
+                ("base.target_ingredients", "ingredients"),
+                ("base.target_results", "results"),
+                ("base.target_unit_ingredients", "unit_ingredients"),
+            ):
+                self.target_combo.addItem(self.tr(label_key), key)
             controls.addWidget(self.target_combo)
-        reload_button = QPushButton("Reload")
+        reload_button = QPushButton(self.tr("base.reload"))
         reload_button.clicked.connect(self.load_assets)
         controls.addWidget(reload_button)
         layout.addLayout(controls)
@@ -467,7 +503,7 @@ class BaseAssetsDialog(QDialog):
         splitter.addWidget(self.list_widget)
         right = QWidget()
         right_layout = QVBoxLayout(right)
-        self.preview = PixmapLabel("Sélectionne un asset")
+        self.preview = PixmapLabel(self.tr("base.select_asset"))
         self.preview.setObjectName("base-preview")
         self.preview_name = QLabel()
         self.preview_name.setWordWrap(True)
@@ -476,19 +512,23 @@ class BaseAssetsDialog(QDialog):
         splitter.addWidget(right)
         splitter.setSizes([520, 340])
         layout.addWidget(splitter)
-        self.buttons = _button_box(self, "Use selected")
+        self.buttons = _button_box(self, self.tr("base.use_selected"))
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setObjectName("base-use")
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(self.tr("base.close"))
         self.buttons.accepted.connect(self.use_asset)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
         self.load_assets()
+
+    def tr(self, key, **values):
+        return self.translator.tr(key, **values)
 
     def load_assets(self):
         self.assets = []
         self.error_label.clear()
         folder = self.preferences.factorio_data_folder
         if not folder:
-            self.error_label.setText("Aucun dossier Factorio configuré. Ouvre Settings puis indique son chemin.")
+            self.error_label.setText(self.tr("base.no_folder"))
         else:
             try:
                 self.assets = FactorioAssetIndex(Path(folder).expanduser()).scan()
@@ -531,7 +571,7 @@ class BaseAssetsDialog(QDialog):
 
     def use_asset(self):
         if self.selected_asset is None:
-            _warning(self, "Sélectionne d'abord un asset.")
+            _warning(self, self.tr("base.select_first"))
             return
         if self.target_fields:
             self.selected_target = self.target_combo.currentData()

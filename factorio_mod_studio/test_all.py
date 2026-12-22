@@ -11,6 +11,7 @@ Covers every feature:
                 new project, form validation errors)
   - pyside:     Qt windows, mouse navigation, dynamic asset forms, native
                 images, preferences, import, deployment and backups
+  - i18n:       JSON language loading, fallback and persisted preferences
 
 Prints a report and explains every failure. Exit code 0 = all green,
 1 = at least one failure.
@@ -2112,14 +2113,42 @@ def make_factorio_data(root: Path) -> Path:
     return folder
 
 
+@test("i18n: JSON language files provide French and English")
+def test_i18n_json_languages():
+    from .core.i18n import TranslationManager, default_translation_folder
+
+    folder = default_translation_folder()
+    english_keys = set(json.loads((folder / "en.json").read_text(encoding="utf-8")))
+    french_keys = set(json.loads((folder / "fr.json").read_text(encoding="utf-8")))
+    assert english_keys == french_keys
+    english = TranslationManager("en")
+    french = TranslationManager("fr")
+    assert set(english.available_languages) == {"en", "fr"}
+    assert english.tr("dashboard.settings") == "Settings"
+    assert french.tr("dashboard.settings") == "Paramètres"
+    assert french.tr("dashboard.projects_path", path="/tmp/mods") == "Projets : /tmp/mods"
+    assert french.tr("missing.key") == "missing.key"
+    with workspace() as tmp:
+        (tmp / "en.json").write_text(
+            json.dumps({"hello": "Hello", "only_english": "Fallback"}), encoding="utf-8"
+        )
+        (tmp / "fr.json").write_text(
+            json.dumps({"hello": "Bonjour"}), encoding="utf-8"
+        )
+        custom = TranslationManager("fr", tmp)
+        assert custom.tr("hello") == "Bonjour"
+        assert custom.tr("only_english") == "Fallback"
+
+
 @test("preferences: Factorio data folder is persisted")
 def test_preferences_persistence():
     with workspace() as tmp:
         path = tmp / "config" / "settings.json"
-        preferences = StudioPreferences(factorio_data_folder="/opt/factorio/data")
+        preferences = StudioPreferences(factorio_data_folder="/opt/factorio/data", language="fr")
         preferences.save(path)
         loaded = StudioPreferences.load(path)
         assert loaded.factorio_data_folder == "/opt/factorio/data"
+        assert loaded.language == "fr"
 
 
 @test("factorio assets: index finds prototypes and icons without nested products")
