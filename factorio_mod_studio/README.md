@@ -71,6 +71,10 @@ Le sélecteur de types **sépare chaque type** : 📦 Item, 🔧 Outil, 🗂️ 
 
 **Voir le code d'un asset** : clic sur une ligne (ou touche `Entrée`), ou raccourci **`c`** sur une ligne focalisée. Le code Lua s'affiche dans une zone **sélectionnable à la souris**, avec un bouton **Copy code** pour le copier dans le presse-papiers.
 
+**Coloration syntaxique Lua** : les zones de code (aperçu du code et champ « Code Lua personnalisé ») sont colorées comme dans VS Code, via tree-sitter (`tree-sitter-lua`, installé avec `requirements.txt`).
+
+**Déploiement** : bouton **Déployer** dans l'éditeur de projet (ou touche `d`). Choisis le dossier mods de Factorio (pré-rempli avec `~/.factorio/mods` sous Linux, `%APPDATA%/Factorio/mods` sous Windows) : le dossier du mod y est copié, ou **mis à jour** s'il existe déjà. Les métadonnées du studio ne sont pas copiées.
+
 **Images manquantes** : Factorio exige une icône pour chaque item et une picture pour chaque entité. Si tu n'en fournis pas, le studio génère automatiquement un **placeholder damier violet/noir (style Minecraft)** dans `graphics/icons/placeholder.png` et `graphics/entities/placeholder.png`, référencés dans le Lua généré — le mod charge donc toujours dans le jeu. Les dimensions des images personnalisées sont lues automatiquement.
   - *Groupe d'items* : order + icône
   - Les valeurs invalides sont rejetées avec un message d'erreur explicite

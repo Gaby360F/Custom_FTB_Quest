@@ -34,6 +34,7 @@ from .core.project import ModProject, create_project, list_projects, sanitize_na
 from .core.generator import create_asset
 from .core.assets import AssetDetector, get_factorio_path_for_asset
 
+from .core.deploy import default_mods_folder, deploy_project
 from .core.fieldspec import FIELD_SPECS, build_config
 from .core.placeholders import ICON_PLACEHOLDER_SIZE, placeholder_png_bytes
 from .core.templates import (
@@ -51,6 +52,7 @@ try:
         AddAssetScreen,
         AssetDetailScreen,
         DashboardScreen,
+        DeployScreen,
         NewProjectScreen,
         ProjectScreen,
     )
@@ -592,6 +594,37 @@ def test_invalid_effect():
 
 
 # ---------------------------------------------------------------------------
+# Deploy tests
+# ---------------------------------------------------------------------------
+
+@test("deploy: default mods folder is the Factorio mods directory")
+def test_default_mods_folder():
+    folder = default_mods_folder()
+    assert folder.name == "mods"
+    if sys.platform != "win32":
+        assert folder == Path.home() / ".factorio" / "mods"
+
+
+@test("deploy: project is copied and updated in the mods folder")
+def test_deploy_project():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod", title="Test Mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+        mods = tmp / "factorio-mods"
+        destination = deploy_project(proj, mods)
+        assert destination == mods / "test-mod"
+        assert (destination / "info.json").is_file()
+        assert (destination / "data.lua").is_file()
+        assert not (destination / ".fms_project.json").exists(), \
+            "studio metadata should not be deployed"
+        # update: add an asset and redeploy into the same folder
+        create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe")
+        deploy_project(proj, mods)
+        updated = (destination / "data.lua").read_text()
+        assert "test-mod-gear-recipe" in updated
+
+
+# ---------------------------------------------------------------------------
 # Demo script test
 # ---------------------------------------------------------------------------
 
@@ -682,6 +715,7 @@ async def ui_asset_code_shortcut():
             code = app.screen.query_one("#ad-code", TextArea)
             assert "data:extend" in code.text
             assert code.read_only
+            assert code.language == "lua", "code view should use Lua highlighting"
             assert await pilot.click("#ad-copy", offset=(2, 1))
             await pilot.pause()
             assert isinstance(app.screen, AssetDetailScreen), \
@@ -815,6 +849,7 @@ async def ui_custom_lua_field():
             await pilot.pause()
             await pilot.pause()
             code_area = app.screen.query_one("#tf-custom_lua", TextArea)
+            assert code_area.language == "lua", "custom code field should use Lua highlighting"
             code_area.text = "-- mon comportement"
             app.screen.query_one("#aa-name", Input).value = "my-machine"
             assert await pilot.click("#aa-add", offset=(2, 1))
@@ -934,6 +969,27 @@ async def ui_mods_list_scrolls():
             assert isinstance(app.screen, ProjectScreen), \
                 f"expected ProjectScreen, got {type(app.screen).__name__}"
             assert app.screen.project.name == expected_name
+
+
+@test("ui: deploy button copies the mod to the chosen mods folder", ui=True)
+async def ui_deploy_mod():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        mods = tmp / "game-mods"
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            assert await pilot.click("#deploy-btn", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, DeployScreen), \
+                f"expected DeployScreen, got {type(app.screen).__name__}"
+            app.screen.query_one("#deploy-path", Input).value = str(mods)
+            assert await pilot.click("#deploy-go", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            assert (mods / "test-mod" / "info.json").is_file(), \
+                "mod was not copied into the chosen mods folder"
+            assert (mods / "test-mod" / "data.lua").is_file()
 
 
 @test("ui: empty mod name is rejected with an error", ui=True)

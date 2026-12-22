@@ -29,6 +29,7 @@ from textual import on
 from ..core.project import ModProject, create_project, list_projects, sanitize_name
 from ..core.generator import CodeGenerator, create_asset
 from ..core.assets import AssetDetector
+from ..core.deploy import default_mods_folder, deploy_project
 from ..core.fieldspec import (
     DESCRIPTION_TYPES,
     FIELD_SPECS,
@@ -41,6 +42,14 @@ from ..core.templates import (
     TEMPLATE_CATEGORIES,
 )
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
+
+
+def lua_text_area(*args, **kwargs) -> TextArea:
+    """TextArea with Lua syntax highlighting (plain text if grammar missing)."""
+    try:
+        return TextArea(*args, language="lua", **kwargs)
+    except Exception:
+        return TextArea(*args, **kwargs)
 
 
 class ToolButton(Button):
@@ -326,6 +335,7 @@ class ProjectScreen(Screen):
         ("a", "add_asset", "Add Asset"),
         ("b", "browse_assets", "Browse Files"),
         ("r", "regenerate", "Regenerate Code"),
+        ("d", "deploy_mod", "Deploy"),
         ("escape", "app.pop_screen", "Back"),
     ]
 
@@ -347,6 +357,7 @@ class ProjectScreen(Screen):
                             yield ToolButton("+ Add Asset", variant="primary", id="add-asset-btn")
                             yield ToolButton("Browse Files", id="browse-btn")
                             yield ToolButton("Regenerate", id="regen-btn")
+                            yield ToolButton("Déployer", id="deploy-btn")
                         with VerticalScroll(classes="asset-list", id="asset-list"):
                             if self.project.assets:
                                 for asset in self.project.assets:
@@ -404,6 +415,13 @@ class ProjectScreen(Screen):
     def action_regenerate(self) -> None:
         self.project.regenerate_code()
         self.app.notify("Code regenerated!", severity="information")
+
+    def action_deploy_mod(self) -> None:
+        self.app.push_screen(DeployScreen(self.project))
+
+    @on(Button.Pressed, "#deploy-btn")
+    def deploy_btn(self) -> None:
+        self.action_deploy_mod()
 
     async def _on_modal_closed(self, result) -> None:
         loaded = ModProject.load(self.project.path)
@@ -487,7 +505,9 @@ class AssetDetailScreen(ModalScreen):
             yield Label(
                 "[bold]Generated Lua[/] [dim](clic pour sélectionner le texte, ou bouton Copier)[/]"
             )
-            yield TextArea(self._lua, read_only=True, classes="lua-preview", id="ad-code")
+            yield lua_text_area(
+                self._lua, read_only=True, classes="lua-preview", id="ad-code"
+            )
             with Horizontal(classes="button-row"):
                 yield Button("Copy code", id="ad-copy")
                 yield Button("Delete", variant="error", id="ad-delete")
@@ -506,6 +526,75 @@ class AssetDetailScreen(ModalScreen):
 
     @on(Button.Pressed, "#ad-close")
     def close(self) -> None:
+        self.dismiss(False)
+
+    def action_dismiss(self) -> None:
+        self.dismiss(False)
+
+
+# ---------------------------------------------------------------------------
+# Deploy Screen (modal) — copy the mod into the Factorio mods folder
+# ---------------------------------------------------------------------------
+
+class DeployScreen(ModalScreen):
+    CSS = """
+    DeployScreen {
+        align: center middle;
+    }
+    #deploy-dialog {
+        width: 70;
+        height: auto;
+        border: thick $primary;
+        background: $surface;
+        padding: 1 2;
+    }
+    #deploy-dialog Label {
+        margin-top: 1;
+    }
+    .button-row {
+        height: auto;
+        margin-top: 2;
+        align-horizontal: right;
+    }
+    .button-row Button {
+        margin-left: 2;
+    }
+    """
+
+    BINDINGS = [("escape", "dismiss", "Cancel")]
+
+    def __init__(self, project: ModProject, **kwargs):
+        super().__init__(**kwargs)
+        self.project = project
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="deploy-dialog"):
+            yield Label(f"[bold]Déployer le mod : {self.project.name}[/]")
+            yield Label("Dossier mods de Factorio :")
+            yield Input(value=str(default_mods_folder()), id="deploy-path")
+            yield Label(
+                "[dim]Le dossier du mod y est copié, ou mis à jour s'il existe déjà.[/]"
+            )
+            with Horizontal(classes="button-row"):
+                yield Button("Déployer / Mettre à jour", variant="success", id="deploy-go")
+                yield Button("Annuler", id="deploy-cancel")
+
+    @on(Button.Pressed, "#deploy-go")
+    def deploy(self) -> None:
+        target = self.query_one("#deploy-path", Input).value.strip()
+        if not target:
+            self.app.notify("Dossier de destination requis", severity="error")
+            return
+        try:
+            destination = deploy_project(self.project, Path(target))
+        except Exception as exc:
+            self.app.notify(f"Échec du déploiement : {exc}", severity="error")
+            return
+        self.app.notify(f"Mod déployé dans [bold]{destination}[/]", severity="information")
+        self.dismiss(True)
+
+    @on(Button.Pressed, "#deploy-cancel")
+    def cancel(self) -> None:
         self.dismiss(False)
 
     def action_dismiss(self) -> None:
@@ -589,7 +678,7 @@ class AddAssetScreen(ModalScreen):
         if kind == "code":
             return Vertical(
                 Label(label),
-                TextArea(
+                lua_text_area(
                     str(default),
                     placeholder=spec.get("placeholder", ""),
                     id=f"tf-{key}",

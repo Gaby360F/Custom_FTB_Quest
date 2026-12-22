@@ -1,1 +1,2 @@
 textual>=8.0.0
+tree-sitter-lua>=0.1
