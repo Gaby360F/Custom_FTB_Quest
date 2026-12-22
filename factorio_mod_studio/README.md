@@ -159,25 +159,30 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-La suite Qt teste la nouvelle interface en mode offscreen, y compris la
-navigation à la souris, les sept types d'assets, les images natives, les
-préférences, l'import, le déploiement et les sauvegardes :
+`test_all` réunit le moteur, l'interface legacy Textual et les **11 tests
+PySide6** (124 tests au total) :
+
+```bash
+python -m factorio_mod_studio.test_all
+python -m factorio_mod_studio.test_all --verbose
+python -m factorio_mod_studio.test_all --live
+```
+
+En mode `--live`, les fenêtres Textual et PySide6 s'ouvrent sur un bureau
+interactif pendant les tests. Le terminal d'origine reçoit les résultats
+colorés en temps réel ([RUN], [PASS], [FAIL], [SKIP]). Si aucun terminal ou
+affichage n'est disponible, les interfaces passent en mode headless pour
+permettre quand même l'exécution des tests.
+
+La suite Qt peut aussi être lancée seule en offscreen :
 
 ```bash
 QT_QPA_PLATFORM=offscreen python -m unittest factorio_mod_studio.test_pyside -v
 ```
 
-La suite legacy couvre le moteur et l'ancienne interface Textual :
-
-```bash
-python -m factorio_mod_studio.test_all
-python -m factorio_mod_studio.test_mouse
-```
-
-Textual n'est plus une dépendance principale. Si Textual n'est pas installé,
-les tests UI legacy sont ignorés avec une explication ; les tests du moteur
-restent exécutables. Les anciens modes `--live` et `--verbose` restent réservés
-à cette suite legacy.
+Les tests souris Textual legacy restent dans `test_mouse.py`. Si Textual est
+absent, ses tests sont ignorés ; si PySide6 est absent, les tests `[PYSIDE]`
+sont ignorés avec une explication.
 
 ## Validation graphique des assets
 

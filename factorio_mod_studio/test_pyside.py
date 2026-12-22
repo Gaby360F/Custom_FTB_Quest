@@ -2,10 +2,18 @@
 
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+LIVE_QT = "--live" in sys.argv or bool(os.environ.get("FMS_LIVE_CHILD"))
+_QT_DISPLAY = bool(
+    os.environ.get("DISPLAY")
+    or os.environ.get("WAYLAND_DISPLAY")
+    or (sys.stdin.isatty() and sys.stdout.isatty())
+)
+if not LIVE_QT or not _QT_DISPLAY:
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 try:
     from PySide6.QtCore import Qt
@@ -44,8 +52,11 @@ else:
 class PySideInterfaceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if getattr(cls, "_fms_qapplication_ready", False):
+            return
         cls.app = QApplication.instance() or QApplication([])
         cls.app.setStyleSheet(DARK_STYLESHEET)
+        cls._fms_qapplication_ready = True
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="fms-pyside-test-")
@@ -63,6 +74,10 @@ class PySideInterfaceTests(unittest.TestCase):
 
     def track(self, widget):
         self.widgets.append(widget)
+        if LIVE_QT:
+            widget.show()
+            self.app.processEvents()
+            QTest.qWait(250)
         return widget
 
     def test_dashboard_mouse_navigation_and_asset_list(self):
@@ -201,6 +216,27 @@ class PySideInterfaceTests(unittest.TestCase):
             "tools-backups",
         ):
             self.assertIsNotNone(dialog.findChild(QPushButton, name), name)
+
+
+PYSIDE_TEST_METHODS = tuple(
+    name for name in dir(PySideInterfaceTests) if name.startswith("test_")
+)
+
+
+def run_pyside_test(method_name):
+    if not PYSIDE_AVAILABLE:
+        raise unittest.SkipTest(f"PySide6 is not installed: {PYSIDE_ERROR}")
+    PySideInterfaceTests.setUpClass()
+    case = PySideInterfaceTests(method_name)
+    result = unittest.TestResult()
+    case.run(result)
+    if result.skipped:
+        raise unittest.SkipTest(result.skipped[0][1])
+    if not result.wasSuccessful():
+        details = "\n".join(
+            traceback for _, traceback in result.failures + result.errors
+        )
+        raise AssertionError(details or "Qt test failed")
 
 
 if __name__ == "__main__":

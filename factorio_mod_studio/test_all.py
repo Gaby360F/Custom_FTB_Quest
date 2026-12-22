@@ -9,6 +9,8 @@ Covers every feature:
   - ui:         real mouse clicks through Textual's Pilot (open project,
                 inspect/delete asset, add asset form, detected files,
                 new project, form validation errors)
+  - pyside:     Qt windows, mouse navigation, dynamic asset forms, native
+                images, preferences, import, deployment and backups
 
 Prints a report and explains every failure. Exit code 0 = all green,
 1 = at least one failure.
@@ -20,7 +22,8 @@ Run from the repository root:
                                                      # window with the visible app
                                                      # and colored results panel
 
-UI tests are skipped with an explanation if `textual` is not installed.
+Textual UI tests and PySide6 tests are skipped independently with an
+explanation when their respective dependency is not installed.
 """
 
 import asyncio
@@ -34,6 +37,7 @@ import sys
 import tempfile
 import time
 import traceback
+import unittest
 from pathlib import Path
 
 from .core.project import ModProject, create_project, list_projects, sanitize_name
@@ -82,13 +86,6 @@ try:
         lua_highlighting_available,
     )
     from .ui.widgets import AssetRow, DetectedAssetRow, ProjectCard
-    from .ui.live_report import (
-        LiveResultsPanel,
-        report_fail,
-        report_pass,
-        report_run,
-        reset_results,
-    )
 
     UI_AVAILABLE = True
     LUA_HIGHLIGHT_AVAILABLE = lua_highlighting_available()
@@ -96,17 +93,14 @@ except ImportError:
     UI_AVAILABLE = False
     LUA_HIGHLIGHT_AVAILABLE = False
 
-    def report_run(name):
-        pass
-
-    def report_fail(name, error):
-        pass
-
-    def report_pass(name):
-        pass
-
-    def reset_results(clear_file: bool = True):
-        pass
+from .ui.live_report import (
+    LiveResultsPanel,
+    report_fail,
+    report_pass,
+    report_run,
+    report_skip,
+    reset_results,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -116,9 +110,9 @@ except ImportError:
 TESTS = []
 
 
-def test(name, ui=False, lua=False):
+def test(name, ui=False, lua=False, qt=False):
     def decorator(func):
-        TESTS.append((name, func, ui, lua))
+        TESTS.append((name, func, ui, lua, qt))
         return func
 
     return decorator
@@ -140,16 +134,16 @@ LIVE = False
 async def run_app(app, size=(100, 40)):
     """Run a UI test app.
 
-    In --live mode the app runs visibly (headless=False) with the colored
-    results panel docked on the right; otherwise it runs headless.
+    In interactive --live mode the app runs visibly with the colored results
+    panel docked on the right; without a TTY it runs headless.
     """
-    if LIVE:
+    interactive_terminal = sys.stdin.isatty() and sys.stdout.isatty()
+    if LIVE and interactive_terminal:
         app.live_panel = True
-        # size=None auto-detects the real terminal size so clicks land correctly
         async with app.run_test(size=None, headless=False) as pilot:
             yield pilot
     else:
-        async with app.run_test(size=size) as pilot:
+        async with app.run_test(size=size or (100, 40), headless=True) as pilot:
             yield pilot
 
 
@@ -2210,6 +2204,22 @@ async def ui_base_asset_browser():
 
 
 # ---------------------------------------------------------------------------
+# PySide6 interface tests
+# ---------------------------------------------------------------------------
+
+from . import test_pyside as _pyside_tests
+
+QT_AVAILABLE = _pyside_tests.PYSIDE_AVAILABLE
+
+for _method_name in _pyside_tests.PYSIDE_TEST_METHODS:
+    def _run_pyside_test(method_name=_method_name):
+        _pyside_tests.run_pyside_test(method_name)
+
+    _label = _method_name[5:].replace("_", " ")
+    test(f"pyside: {_label}", qt=True)(_run_pyside_test)
+
+
+# ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
@@ -2266,6 +2276,8 @@ def _print_new_results(path: str, offset: int) -> int:
             print(f"  {_color('[PASS]', '32')} {name}", flush=True)
         elif status == "FAIL":
             print(f"  {_color('[FAIL]', '31')} {name}: {entry.get('detail', '')}", flush=True)
+        elif status == "SKIP":
+            print(f"  {_color('[SKIP]', '33')} {name}: {entry.get('detail', '')}", flush=True)
         else:
             print(f"  {_color('[RUN]', '33')} {name}", flush=True)
     return new_offset
@@ -2341,15 +2353,17 @@ def main() -> int:
 
     print("Factorio Mod Studio — full test suite")
     if LIVE:
-        print("(mode live : application visible + panneau de résultats coloré)")
+        print("(mode live : interfaces visibles si possible + résultats colorés)")
     if not UI_AVAILABLE:
-        print("(textual not installed: UI tests will be skipped)")
-    elif not LUA_HIGHLIGHT_AVAILABLE:
+        print("(textual not installed: legacy UI tests will be skipped)")
+    if not QT_AVAILABLE:
+        print("(PySide6 not installed: Qt tests will be skipped)")
+    if UI_AVAILABLE and not LUA_HIGHLIGHT_AVAILABLE:
         print("(tree-sitter/tree-sitter-lua not installed: "
               "Lua highlighting tests will be skipped)")
     print("=" * 60)
 
-    for name, func, ui, lua in TESTS:
+    for name, func, ui, lua, qt in TESTS:
         category, label = name.split(": ", 1)
         if category != current_category:
             current_category = category
@@ -2363,6 +2377,10 @@ def main() -> int:
             print(f"  {_color('[SKIP]', '33')} {label} "
                   "(install tree-sitter and tree-sitter-lua to enable it)")
             continue
+        if qt and not QT_AVAILABLE:
+            skipped += 1
+            print(f"  {_color('[SKIP]', '33')} {label} (PySide6 is not installed)")
+            continue
         if LIVE:
             report_run(name)
         try:
@@ -2370,6 +2388,11 @@ def main() -> int:
                 asyncio.run(func())
             else:
                 func()
+        except unittest.SkipTest as exc:
+            skipped += 1
+            if LIVE:
+                report_skip(name, str(exc))
+            print(f"  {_color('[SKIP]', '33')} {label}: {exc}")
         except Exception as exc:
             failed += 1
             failures.append((name, exc, traceback.format_exc()))

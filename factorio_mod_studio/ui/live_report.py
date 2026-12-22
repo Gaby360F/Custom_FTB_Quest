@@ -1,15 +1,21 @@
-"""Live test results panel shown next to the app during ``--live`` test runs.
+"""Live result streaming and the optional Textual results panel.
 
-A global registry collects test results; the docked panel (mounted on each
-screen when the app runs with ``live_panel=True``) displays them with
-colors: green [PASS], red [FAIL], yellow [RUN].
+A global registry collects test results for the parent terminal and, when
+Textual is available, a docked panel with green [PASS], red [FAIL], yellow
+[RUN] and [SKIP] entries.
 """
 
 import json
 import os
 
-from textual.containers import VerticalScroll
-from textual.widgets import Static
+try:
+    from textual.containers import VerticalScroll
+    from textual.widgets import Static
+except ImportError:
+    class VerticalScroll:
+        pass
+
+    Static = None
 
 RESULTS: list[dict] = []
 _PANEL = None
@@ -49,6 +55,10 @@ def report_pass(name: str) -> None:
 
 def report_fail(name: str, error: str) -> None:
     _append_result("FAIL", name, error)
+
+
+def report_skip(name: str, reason: str = "") -> None:
+    _append_result("SKIP", name, reason)
 
 
 def reset_results(clear_file: bool = True) -> None:
@@ -106,6 +116,8 @@ class LiveResultsPanel(VerticalScroll):
                 lines.append(f"[green][PASS][/] {name}")
             elif status == "FAIL":
                 lines.append(f"[red][FAIL][/] {name}\n[red]  {entry['detail']}[/]")
+            elif status == "SKIP":
+                lines.append(f"[yellow][SKIP][/] {name}  {entry['detail']}")
             else:
                 lines.append(f"[yellow][RUN][/] {name}")
         self._text = "\n".join(lines) or "[dim]En attente des tests...[/]"
