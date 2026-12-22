@@ -782,7 +782,7 @@ def test_results_streaming_after_truncation():
         os.unlink(path)
 
 
-@test("live: results file append and reset", ui=True)
+@test("live: results file append and reset")
 def test_results_file_append():
     from unittest import mock
 
@@ -826,7 +826,7 @@ def test_png_decode():
     assert pixels[0][8] == (0, 0, 0, 255)
 
 
-@test("graphics: colored render produces block text", ui=True)
+@test("graphics: colored render produces block text")
 def test_colored_render():
     from .core.png import decode_png
     from .core.render import pixels_to_text
