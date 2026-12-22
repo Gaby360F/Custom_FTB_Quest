@@ -38,6 +38,7 @@ from .core.fieldspec import FIELD_SPECS, build_config
 from .core.templates import DEFAULT_TEMPLATES
 
 try:
+    from textual.containers import VerticalScroll
     from textual.widgets import Input, Select, TabbedContent
 
     from .app import FactorioModStudioApp
@@ -598,6 +599,35 @@ async def ui_invalid_config_rejected():
             assert isinstance(app.screen, AddAssetScreen), \
                 "form closed despite invalid unit_count"
             assert len(proj.assets) == 0, "asset was created anyway"
+
+
+@test("ui: asset form scroll range adapts to all type-specific fields", ui=True)
+async def ui_asset_form_scrolls_to_all_fields():
+    # Regression test: the type-fields container must contribute its full
+    # height to the scroll viewport, otherwise the lower fields are
+    # unreachable (scroll gets stuck on the first specific field).
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            for asset_type in ["technology", "entity"]:
+                app.screen.query_one("#aa-type", Select).value = asset_type
+                await pilot.pause()
+                await pilot.pause()
+                scroll = app.screen.query_one("#add-asset-scroll", VerticalScroll)
+                assert scroll.max_scroll_y > 0, \
+                    f"{asset_type}: form should be scrollable"
+                scroll.scroll_end(animate=False)
+                await pilot.pause()
+                last = app.screen.query_one("#tf-order", Input)
+                viewport_bottom = scroll.region.y + scroll.region.height
+                assert last.region.y >= scroll.region.y, \
+                    f"{asset_type}: last field scrolled past the viewport"
+                assert last.region.y + last.region.height <= viewport_bottom, \
+                    f"{asset_type}: last field is not reachable by scrolling"
 
 
 @test("ui: Browse Files switches tab and clicking a file copies its path", ui=True)

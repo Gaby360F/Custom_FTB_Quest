@@ -524,6 +524,12 @@ class AddAssetScreen(ModalScreen):
     #add-asset-scroll {
         height: 1fr;
     }
+    #type-fields {
+        /* Vertical containers default to height: 1fr with overflow hidden,
+           which collapses this container inside the scroll viewport and
+           hides the type-specific fields from the scroll range. */
+        height: auto;
+    }
     .form-row {
         height: auto;
         margin-bottom: 1;
