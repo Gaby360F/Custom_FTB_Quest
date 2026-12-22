@@ -104,11 +104,9 @@ class CodeGenerator:
         with open(locale_path, "w") as f:
             f.write("\n".join(lines))
 
-    def _asset_to_lua(self, asset: ModAsset) -> Optional[str]:
-        cls = TEMPLATE_CLASS_MAP.get(asset.asset_type)
-        if not cls:
-            return f"-- Unknown asset type: {asset.asset_type}\n"
-
+    def prepare_config(self, asset: ModAsset) -> dict:
+        """Return the final template config for an asset, exactly as Factorio
+        will receive it (placeholders, resized graphics, animations...)."""
         allowed = TEMPLATE_FIELDS.get(asset.asset_type, set())
         config = {k: v for k, v in asset.config.items() if k in allowed}
         config["name"] = asset.name
@@ -124,7 +122,7 @@ class CodeGenerator:
             )
 
         if asset.asset_type == "technology" and config.get("icon_path"):
-            size = self._png_size(config["icon_path"])
+            size = self.png_size(config["icon_path"])
             if size:
                 config["icon_size"] = size[0]
 
@@ -133,7 +131,13 @@ class CodeGenerator:
 
         if asset.asset_type == "enemy":
             self._enemy_graphics(asset, config)
+        return config
 
+    def _asset_to_lua(self, asset: ModAsset) -> Optional[str]:
+        cls = TEMPLATE_CLASS_MAP.get(asset.asset_type)
+        if not cls:
+            return f"-- Unknown asset type: {asset.asset_type}\n"
+        config = self.prepare_config(asset)
         try:
             template = cls(**config)
             return template.to_lua(mod_prefix=self.project.name)
@@ -157,14 +161,14 @@ class CodeGenerator:
             config["icon_path"] = self._factorio_path(rel)
             config["icon_size"] = icon_px
         else:
-            size = self._png_size(config["icon_path"])
+            size = self.png_size(config["icon_path"])
             if size:
                 config["icon_size"] = size[0]
 
         raw_picture = config.get("picture_path")
         if raw_picture:
             config["picture_path"] = self._factorio_path(raw_picture)
-            size = self._png_size(raw_picture)
+            size = self.png_size(raw_picture)
             if size:
                 config["picture_width"], config["picture_height"] = size
             else:
@@ -182,7 +186,7 @@ class CodeGenerator:
         raw_animation = config.get("animation_path")
         if raw_animation:
             config["animation_path"] = self._factorio_path(raw_animation)
-            size = self._png_size(raw_animation)
+            size = self.png_size(raw_animation)
             if size:
                 config["animation_width"] = max(1, size[0] // frames)
                 config["animation_height"] = size[1]
@@ -202,7 +206,7 @@ class CodeGenerator:
         raw_animation = config.get("run_animation_path")
         if raw_animation:
             config["run_animation_path"] = self._factorio_path(raw_animation)
-            size = self._png_size(raw_animation)
+            size = self.png_size(raw_animation)
             if size:
                 config["run_animation_width"] = max(1, size[0] // frames)
                 config["run_animation_height"] = size[1]
@@ -258,7 +262,7 @@ class CodeGenerator:
         clean = rel_path.replace("\\", "/").lstrip("/")
         return f"__{self.project.name}/{clean}"
 
-    def _png_size(self, path: str) -> Optional[tuple[int, int]]:
+    def png_size(self, path: str) -> Optional[tuple[int, int]]:
         """Read the dimensions of a PNG given a relative or __mod__/ path."""
         prefix = f"__{self.project.name}/"
         rel = path[len(prefix):] if path.startswith(prefix) else path

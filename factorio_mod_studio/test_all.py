@@ -48,6 +48,7 @@ from .core.templates import (
     DEFAULT_TEMPLATES,
     TEMPLATE_CATEGORIES,
 )
+from .core.validator import validate_project
 
 try:
     from textual.containers import VerticalScroll
@@ -761,6 +762,107 @@ def test_results_file_append():
                 assert f.read() == ""
     finally:
         os.unlink(path)
+
+
+# ---------------------------------------------------------------------------
+# Graphics validator tests (textures, animations, machine interface)
+# ---------------------------------------------------------------------------
+
+@test("validator: valid project with placeholders has no errors")
+def test_validate_valid_project():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press")
+        create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe",
+                     config={"category": "crafting",
+                             "ingredients": [("iron-plate", 2)],
+                             "results": [("test-mod-iron-gear", 1)]})
+        issues = validate_project(proj)
+        errors = [i for i in issues if i.severity == "error"]
+        assert not errors, [i.message for i in errors]
+
+
+@test("validator: missing icon file is reported")
+def test_validate_missing_icon():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear",
+                     icon_path="graphics/icons/missing.png")
+        issues = validate_project(proj)
+        assert any(i.severity == "error" and "icon" in i.message for i in issues)
+
+
+@test("validator: bad animation sheet geometry is reported")
+def test_validate_bad_animation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        anim = proj.path / "graphics/entities/bad-anim.png"
+        anim.parent.mkdir(parents=True, exist_ok=True)
+        anim.write_bytes(placeholder_png_bytes(100, 64))  # not divisible by 3 frames
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press",
+                     config={"animation_path": "graphics/entities/bad-anim.png",
+                             "animation_frame_count": 3})
+        issues = validate_project(proj)
+        assert any(i.severity == "error" and "animation sheet" in i.message
+                   for i in issues)
+
+
+@test("validator: recipe category without machine is a warning")
+def test_validate_recipe_category_warning():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press",
+                     config={"craft_category": ["crafting"]})
+        create_asset(proj, "recipe", "advanced-recipe", locale_name="Advanced Recipe",
+                     config={"category": "advanced-crafting"})
+        issues = validate_project(proj)
+        assert any(i.severity == "warning" and "advanced-crafting" in i.message
+                   for i in issues)
+
+
+@test("validator: monster run animation geometry is valid")
+def test_validate_enemy_animation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "enemy", "crazy-biter", locale_name="Crazy Biter")
+        issues = validate_project(proj)
+        assert not [i for i in issues if i.severity == "error"], \
+            [i.message for i in issues]
+
+
+@test("validator: CLI reports valid and invalid projects")
+def test_validate_cli():
+    import io
+    from contextlib import redirect_stdout
+
+    from . import validate as validate_cli
+
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")
+        old_argv = sys.argv
+        try:
+            sys.argv = ["validate", str(proj.path)]
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = validate_cli.main()
+            assert code == 0, buf.getvalue()
+            assert "[OK]" in buf.getvalue()
+            # add an asset with a missing icon file -> CLI must fail
+            create_asset(proj, "item", "broken-item", locale_name="Broken",
+                         icon_path="graphics/icons/missing.png")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = validate_cli.main()
+            assert code == 1
+            assert "[ERROR]" in buf.getvalue()
+            # usage error
+            sys.argv = ["validate"]
+            with redirect_stdout(io.StringIO()):
+                assert validate_cli.main() == 2
+        finally:
+            sys.argv = old_argv
 
 
 # ---------------------------------------------------------------------------

@@ -29,7 +29,7 @@ def main():
 
     # Item group
     create_asset(proj, "item_group", "cuivre", locale_name="Cuivre",
-                 config={"icon_path": "graphics/icons/group.png", "order": "z"})
+                 config={"order": "z"})
 
     # Items
     create_asset(proj, "item", "minerai-de-cuivre", locale_name="Minerai de Cuivre",

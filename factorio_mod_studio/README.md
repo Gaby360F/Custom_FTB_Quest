@@ -158,3 +158,19 @@ Pendant l'exécution, la **fenêtre d'origine affiche aussi les résultats en
 temps réel et en couleur** ([PASS] vert, [FAIL] rouge avec l'erreur, [RUN] jaune) :
 la fenêtre séparée écrit les résultats dans un fichier partagé que la fenêtre
 d'origine suit et affiche au fur et à mesure.
+
+## Validation graphique des assets
+
+```bash
+python -m factorio_mod_studio.validate <dossier_du_mod>
+```
+
+Vérifie les assets **comme Factorio les chargera** (module `core/validator.py`
+qui utilise la config finale du générateur) :
+- **Textures (icônes)** : fichier présent, PNG valide, `icon_size` cohérent
+- **Pictures et animations (sprite sheets)** : géométrie des frames
+  (largeur/hauteur par frame, `line_length`, `direction_count`)
+- **Interface machine** : icône + picture obligatoires, catégories de craft
+  cohérentes avec les recettes du mod
+
+Rapport `[OK]` / `[WARN]` / `[ERROR]` coloré, code de sortie `1` en cas d'erreur.
