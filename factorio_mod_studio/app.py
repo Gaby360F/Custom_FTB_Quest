@@ -13,6 +13,7 @@ from textual.screen import ModalScreen
 
 from .ui.live_report import LiveResultsPanel
 from .ui.screens import DashboardScreen
+from .core.preferences import StudioPreferences, default_preferences_path
 
 
 DEFAULT_PROJECTS_ROOT = Path.home() / "factorio-mods"
@@ -46,11 +47,21 @@ class FactorioModStudioApp(App):
         ("ctrl+q", "quit", "Quit"),
     ]
 
-    def __init__(self, projects_root: Path = None, live_panel: bool = False, **kwargs):
+    def __init__(self, projects_root: Path = None, live_panel: bool = False,
+                 settings_path: Path = None, **kwargs):
         super().__init__(**kwargs)
         self.projects_root = projects_root or DEFAULT_PROJECTS_ROOT
         self.projects_root.mkdir(parents=True, exist_ok=True)
         self.live_panel = live_panel
+        self.settings_path = Path(settings_path) if settings_path else default_preferences_path()
+        self.preferences = StudioPreferences.load(self.settings_path)
+
+    def update_preferences(self, **values) -> None:
+        for key, value in values.items():
+            if not hasattr(self.preferences, key):
+                raise AttributeError(f"Unknown preference: {key}")
+            setattr(self.preferences, key, value)
+        self.preferences.save(self.settings_path)
 
     def on_mount(self) -> None:
         self.push_screen(DashboardScreen(self.projects_root))

@@ -48,6 +48,8 @@ from ..core.validator import validate_asset
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 from .tools import ToolsScreen
 from .importer import ImportScreen
+from .base_assets import BaseAssetBrowserScreen
+from .preferences import PreferencesScreen
 
 
 _LUA_HIGHLIGHTING: bool | None = None
@@ -105,6 +107,14 @@ class DashboardScreen(Screen):
         width: 1fr;
         text-overflow: ellipsis;
     }
+    .dashboard-actions {
+        height: auto;
+        padding: 0 2 1 2;
+        background: $panel;
+    }
+    .dashboard-actions Button {
+        margin-right: 1;
+    }
     .project-grid {
         height: 1fr;
     }
@@ -146,6 +156,7 @@ class DashboardScreen(Screen):
     BINDINGS = [
         ("n", "new_project", "New Project"),
         ("i", "import_project", "Import Mod"),
+        ("s", "open_preferences", "Settings"),
         ("r", "refresh", "Refresh"),
         ("q", "app.quit", "Quit"),
     ]
@@ -160,8 +171,10 @@ class DashboardScreen(Screen):
             with Horizontal(classes="header-bar"):
                 yield Static("[bold cyan]Factorio Mod Studio[/]", classes="app-title")
                 yield Static(f"Projects: {self.projects_root}", classes="path-label")
+            with Horizontal(classes="dashboard-actions"):
                 yield Button("+ New Project", variant="primary", id="new-project-btn")
                 yield Button("+ Import", id="import-project-btn")
+                yield Button("Settings", id="app-settings-btn")
             yield Label("Your mods (click a card to open):", classes="section-label")
             with VerticalScroll(classes="project-grid", id="project-grid"):
                 projects = list_projects(self.projects_root)
@@ -186,6 +199,8 @@ class DashboardScreen(Screen):
             self.action_new_project()
         elif btn_id == "import-project-btn":
             self.action_import_project()
+        elif btn_id == "app-settings-btn":
+            self.action_open_preferences()
         elif btn_id.startswith("open-"):
             name = btn_id[5:]
             proj = ModProject.load(self.projects_root / name)
@@ -205,6 +220,9 @@ class DashboardScreen(Screen):
         self.app.push_screen(
             ImportScreen(self.projects_root), callback=self._on_project_created
         )
+
+    def action_open_preferences(self) -> None:
+        self.app.push_screen(PreferencesScreen())
 
     async def action_refresh(self) -> None:
         await self._rebuild_project_grid()
@@ -846,8 +864,26 @@ class AddAssetScreen(ModalScreen):
         await container.remove_children()
         for spec in FIELD_SPECS.get(asset_type, []):
             await container.mount(self.make_field(spec))
+        if asset_type == "recipe":
+            await container.mount(Button("Base game assets", id="aa-base-assets"))
         self.query_one("#aa-desc-row").display = \
             asset_type in DESCRIPTION_TYPES
+
+    @on(Button.Pressed, "#aa-base-assets")
+    def browse_base_assets(self) -> None:
+        self.app.push_screen(
+            BaseAssetBrowserScreen(self.app.preferences, target_fields=True),
+            callback=self._on_base_asset_selected,
+        )
+
+    def _on_base_asset_selected(self, result) -> None:
+        if not result:
+            return
+        target = result.get("target", "ingredients")
+        field = self.query_one(f"#tf-{target}", Input)
+        entry = f"{result['name']}:1"
+        field.value = f"{field.value.strip()}, {entry}" if field.value.strip() else entry
+        self.app.notify(f"{result['name']} ajouté à {target}", severity="information")
 
     @on(Button.Pressed, "#aa-add")
     def add(self) -> None:

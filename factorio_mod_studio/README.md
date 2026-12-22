@@ -253,3 +253,23 @@ souris du menu Tools.
   refusés.
 
 Ces fonctions ont leurs tests cœur et UI dans `test_all.py`.
+
+## Presets complets et assets du jeu de base
+
+Les templates complets sont dans **Tools → Apply a ready-made preset** :
+`production_chain` (chaîne cuivre complète) et `defensive_base` (machine,
+récompense, technologie et ennemis avec butin).
+
+Pour créer une recette avec les ressources du jeu de base :
+1. Ouvre **Settings** sur le dashboard (ou la touche `s`) et indique le dossier
+   de données Factorio, par exemple `/opt/factorio/data`,
+   `/usr/share/factorio/data` ou le dossier `data/base` de ton installation.
+   Les préférences sont enregistrées dans la configuration utilisateur.
+2. Dans **Add Asset**, choisis le type **Recette**, puis clique
+   **Base game assets**.
+3. Recherche un nom, filtre le type, sélectionne une ligne pour afficher son
+   icône en blocs colorés, puis choisis **Ingrédients** ou **Résultats** avant
+   **Use selected**. Le nom est inséré au format `nom:1` dans le formulaire.
+
+Le scanner lit les prototypes Lua et les PNG du dossier choisi ; il ne lance
+pas Factorio et ne modifie pas l'installation.

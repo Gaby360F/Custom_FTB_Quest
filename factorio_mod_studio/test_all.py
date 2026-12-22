@@ -64,10 +64,12 @@ from .core.packaging import bump_version, export_mod
 from .core.dependencies import build_dependency_graph, graph_summary
 from .core.importer import import_project
 from .core.backup import create_backup, restore_project
+from .core.preferences import StudioPreferences
+from .core.factorio_assets import FactorioAssetIndex
 
 try:
     from textual.containers import VerticalScroll
-    from textual.widgets import Input, Select, Static, TabbedContent, TextArea, Tree
+    from textual.widgets import Input, OptionList, Select, Static, TabbedContent, TextArea, Tree
 
     from .app import FactorioModStudioApp
     from .ui.screens import (
@@ -1403,8 +1405,11 @@ async def ui_mods_list_scrolls():
             await pilot.pause()
             assert grid.scroll_y > 0, "mods list did not scroll"
             last_card = list(app.screen.query(ProjectCard))[-1]
+            last_title = last_card.query_one(".card-title")
+            last_title.scroll_visible(animate=False)
+            await pilot.pause()
             expected_name = last_card.project.name
-            assert await pilot.click(last_card, offset=(2, 1)), \
+            assert await pilot.click(last_title, offset=(0, 0)), \
                 "last card not clickable after scrolling"
             await pilot.pause()
             assert isinstance(app.screen, ProjectScreen), \
@@ -2082,6 +2087,126 @@ async def ui_backup_tool():
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert (tmp / "test-mod-restored" / ".fms_project.json").is_file()
+
+
+# ---------------------------------------------------------------------------
+# Application preferences and Factorio base-game asset index
+# ---------------------------------------------------------------------------
+
+def make_factorio_data(root: Path) -> Path:
+    folder = root / "factorio-data"
+    icons = folder / "data" / "base" / "graphics" / "icons"
+    icons.mkdir(parents=True)
+    for name in ("iron-plate", "custom-ore"):
+        (icons / f"{name}.png").write_bytes(placeholder_png_bytes(32))
+    prototypes = folder / "data" / "base" / "prototypes"
+    prototypes.mkdir(parents=True)
+    (prototypes / "items.lua").write_text(
+        "data:extend({\n"
+        "  { type = \"item\", name = \"iron-plate\", icon = \"__base__/graphics/icons/iron-plate.png\" },\n"
+        "  { type = \"item\", name = \"custom-ore\" },\n"
+        "  item(\"helper-item\", { icon = \"__base__/graphics/icons/iron-plate.png\" }),\n"
+        "})\n", encoding="utf-8"
+    )
+    (prototypes / "recipes.lua").write_text(
+        "data:extend({\n"
+        "  { type = \"recipe\", name = \"iron-gear-recipe\", icon = \"__base__/graphics/icons/iron-plate.png\",\n"
+        "    ingredients = { { type = \"item\", name = \"iron-plate\", amount = 1 } },\n"
+        "    results = { { type = \"item\", name = \"iron-gear\", amount = 1 } } },\n"
+        "})\n", encoding="utf-8"
+    )
+    return folder
+
+
+@test("preferences: Factorio data folder is persisted")
+def test_preferences_persistence():
+    with workspace() as tmp:
+        path = tmp / "config" / "settings.json"
+        preferences = StudioPreferences(factorio_data_folder="/opt/factorio/data")
+        preferences.save(path)
+        loaded = StudioPreferences.load(path)
+        assert loaded.factorio_data_folder == "/opt/factorio/data"
+
+
+@test("factorio assets: index finds prototypes and icons without nested products")
+def test_factorio_asset_index():
+    with workspace() as tmp:
+        folder = make_factorio_data(tmp)
+        assets = FactorioAssetIndex(folder).scan()
+        by_name = {asset.name: asset for asset in assets}
+        assert {"iron-plate", "custom-ore", "helper-item", "iron-gear-recipe"} <= set(by_name)
+        assert "iron-gear" not in by_name, "nested recipe result became a prototype"
+        assert by_name["iron-plate"].icon_path.name == "iron-plate.png"
+        assert by_name["custom-ore"].icon_path.name == "custom-ore.png"
+        assert by_name["helper-item"].asset_type == "item"
+        try:
+            FactorioAssetIndex(tmp / "missing").scan()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing Factorio folder accepted")
+
+
+@test("ui: application Settings saves the Factorio data folder", ui=True)
+async def ui_application_preferences():
+    from .ui.preferences import PreferencesScreen
+    with workspace() as tmp:
+        projects = tmp / "projects"
+        create_project(projects, "test-mod")
+        settings_path = tmp / "settings.json"
+        app = FactorioModStudioApp(projects_root=projects, settings_path=settings_path)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await click_tool(pilot, "#app-settings-btn")
+            await pilot.pause()
+            assert isinstance(app.screen, PreferencesScreen)
+            app.screen.query_one("#preferences-folder", Input).value = "/opt/factorio/data"
+            await click_tool(pilot, "#preferences-save")
+            await pilot.pause()
+            assert isinstance(app.screen, DashboardScreen)
+            assert app.preferences.factorio_data_folder == "/opt/factorio/data"
+            assert json.loads(settings_path.read_text())["factorio_data_folder"] == "/opt/factorio/data"
+
+
+@test("ui: base asset browser shows an icon and fills recipe ingredients", ui=True)
+async def ui_base_asset_browser():
+    from .ui.base_assets import BaseAssetBrowserScreen
+    with workspace() as tmp:
+        folder = make_factorio_data(tmp)
+        projects = tmp / "projects"
+        create_project(projects, "test-mod")
+        app = FactorioModStudioApp(
+            projects_root=projects, settings_path=tmp / "settings.json"
+        )
+        app.update_preferences(factorio_data_folder=str(folder))
+        async with run_app(app, size=(120, 45)) as pilot:
+            card = app.screen.query(ProjectCard).first()
+            title = card.query_one(".card-title")
+            title.scroll_visible(animate=False)
+            await pilot.click(title, offset=(0, 0))
+            await pilot.pause()
+            await click_tool(pilot, "#add-asset-btn")
+            await pilot.pause()
+            app.screen.query_one("#aa-type", Select).value = "recipe"
+            await pilot.pause()
+            await pilot.pause()
+            await click_tool(pilot, "#aa-base-assets")
+            await pilot.pause()
+            assert isinstance(app.screen, BaseAssetBrowserScreen)
+            app.screen.query_one("#base-search", Input).value = "iron"
+            await pilot.pause()
+            await pilot.pause()
+            options = app.screen.query_one("#base-list", OptionList)
+            assert options.option_count == 1
+            options.highlighted = 0
+            options.action_select()
+            await pilot.pause()
+            assert app.screen.selected_asset.name == "iron-plate"
+            rendered = app.screen.query_one("#base-preview", Static).render()
+            assert "iron-plate" in getattr(rendered, "plain", str(rendered))
+            await click_tool(pilot, "#base-use")
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen)
+            assert "iron-plate:1" in app.screen.query_one("#tf-ingredients", Input).value
 
 
 # ---------------------------------------------------------------------------
