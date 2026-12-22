@@ -10,6 +10,7 @@ Field kinds:
   float    decimal (crafting speed, energy required...)
   names    comma-separated list of names (prerequisites)
   amounts  comma-separated name:quantity entries (ingredients, fioles...)
+  loot     comma-separated item:probability entries (enemy drops)
   effects  comma-separated unlock-recipe:name entries (technology effects)
   bool     checkbox (enabled, minable...)
 
@@ -131,6 +132,8 @@ FIELD_SPECS = {
         {"key": "run_animation_path", "label": "Animation de course (optionnel)",
          "kind": "text", "default": "",
          "placeholder": "graphics/entities/monstre-anim.png"},
+        {"key": "loot", "label": "Butin (item:probabilité, ...)", "kind": "loot",
+         "default": "", "placeholder": "mon-mod-recompense:0.25"},
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
         {"key": "custom_lua", "label": "Code Lua personnalisé (optionnel)",
          "kind": "code", "default": "",
@@ -165,6 +168,30 @@ def parse_amounts(text: str) -> list[tuple[str, int]]:
                 f"quantité invalide dans '{entry}' (doit être un entier)"
             ) from None
         result.append((name, amount))
+    return result
+
+
+def parse_loot(text: str) -> list[dict]:
+    """Parse 'item:probability' entries for enemy drops."""
+    result = []
+    for entry in _entries(text):
+        parts = entry.rsplit(":", 1)
+        if len(parts) != 2 or not parts[0].strip():
+            raise ValueError(
+                f"entrée invalide '{entry}' (format attendu : item:probabilité)"
+            )
+        item, raw_probability = parts[0].strip(), parts[1].strip()
+        try:
+            probability = float(raw_probability)
+        except ValueError:
+            raise ValueError(
+                f"probabilité invalide dans '{entry}' (nombre entre 0 et 1)"
+            ) from None
+        if not 0 <= probability <= 1:
+            raise ValueError(
+                f"probabilité hors limites dans '{entry}' (entre 0 et 1)"
+            )
+        result.append({"item": item, "probability": probability})
     return result
 
 
@@ -217,6 +244,8 @@ def build_config(asset_type: str, values: dict) -> dict:
                     ]
                 else:
                     value = amounts
+            elif kind == "loot":
+                value = parse_loot(raw)
             elif kind == "effects":
                 value = parse_effects(raw)
             else:

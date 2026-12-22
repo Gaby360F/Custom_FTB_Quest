@@ -299,6 +299,7 @@ class EnemyTemplate:
     run_animation_frame_count: int = 2
     order: str = "a"
     custom_lua: str = ""
+    loot: list = field(default_factory=list)
     extra_fields: dict = field(default_factory=dict)
 
     def to_lua(self, mod_prefix: str = "") -> str:
@@ -357,6 +358,15 @@ class EnemyTemplate:
             ])
         if self.description:
             lines.append(f"    localised_description = {_loc_key('entity-description', full_name)},")
+        if self.loot:
+            loot_entries = []
+            for entry in self.loot:
+                item = entry.get("item") or entry.get("name") or ""
+                probability = entry.get("probability", 1)
+                loot_entries.append(
+                    f'{{ item = "{item}", probability = {probability} }}'
+                )
+            lines.append(f"    loot = {{ {', '.join(loot_entries)} }},")
         for k, v in self.extra_fields.items():
             lines.append(f"    {k} = {v},")
         lines.extend([

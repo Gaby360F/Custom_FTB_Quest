@@ -48,11 +48,23 @@ from .core.templates import (
     DEFAULT_TEMPLATES,
     TEMPLATE_CATEGORIES,
 )
-from .core.validator import validate_asset, validate_project
+from .core.validator import (
+    validate_asset,
+    validate_mod,
+    validate_project,
+    validate_references,
+)
+from .core.lua import lint_lua_files, syntax_errors
+from .core.locale import locale_path, save_locale, validate_locale_text
+from .core.editing import save_project_files, save_settings
+from .core.presets import apply_preset
+from .core.balance import balance_project, parse_energy_usage
+from .core.documentation import generate_documentation, write_documentation
+from .core.packaging import bump_version, export_mod
 
 try:
     from textual.containers import VerticalScroll
-    from textual.widgets import Input, Select, TabbedContent, TextArea
+    from textual.widgets import Input, Select, Static, TabbedContent, TextArea
 
     from .app import FactorioModStudioApp
     from .ui.screens import (
@@ -1443,6 +1455,352 @@ async def ui_empty_asset_name_rejected():
             assert isinstance(app.screen, AddAssetScreen), \
                 "modal closed despite empty asset name"
             assert len(proj.assets) == 0, "an asset was created anyway"
+
+
+# ---------------------------------------------------------------------------
+# Complete validation, presets, editing, packaging, balance and documentation
+# ---------------------------------------------------------------------------
+
+@test("validation: production preset passes complete project validation")
+def test_complete_validation_preset():
+    with workspace() as tmp:
+        proj = create_project(tmp, "chain-mod")
+        apply_preset(proj, "production_chain")
+        errors = [i.message for i in validate_mod(proj) if i.severity == "error"]
+        assert not errors, errors
+
+
+@test("validation: metadata, locale and missing references are reported")
+def test_complete_validation_reports_problems():
+    with workspace() as tmp:
+        proj = create_project(tmp, "broken-mod")
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        create_asset(proj, "recipe", "bad-recipe", locale_name="Bad Recipe",
+                     config={"results": [("broken-mod-missing", 1)]})
+        info = json.loads(proj.info_json_path.read_text())
+        info["version"] = "not-a-version"
+        proj.info_json_path.write_text(json.dumps(info))
+        locale = locale_path(proj, "en")
+        locale.write_text("[item-name]\n")
+        messages = [i.message for i in validate_mod(proj) if i.severity == "error"]
+        assert any("version" in message for message in messages), messages
+        assert any("missing translation" in message for message in messages), messages
+        assert any("unknown item reference" in message for message in messages), messages
+
+
+@test("validation: Lua fallback ignores strings and catches unclosed blocks")
+def test_lua_fallback_syntax_check():
+    assert syntax_errors('data:extend({ name = "}" })') == []
+    assert any("unclosed" in error for error in syntax_errors("data:extend({"))
+    with workspace() as tmp:
+        proj = create_project(tmp, "lua-mod")
+        proj.data_lua_path.write_text("data:extend({")
+        issues = lint_lua_files(proj)
+        assert any(i.severity == "error" and i.asset == "data.lua" for i in issues)
+
+
+@test("presets: production chain creates connected working assets")
+def test_production_chain_preset():
+    with workspace() as tmp:
+        proj = create_project(tmp, "chain-mod")
+        created = apply_preset(proj, "production_chain")
+        assert len(created) == 8
+        lua = data_lua(proj)
+        assert 'crafting_categories = { "mining" }' in lua
+        assert 'name = "chain-mod-copper-ingot"' in lua
+        assert 'unlock-recipe' in lua
+        assert not [i for i in validate_mod(proj) if i.severity == "error"]
+
+
+@test("presets: defensive base creates enemies with loot and a reward")
+def test_defensive_base_preset():
+    with workspace() as tmp:
+        proj = create_project(tmp, "defense-mod")
+        created = apply_preset(proj, "defensive_base")
+        assert len(created) == 6
+        lua = data_lua(proj)
+        assert "loot =" in lua
+        assert "probability = 0.25" in lua
+        assert 'name = "defense-mod-defense-core"' in lua
+        assert not [i for i in validate_mod(proj) if i.severity == "error"]
+
+
+@test("presets: duplicate preset is rejected without adding assets")
+def test_preset_duplicate_is_atomic():
+    with workspace() as tmp:
+        proj = create_project(tmp, "chain-mod")
+        apply_preset(proj, "production_chain")
+        count = len(proj.assets)
+        try:
+            apply_preset(proj, "production_chain")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate preset should be rejected")
+        assert len(proj.assets) == count
+
+
+@test("fieldspec: enemy loot parses probabilities and rejects invalid values")
+def test_enemy_loot_parsing():
+    config = build_config("enemy", {"loot": "test-mod-reward:0.25"})
+    assert config["loot"] == [{"item": "test-mod-reward", "probability": 0.25}]
+    for bad in ["reward", "reward:two", "reward:1.5"]:
+        try:
+            build_config("enemy", {"loot": bad})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"invalid loot accepted: {bad}")
+
+
+@test("editing: settings are saved only when Lua syntax is valid")
+def test_settings_editing_validation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "edit-mod")
+        original = (proj.path / "settings.lua").read_text()
+        valid = original.replace("true", "false")
+        assert not [i for i in save_settings(proj, valid) if i.severity == "error"]
+        assert (proj.path / "settings.lua").read_text() == valid
+        issues = save_settings(proj, valid + "\ndata:extend({")
+        assert any(i.severity == "error" for i in issues)
+        assert (proj.path / "settings.lua").read_text() == valid
+
+
+@test("editing: English and French locales are validated and saved")
+def test_locale_editing_validation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "locale-mod")
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        english = locale_path(proj, "en").read_text().replace("Gear", "Engrenage")
+        assert not [i for i in save_locale(proj, "en", english) if i.severity == "error"]
+        french = english.replace("Engrenage", "Engrenage FR")
+        assert not [i for i in save_locale(proj, "fr", french) if i.severity == "error"]
+        assert "Engrenage FR" in locale_path(proj, "fr").read_text()
+        before = locale_path(proj, "en").read_text()
+        issues = save_locale(proj, "en", "[item-name]\n")
+        assert any(i.severity == "error" for i in issues)
+        assert locale_path(proj, "en").read_text() == before
+
+
+@test("generator: locale regeneration preserves translations and adds new keys")
+def test_locale_merge_preserves_custom_values():
+    with workspace() as tmp:
+        proj = create_project(tmp, "merge-mod")
+        path = locale_path(proj, "en")
+        path.write_text(path.read_text().replace(
+            "merge-mod=merge-mod", "merge-mod=Titre custom"
+        ))
+        create_asset(proj, "item", "first", locale_name="First")
+        assert "merge-mod=Titre custom" in path.read_text()
+        path.write_text(path.read_text().replace("First", "Premier"))
+        create_asset(proj, "item", "second", locale_name="Second")
+        merged = path.read_text()
+        assert "merge-mod-first=Premier" in merged
+        assert "merge-mod-second=Second" in merged
+
+
+@test("packaging: semantic version increments are correct")
+def test_version_bumps():
+    assert bump_version("0.0.1", "patch") == "0.0.2"
+    assert bump_version("0.0.1", "minor") == "0.1.0"
+    assert bump_version("0.0.1", "major") == "1.0.0"
+    try:
+        bump_version("bad", "patch")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid version accepted")
+
+
+@test("packaging: ZIP export includes docs changelog and excludes studio metadata")
+def test_zip_export():
+    import zipfile
+    with workspace() as tmp:
+        proj = create_project(tmp, "export-mod")
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        archive = export_mod(proj, tmp / "dist", bump="patch",
+                             changelog_entry="Test release")
+        assert archive.name == "export-mod-0.0.2.zip"
+        with zipfile.ZipFile(archive) as bundle:
+            names = set(bundle.namelist())
+        assert "export-mod/info.json" in names
+        assert "export-mod/README.md" in names
+        assert "export-mod/CHANGELOG.md" in names
+        assert not any(".fms_project.json" in name for name in names)
+        assert json.loads(proj.info_json_path.read_text())["version"] == "0.0.2"
+        assert "Test release" in (proj.path / "CHANGELOG.md").read_text()
+
+
+@test("balance: recipe machine technology and enemy metrics are calculated")
+def test_balance_metrics():
+    with workspace() as tmp:
+        proj = create_project(tmp, "balance-mod")
+        create_asset(proj, "entity", "press", locale_name="Press", config={
+            "craft_category": ["crafting"], "crafting_speed": 2.0,
+            "energy_usage": "120kW",
+        })
+        create_asset(proj, "recipe", "gear", locale_name="Gear", config={
+            "category": "crafting", "energy": 1.0,
+            "results": [("iron-plate", 2)],
+        })
+        create_asset(proj, "technology", "tech", locale_name="Tech", config={
+            "unit_count": 100, "unit_time": 30.0,
+        })
+        create_asset(proj, "enemy", "biter", locale_name="Biter", config={
+            "attack_damage": 12, "attack_cooldown": 30,
+        })
+        reports = {report.asset: report for report in balance_project(proj)}
+        assert reports["gear"].metrics["effective_craft_time_s"] == 0.5
+        assert reports["gear"].metrics["output_per_minute"] == 240
+        assert reports["press"].metrics["energy_usage_kw"] == 120
+        assert reports["tech"].metrics["research_time_s"] == 3000
+        assert reports["biter"].metrics["dps"] == 24
+        assert parse_energy_usage("500W") == 0.5
+
+
+@test("balance: missing machine and invalid energy produce useful notes")
+def test_balance_warnings():
+    with workspace() as tmp:
+        proj = create_project(tmp, "balance-mod")
+        create_asset(proj, "recipe", "gear", locale_name="Gear", config={
+            "category": "unknown-category", "energy": 1.0,
+            "results": [("iron-plate", 1)],
+        })
+        reports = balance_project(proj)
+        assert reports[0].notes
+        try:
+            parse_energy_usage("60elephants")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid energy unit accepted")
+
+
+@test("documentation: generated docs list assets and preserve custom README")
+def test_documentation_generation_and_preservation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "docs-mod", title="Docs Mod")
+        (proj.path / "README.md").write_text("My custom README")
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        assert (proj.path / "README.md").read_text() == "My custom README"
+        generated = (proj.path / "MOD_DOCUMENTATION.md").read_text()
+        assert "# Docs Mod" in generated
+        assert "docs-mod-gear" in generated
+        assert "Gear" in generate_documentation(proj)
+        assert write_documentation(proj).name == "MOD_DOCUMENTATION.md"
+
+
+# ---------------------------------------------------------------------------
+# UI tests for the project tools menu
+# ---------------------------------------------------------------------------
+
+async def open_project_tools(pilot):
+    from .ui.tools import ToolsScreen
+    await pilot.click(pilot.app.screen.query(ProjectCard).first(), offset=(2, 1))
+    await pilot.pause()
+    await pilot.click("#tools-btn", offset=(2, 1))
+    await pilot.pause()
+    assert isinstance(pilot.app.screen, ToolsScreen), type(pilot.app.screen)
+
+
+@test("ui: Tools menu opens the complete validation report", ui=True)
+async def ui_tools_validation():
+    from .ui.tools import ValidationScreen
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp, with_asset=True)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await pilot.click("#tools-validate", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ValidationScreen)
+            assert "OK" in app.screen.report_text().plain
+
+
+@test("ui: preset tool creates assets and refreshes the project list", ui=True)
+async def ui_tools_preset():
+    from .ui.tools import PresetScreen, ToolsScreen
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await pilot.click("#tools-presets", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, PresetScreen)
+            await pilot.click("#preset-apply", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ToolsScreen)
+            assert len(app.screen.project.assets) == 8
+            await pilot.click("#tools-close", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            assert len(app.screen.query(AssetRow)) == 8
+
+
+@test("ui: settings and locale editor saves validated translations", ui=True)
+async def ui_tools_edit_files():
+    from .ui.tools import EditFilesScreen, ToolsScreen
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp, with_asset=True)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await pilot.click("#tools-edit", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, EditFilesScreen)
+            english = app.screen.query_one("#edit-locale-en", TextArea)
+            english.text = english.text.replace("Iron Gear", "Engrenage")
+            french = app.screen.query_one("#edit-locale-fr", TextArea)
+            french.text = english.text.replace("Engrenage", "Engrenage FR")
+            await pilot.click("#edit-save", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ToolsScreen)
+            assert "Engrenage" in locale_path(proj, "en").read_text()
+            assert "Engrenage FR" in locale_path(proj, "fr").read_text()
+
+
+@test("ui: export tool creates a versioned ZIP with changelog", ui=True)
+async def ui_tools_export():
+    from .ui.tools import ExportScreen, ToolsScreen
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp, with_asset=True)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await pilot.click("#tools-export", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ExportScreen)
+            app.screen.query_one("#export-destination", Input).value = str(tmp / "dist")
+            app.screen.query_one("#export-bump", Select).value = "patch"
+            app.screen.query_one("#export-changelog", Input).value = "UI release"
+            await pilot.click("#export-go", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ToolsScreen)
+            assert (tmp / "dist" / "test-mod-0.0.2.zip").is_file()
+            assert "UI release" in (proj.path / "CHANGELOG.md").read_text()
+
+
+@test("ui: balance and documentation tools show and write their reports", ui=True)
+async def ui_tools_balance_and_docs():
+    from .ui.tools import BalanceScreen, DocumentationScreen, ToolsScreen
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe",
+                     config={"results": [("iron-plate", 1)]})
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await pilot.click("#tools-balance", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, BalanceScreen)
+            rendered = app.screen.query_one("#balance-report", Static).render()
+            assert "gear-recipe" in getattr(rendered, "plain", str(rendered))
+            app.pop_screen()
+            await pilot.pause()
+            await pilot.pause()
+            await pilot.click("#tools-docs", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, DocumentationScreen)
+            await pilot.click("#documentation-write", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ToolsScreen)
+            assert (proj.path / "README.md").is_file()
 
 
 # ---------------------------------------------------------------------------

@@ -42,14 +42,14 @@ def main():
     # Recipes
     create_asset(proj, "recipe", "fondre-cuivre", locale_name="Fondre le Cuivre",
                  config={
-                     "ingredients": [("mon-mod-minerai-de-cuivre", 2)],
-                     "results": [("mon-mod-lingot-de-cuivre", 1)],
+                     "ingredients": [("atelier-cuivre-minerai-de-cuivre", 2)],
+                     "results": [("atelier-cuivre-lingot-de-cuivre", 1)],
                      "energy": 1.0,
                  })
     create_asset(proj, "recipe", "filer-cuivre", locale_name="Fil de Cuivre",
                  config={
-                     "ingredients": [("mon-mod-lingot-de-cuivre", 1)],
-                     "results": [("mon-mod-fil-de-cuivre", 2)],
+                     "ingredients": [("atelier-cuivre-lingot-de-cuivre", 1)],
+                     "results": [("atelier-cuivre-fil-de-cuivre", 2)],
                      "energy": 0.5,
                  })
 

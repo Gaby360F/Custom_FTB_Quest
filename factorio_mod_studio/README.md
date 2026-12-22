@@ -202,3 +202,34 @@ pip install -r factorio_mod_studio/requirements.txt
 Sans ces paquets, l'éditeur reste en texte simple, un avertissement
 s'affiche dans l'interface et les tests de coloration sont ignorés
 `[SKIP]` avec une explication.
+
+## Outils projet (bouton **Tools**, touche `t`)
+
+Le menu **Tools** de l'éditeur de projet donne accès à six aides :
+
+- **Validation complète** : en plus des textures et animations, le studio
+  vérifie `info.json`, les locales, les références entre assets du mod et la
+  syntaxe Lua. Si `luac` est installé, il fait une vraie vérification syntaxique ;
+  sinon un contrôle des délimiteurs/chaînes est utilisé et un avertissement
+  l'explique. La commande `python -m factorio_mod_studio.validate <dossier>`
+  utilise aussi ce rapport complet.
+- **Presets** : `production_chain` crée une chaîne cuivre complète
+  (extracteur, assembleur, recettes, technologie) et `defensive_base` crée
+  une machine, une récompense craftable, une technologie et deux ennemis avec
+  butin. Les références sont générées avec le préfixe du projet.
+- **Settings & locales** : édite `settings.lua`, la locale anglaise et une
+  locale française facultative. La syntaxe Lua, les clés obligatoires et les
+  doublons sont validés avant toute écriture. Les traductions custom sont
+  conservées quand de nouveaux assets sont régénérés.
+- **Export ZIP** : incrémente la version (`patch`, `minor` ou `major`),
+  ajoute une entrée dans `CHANGELOG.md` et produit un ZIP Factorio avec un
+  dossier racine `<nom-du-mod>/`, sans les métadonnées du studio.
+- **Balance** : calcule le temps de craft effectif, la production par minute,
+  la consommation en kW, le temps de recherche et le DPS des ennemis
+  (60 ticks/seconde), avec des avertissements pour les configurations invalides.
+- **Documentation** : génère un README Markdown listant tous les assets,
+  recettes, technologies, machines et ennemis. Un README personnalisé n'est
+  jamais écrasé : le contenu généré va alors dans `MOD_DOCUMENTATION.md`.
+
+Les tests correspondants font partie de `test_all.py`, y compris les parcours
+souris du menu Tools.

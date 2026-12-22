@@ -46,6 +46,7 @@ from ..core.templates import (
 )
 from ..core.validator import validate_asset
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
+from .tools import ToolsScreen
 
 
 _LUA_HIGHLIGHTING: bool | None = None
@@ -358,6 +359,7 @@ class ProjectScreen(Screen):
         ("b", "browse_assets", "Browse Files"),
         ("r", "regenerate", "Regenerate Code"),
         ("d", "deploy_mod", "Deploy"),
+        ("t", "project_tools", "Tools"),
         ("escape", "app.pop_screen", "Back"),
     ]
 
@@ -380,6 +382,7 @@ class ProjectScreen(Screen):
                             yield ToolButton("Browse", id="browse-btn")
                             yield ToolButton("Regen", id="regen-btn")
                             yield ToolButton("Deploy", id="deploy-btn")
+                            yield ToolButton("Tools", id="tools-btn")
                         with VerticalScroll(classes="asset-list", id="asset-list"):
                             if self.project.assets:
                                 for asset in self.project.assets:
@@ -440,6 +443,15 @@ class ProjectScreen(Screen):
 
     def action_deploy_mod(self) -> None:
         self.app.push_screen(DeployScreen(self.project))
+
+    def action_project_tools(self) -> None:
+        self.app.push_screen(
+            ToolsScreen(self.project), callback=self._on_modal_closed
+        )
+
+    @on(Button.Pressed, "#tools-btn")
+    def tools_btn(self) -> None:
+        self.action_project_tools()
 
     @on(Button.Pressed, "#deploy-btn")
     def deploy_btn(self) -> None:

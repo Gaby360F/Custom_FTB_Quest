@@ -54,7 +54,7 @@ TEMPLATE_FIELDS = {
     "technology": {"name", "locale_name", "description", "icon_path", "icon_size", "prerequisites", "unit_count", "unit_time", "unit_ingredients", "effects", "order", "extra_fields"},
     "entity": {"name", "locale_name", "description", "icon_path", "icon_size", "picture_path", "picture_width", "picture_height", "direction_count", "width_tiles", "height_tiles", "animation_path", "animation_frame_count", "animation_width", "animation_height", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "custom_lua", "extra_fields"},
     "item_group": {"name", "locale_name", "icon_path", "order"},
-    "enemy": {"name", "locale_name", "description", "icon_path", "max_health", "movement_speed", "vision_distance", "attack_damage", "attack_range", "attack_cooldown", "run_animation_path", "run_animation_width", "run_animation_height", "run_animation_frame_count", "order", "custom_lua", "extra_fields"},
+    "enemy": {"name", "locale_name", "description", "icon_path", "max_health", "movement_speed", "vision_distance", "attack_damage", "attack_range", "attack_cooldown", "run_animation_path", "run_animation_width", "run_animation_height", "run_animation_frame_count", "order", "custom_lua", "loot", "extra_fields"},
 }
 
 
@@ -101,8 +101,14 @@ class CodeGenerator:
         for asset in self.project.assets:
             lines.extend(self._asset_to_locale(asset))
             lines.append("")
-        with open(locale_path, "w") as f:
-            f.write("\n".join(lines))
+        generated = "\n".join(lines)
+        if locale_path.exists():
+            from .locale import merge_locale_text
+            generated = merge_locale_text(
+                locale_path.read_text(encoding="utf-8"), generated
+            )
+        with open(locale_path, "w", encoding="utf-8") as f:
+            f.write(generated)
 
     def prepare_config(self, asset: ModAsset) -> dict:
         """Return the final template config for an asset, exactly as Factorio

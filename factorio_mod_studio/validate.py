@@ -3,16 +3,16 @@
 Usage (from the repository root):
     python -m factorio_mod_studio.validate <project_folder>
 
-Checks textures (icons), pictures and animation sprite sheets, and the
-machine interface (icon + picture + crafting categories). Prints a report
-and exits with code 1 if any error is found.
+Checks textures, pictures and animations, info.json metadata, locales,
+mod-internal references and Lua syntax. Prints a report and exits with
+code 1 if any error is found.
 """
 
 import sys
 from pathlib import Path
 
 from .core.project import ModProject
-from .core.validator import validate_project
+from .core.validator import validate_mod
 
 
 def _color(text: str, code: str) -> str:
@@ -30,7 +30,7 @@ def main() -> int:
         print(f"Not a Factorio Mod Studio project: {sys.argv[1]}")
         return 2
 
-    issues = validate_project(project)
+    issues = validate_mod(project)
     errors = 0
     for issue in issues:
         if issue.severity == "error":
