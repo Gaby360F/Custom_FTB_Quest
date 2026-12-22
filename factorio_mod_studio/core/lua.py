@@ -109,7 +109,12 @@ def lint_lua_files(project: ModProject, luac_path: str | None = None) -> list[Is
     """Lint the standard Lua files, using luac when it is available."""
     issues: list[Issue] = []
     luac = luac_path or shutil.which("luac")
-    for filename in LUA_FILES:
+    filenames = list(LUA_FILES)
+    if project.custom_code and project.custom_data_module:
+        custom_filename = project.custom_data_module + ".lua"
+        if custom_filename not in filenames:
+            filenames.append(custom_filename)
+    for filename in filenames:
         path = project.path / filename
         if not path.is_file():
             severity = "error" if filename == "data.lua" else "warning"

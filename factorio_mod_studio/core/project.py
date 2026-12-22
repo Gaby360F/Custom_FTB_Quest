@@ -130,6 +130,8 @@ class ModProject:
     description: str = ""
     factorio_version: str = "2.0"
     assets: list[ModAsset] = field(default_factory=list)
+    custom_code: bool = False
+    custom_data_module: str = ""
 
     @property
     def info_json_path(self) -> Path:
@@ -188,6 +190,8 @@ class ModProject:
             "description": self.description,
             "factorio_version": self.factorio_version,
             "assets": [a.to_dict() for a in self.assets],
+            "custom_code": self.custom_code,
+            "custom_data_module": self.custom_data_module,
         }
         with open(self.meta_path, "w") as f:
             json.dump(meta, f, indent=2)
@@ -213,6 +217,8 @@ class ModProject:
                 description=meta.get("description", ""),
                 factorio_version=meta.get("factorio_version", "2.0"),
                 assets=assets,
+                custom_code=meta.get("custom_code", False),
+                custom_data_module=meta.get("custom_data_module", ""),
             )
         elif info_path.exists():
             with open(info_path) as f:

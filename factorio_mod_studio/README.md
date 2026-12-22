@@ -233,3 +233,23 @@ Le menu **Tools** de l'éditeur de projet donne accès à six aides :
 
 Les tests correspondants font partie de `test_all.py`, y compris les parcours
 souris du menu Tools.
+
+## Graphe de dépendances, import et sauvegardes
+
+- **Dependency graph** (menu **Tools**) : arbre visuel cliquable reliant les
+  items, recettes, machines, technologies et butin des ennemis. Les relations
+  `ingredient`, `result`, `machine`, `prerequisite`, `unlock` et `loot` sont
+  affichées ; les prototypes du jeu de base et les références manquantes sont
+  identifiable. Un asset du mod peut être ouvert depuis le graphe.
+- **Import d'un mod existant** (bouton **+ Import** ou touche `i`) : copie un
+  dossier Factorio contenant `info.json` dans les projets. Le `data.lua`
+  d'origine est conservé dans `custom-data.lua` et chargé par un `require` ;
+  les assets Studio peuvent ensuite être ajoutés sans supprimer ce Lua. Les
+  locales importées sont conservées.
+- **Backups & restore** (menu **Tools**) : crée une archive ZIP complète,
+  `.fms_project.json` inclus. La restauration peut produire un nouveau dossier
+  ou remplacer le projet après avoir créé automatiquement une sauvegarde de
+  sécurité. Les chemins d'archive dangereux (`..`, chemins absolus) sont
+  refusés.
+
+Ces fonctions ont leurs tests cœur et UI dans `test_all.py`.

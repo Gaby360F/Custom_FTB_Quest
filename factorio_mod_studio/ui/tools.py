@@ -18,6 +18,8 @@ from ..core.packaging import export_mod
 from ..core.presets import apply_preset, preset_options
 from ..core.project import ModProject
 from ..core.validator import validate_mod
+from .backup import BackupScreen
+from .dependency_graph import DependencyGraphScreen
 
 
 def _issue_text(issues) -> Text:
@@ -70,6 +72,8 @@ class ToolsScreen(ModalScreen):
                 yield Button("Export ZIP / version / changelog", id="tools-export")
                 yield Button("Balance report", id="tools-balance")
                 yield Button("Generate documentation", id="tools-docs")
+                yield Button("Dependency graph", id="tools-graph")
+                yield Button("Backups & restore", id="tools-backups")
             with Horizontal(classes="button-row"):
                 yield Button("Close", id="tools-close")
 
@@ -104,6 +108,14 @@ class ToolsScreen(ModalScreen):
     @on(Button.Pressed, "#tools-docs")
     def docs(self) -> None:
         self._open(DocumentationScreen(self.project))
+
+    @on(Button.Pressed, "#tools-graph")
+    def graph(self) -> None:
+        self._open(DependencyGraphScreen(self.project))
+
+    @on(Button.Pressed, "#tools-backups")
+    def backups(self) -> None:
+        self._open(BackupScreen(self.project))
 
     @on(Button.Pressed, "#tools-close")
     def close(self) -> None:

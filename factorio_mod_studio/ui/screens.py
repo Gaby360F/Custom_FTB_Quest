@@ -47,6 +47,7 @@ from ..core.templates import (
 from ..core.validator import validate_asset
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 from .tools import ToolsScreen
+from .importer import ImportScreen
 
 
 _LUA_HIGHLIGHTING: bool | None = None
@@ -144,6 +145,7 @@ class DashboardScreen(Screen):
 
     BINDINGS = [
         ("n", "new_project", "New Project"),
+        ("i", "import_project", "Import Mod"),
         ("r", "refresh", "Refresh"),
         ("q", "app.quit", "Quit"),
     ]
@@ -159,6 +161,7 @@ class DashboardScreen(Screen):
                 yield Static("[bold cyan]Factorio Mod Studio[/]", classes="app-title")
                 yield Static(f"Projects: {self.projects_root}", classes="path-label")
                 yield Button("+ New Project", variant="primary", id="new-project-btn")
+                yield Button("+ Import", id="import-project-btn")
             yield Label("Your mods (click a card to open):", classes="section-label")
             with VerticalScroll(classes="project-grid", id="project-grid"):
                 projects = list_projects(self.projects_root)
@@ -181,6 +184,8 @@ class DashboardScreen(Screen):
         btn_id = event.button.id or ""
         if btn_id == "new-project-btn":
             self.action_new_project()
+        elif btn_id == "import-project-btn":
+            self.action_import_project()
         elif btn_id.startswith("open-"):
             name = btn_id[5:]
             proj = ModProject.load(self.projects_root / name)
@@ -194,6 +199,11 @@ class DashboardScreen(Screen):
         self.app.push_screen(
             NewProjectScreen(self.projects_root),
             callback=self._on_project_created,
+        )
+
+    def action_import_project(self) -> None:
+        self.app.push_screen(
+            ImportScreen(self.projects_root), callback=self._on_project_created
         )
 
     async def action_refresh(self) -> None:

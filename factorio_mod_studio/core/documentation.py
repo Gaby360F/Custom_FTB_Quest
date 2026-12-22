@@ -90,6 +90,16 @@ def generate_documentation(project: ModProject) -> str:
         "- `locale/` : traductions",
         "- `graphics/` : icônes et animations",
         "",
+    ])
+    if project.custom_code:
+        lines.extend([
+            "## Code full custom importé",
+            "",
+            f"Le fichier `{project.custom_data_module}.lua` conserve le Lua d'origine. "
+            "Il est chargé par `data.lua` après les assets générés par le studio.",
+            "",
+        ])
+    lines.extend([
         "Documentation générée automatiquement ; les assets se modifient dans Factorio Mod Studio.",
         "",
     ])

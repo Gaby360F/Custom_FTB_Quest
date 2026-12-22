@@ -85,6 +85,9 @@ class CodeGenerator:
             if lua:
                 lines.append(lua.rstrip())
                 lines.append("")
+        if self.project.custom_code and self.project.custom_data_module:
+            lines.append(f'require("{self.project.custom_data_module}")')
+            lines.append("")
         with open(self.project.data_lua_path, "w") as f:
             f.write("\n".join(lines))
 

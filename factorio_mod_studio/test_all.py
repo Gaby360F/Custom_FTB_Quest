@@ -61,10 +61,13 @@ from .core.presets import apply_preset
 from .core.balance import balance_project, parse_energy_usage
 from .core.documentation import generate_documentation, write_documentation
 from .core.packaging import bump_version, export_mod
+from .core.dependencies import build_dependency_graph, graph_summary
+from .core.importer import import_project
+from .core.backup import create_backup, restore_project
 
 try:
     from textual.containers import VerticalScroll
-    from textual.widgets import Input, Select, Static, TabbedContent, TextArea
+    from textual.widgets import Input, Select, Static, TabbedContent, TextArea, Tree
 
     from .app import FactorioModStudioApp
     from .ui.screens import (
@@ -1861,6 +1864,224 @@ async def ui_tools_balance_and_docs():
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert (proj.path / "README.md").is_file()
+
+
+# ---------------------------------------------------------------------------
+# Dependency graph, legacy import and safe backups
+# ---------------------------------------------------------------------------
+
+def make_legacy_mod(root: Path, name: str = "legacy-mod") -> Path:
+    source = root / name
+    (source / "locale" / "en").mkdir(parents=True)
+    (source / "info.json").write_text(json.dumps({
+        "name": name,
+        "title": "Legacy Mod",
+        "author": "Legacy Author",
+        "version": "1.2.3",
+        "factorio_version": "2.0",
+        "description": "Existing full-custom mod",
+    }))
+    (source / "data.lua").write_text(
+        "-- original custom lua\ndata:extend({ })\n", encoding="utf-8"
+    )
+    (source / "settings.lua").write_text("-- custom settings\n", encoding="utf-8")
+    (source / "locale" / "en" / f"{name}.cfg").write_text(
+        f"[item-name]\n{name}-old=Old Item\n", encoding="utf-8"
+    )
+    return source
+
+
+@test("dependencies: graph links items recipes machines technologies and loot")
+def test_dependency_graph_connections():
+    with workspace() as tmp:
+        proj = create_project(tmp, "graph-mod")
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe", config={
+            "category": "crafting", "ingredients": [("iron-plate", 2)],
+            "results": [("graph-mod-gear", 1)],
+        })
+        create_asset(proj, "entity", "press", locale_name="Press", config={
+            "craft_category": ["crafting"],
+        })
+        create_asset(proj, "technology", "tech", locale_name="Tech", config={
+            "prerequisites": ["automation"],
+            "effects": [
+                '{ type = "unlock-recipe", recipe = "graph-mod-gear-recipe" }'
+            ],
+        })
+        create_asset(proj, "enemy", "biter", locale_name="Biter", config={
+            "loot": [{"item": "graph-mod-gear", "probability": 0.5}],
+        })
+        graph = build_dependency_graph(proj)
+        assert {"ingredient", "result", "machine", "prerequisite", "unlock", "loot"} \
+            <= {edge.kind for edge in graph.edges}
+        assert any(node.external and node.name == "iron-plate"
+                   for node in graph.nodes.values())
+        assert "Gear Recipe" in graph_summary(graph)
+        assert "unlock" in graph_summary(graph)
+
+
+@test("dependencies: missing mod references are visible in the graph")
+def test_dependency_graph_missing_reference():
+    with workspace() as tmp:
+        proj = create_project(tmp, "graph-mod")
+        create_asset(proj, "recipe", "bad-recipe", locale_name="Bad Recipe", config={
+            "results": [("graph-mod-missing", 1)],
+        })
+        graph = build_dependency_graph(proj)
+        assert any(node.missing and node.name == "graph-mod-missing"
+                   for node in graph.nodes.values())
+
+
+@test("import: legacy mod keeps its original Lua and locale")
+def test_legacy_import_preserves_custom_code():
+    with workspace() as tmp:
+        source = make_legacy_mod(tmp)
+        original_lua = (source / "data.lua").read_text()
+        imported = import_project(source, tmp / "projects")
+        assert imported.custom_code
+        assert imported.custom_data_module == "custom-data"
+        assert (imported.path / "custom-data.lua").read_text() == original_lua
+        assert 'require("custom-data")' in imported.data_lua_path.read_text()
+        assert "legacy-mod-old=Old Item" in locale_path(imported, "en").read_text()
+        loaded = ModProject.load(imported.path)
+        assert loaded.custom_code and loaded.custom_data_module == "custom-data"
+        assert loaded.version == "1.2.3"
+
+
+@test("import: Studio assets can be added without deleting imported Lua")
+def test_legacy_import_allows_studio_assets():
+    with workspace() as tmp:
+        source = make_legacy_mod(tmp)
+        imported = import_project(source, tmp / "projects")
+        create_asset(imported, "item", "new-item", locale_name="New Item")
+        assert "new-item" in imported.data_lua_path.read_text()
+        assert 'require("custom-data")' in imported.data_lua_path.read_text()
+        assert "-- original custom lua" in (imported.path / "custom-data.lua").read_text()
+        try:
+            import_project(source, tmp / "projects")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate import destination accepted")
+
+
+@test("backup: complete ZIP restores metadata and assets to a new folder")
+def test_backup_restore_new_folder():
+    import zipfile
+    with workspace() as tmp:
+        proj = create_project(tmp, "backup-mod")
+        create_asset(proj, "item", "original", locale_name="Original")
+        archive = create_backup(proj)
+        with zipfile.ZipFile(archive) as bundle:
+            names = set(bundle.namelist())
+        assert ".fms_project.json" in names
+        assert "data.lua" in names
+        create_asset(proj, "item", "temporary", locale_name="Temporary")
+        restored = restore_project(proj, archive)
+        restored_project = ModProject.load(restored)
+        assert restored_project is not None
+        assert {asset.name for asset in restored_project.assets} == {"original"}
+        assert (restored / ".fms_project.json").is_file()
+
+
+@test("backup: replacing a project creates a safety backup first")
+def test_backup_replace_with_safety_copy():
+    with workspace() as tmp:
+        proj = create_project(tmp, "backup-mod")
+        create_asset(proj, "item", "original", locale_name="Original")
+        archive = create_backup(proj)
+        create_asset(proj, "item", "temporary", locale_name="Temporary")
+        restore_project(proj, archive, replace=True)
+        restored = ModProject.load(proj.path)
+        assert {asset.name for asset in restored.assets} == {"original"}
+        assert list((tmp / "backups").glob("*before-restore*.zip"))
+
+
+@test("backup: unsafe archive paths are rejected")
+def test_backup_rejects_zip_slip():
+    import zipfile
+    with workspace() as tmp:
+        proj = create_project(tmp, "backup-mod")
+        archive = tmp / "evil.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("../escape.txt", "bad")
+        try:
+            restore_project(proj, archive)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("zip-slip archive accepted")
+        assert not (tmp / "escape.txt").exists()
+
+
+@test("ui: dependency graph opens a visual tree with selectable nodes", ui=True)
+async def ui_dependency_graph():
+    from .ui.dependency_graph import DependencyGraphScreen
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        create_asset(proj, "item", "gear", locale_name="Gear")
+        create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe", config={
+            "category": "crafting", "ingredients": [("iron-plate", 1)],
+            "results": [("test-mod-gear", 1)],
+        })
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await click_tool(pilot, "#tools-graph")
+            await pilot.pause()
+            assert isinstance(app.screen, DependencyGraphScreen)
+            tree = app.screen.query_one("#dependency-tree", Tree)
+            assert app.screen.graph.edges
+            asset_node = next(
+                node for category in tree.root.children for node in category.children
+                if node.data in app.screen.graph.nodes
+                and app.screen.graph.nodes[node.data].asset_id
+            )
+            tree.select_node(asset_node)
+            await pilot.pause()
+            assert app.screen.selected_key
+
+
+@test("ui: dashboard Import button imports a full-custom mod", ui=True)
+async def ui_import_legacy_mod():
+    from .ui.importer import ImportScreen
+    with workspace() as tmp:
+        source = make_legacy_mod(tmp)
+        projects = tmp / "projects"
+        projects.mkdir()
+        app = FactorioModStudioApp(projects_root=projects)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await click_tool(pilot, "#import-project-btn")
+            await pilot.pause()
+            assert isinstance(app.screen, ImportScreen)
+            app.screen.query_one("#import-source", Input).value = str(source)
+            await click_tool(pilot, "#import-go")
+            await pilot.pause()
+            assert isinstance(app.screen, DashboardScreen)
+            assert [project.name for project in list_projects(projects)] == ["legacy-mod"]
+            assert (projects / "legacy-mod" / "custom-data.lua").is_file()
+
+
+@test("ui: backup tool creates and restores a complete project", ui=True)
+async def ui_backup_tool():
+    from .ui.backup import BackupScreen
+    from .ui.tools import ToolsScreen
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp, with_asset=True)
+        async with run_app(app, size=(120, 45)) as pilot:
+            await open_project_tools(pilot)
+            await click_tool(pilot, "#tools-backups")
+            await pilot.pause()
+            assert isinstance(app.screen, BackupScreen)
+            await click_tool(pilot, "#backup-create")
+            await pilot.pause()
+            archives = list((tmp / "backups").glob("*.zip"))
+            assert archives, "backup ZIP was not created"
+            app.screen.query_one("#backup-file", Input).value = str(archives[0])
+            await click_tool(pilot, "#backup-restore")
+            await pilot.pause()
+            assert isinstance(app.screen, ToolsScreen)
+            assert (tmp / "test-mod-restored" / ".fms_project.json").is_file()
 
 
 # ---------------------------------------------------------------------------
