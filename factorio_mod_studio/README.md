@@ -137,3 +137,16 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 - [Modding docs officiel](https://lua-api.factorio.com/)
 - [Tutoriel de modding](https://wiki.factorio.com/Modding)
+
+## Tests
+
+```bash
+python -m factorio_mod_studio.test_all           # rapport coloré (vert [PASS], rouge [FAIL])
+python -m factorio_mod_studio.test_all --verbose # tracebacks completes
+python -m factorio_mod_studio.test_all --live    # mode visible
+```
+
+Le mode `--live` lance l'application **dans le terminal** (pas en headless) :
+tu vois les écrans bouger pendant que les tests cliquent, avec un **panneau de
+résultats coloré à droite** — [PASS] en vert, [FAIL] en rouge avec l'erreur,
+[RUN] en jaune. Nécessite un vrai terminal (Konsole, etc.).

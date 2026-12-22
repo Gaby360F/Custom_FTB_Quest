@@ -10,6 +10,7 @@ from pathlib import Path
 
 from textual.app import App
 
+from .ui.live_report import LiveResultsPanel
 from .ui.screens import DashboardScreen
 
 
@@ -44,13 +45,30 @@ class FactorioModStudioApp(App):
         ("ctrl+q", "quit", "Quit"),
     ]
 
-    def __init__(self, projects_root: Path = None, **kwargs):
+    def __init__(self, projects_root: Path = None, live_panel: bool = False, **kwargs):
         super().__init__(**kwargs)
         self.projects_root = projects_root or DEFAULT_PROJECTS_ROOT
         self.projects_root.mkdir(parents=True, exist_ok=True)
+        self.live_panel = live_panel
 
     def on_mount(self) -> None:
         self.push_screen(DashboardScreen(self.projects_root))
+
+    def push_screen(self, screen, *args, **kwargs):
+        result = super().push_screen(screen, *args, **kwargs)
+        if self.live_panel:
+            self.call_later(self._mount_live_panel)
+        return result
+
+    def _mount_live_panel(self) -> None:
+        if not self.live_panel:
+            return
+        try:
+            screen = self.screen
+        except Exception:
+            return
+        if not screen.query(LiveResultsPanel):
+            screen.mount(LiveResultsPanel())
 
 
 def main():

@@ -16,6 +16,9 @@ Prints a report and explains every failure. Exit code 0 = all green,
 Run from the repository root:
     python -m factorio_mod_studio.test_all           # report
     python -m factorio_mod_studio.test_all --verbose # with tracebacks
+    python -m factorio_mod_studio.test_all --live    # visible app + colored
+                                                     # results panel on the right
+                                     (green [PASS], red [FAIL], yellow [RUN])
 
 UI tests are skipped with an explanation if `textual` is not installed.
 """
@@ -57,10 +60,29 @@ try:
         ProjectScreen,
     )
     from .ui.widgets import AssetRow, DetectedAssetRow, ProjectCard
+    from .ui.live_report import (
+        LiveResultsPanel,
+        report_fail,
+        report_pass,
+        report_run,
+        reset_results,
+    )
 
     UI_AVAILABLE = True
 except ImportError:
     UI_AVAILABLE = False
+
+    def report_run(name):
+        pass
+
+    def report_fail(name, error):
+        pass
+
+    def report_pass(name):
+        pass
+
+    def reset_results():
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -85,6 +107,31 @@ def workspace():
         yield tmp
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+LIVE = False
+
+
+@contextlib.asynccontextmanager
+async def run_app(app, size=(100, 40)):
+    """Run a UI test app.
+
+    In --live mode the app runs visibly (headless=False) with the colored
+    results panel docked on the right; otherwise it runs headless.
+    """
+    if LIVE:
+        app.live_panel = True
+        async with app.run_test(size=(140, 45), headless=False) as pilot:
+            yield pilot
+    else:
+        async with app.run_test(size=size) as pilot:
+            yield pilot
+
+
+def _color(text: str, code: str) -> str:
+    if sys.stdout.isatty():
+        return f"\033[{code}m{text}\033[0m"
+    return text
 
 
 def data_lua(proj) -> str:
@@ -664,7 +711,7 @@ def make_ui_app(tmp, with_asset=False, with_file=False):
 async def ui_open_project():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             assert isinstance(app.screen, DashboardScreen)
             card = app.screen.query(ProjectCard).first()
             await pilot.hover(card)
@@ -684,7 +731,7 @@ async def ui_open_project():
 async def ui_asset_detail_and_delete():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp, with_asset=True)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             assert await pilot.click(app.screen.query(AssetRow).first(), offset=(2, 0))
@@ -702,7 +749,7 @@ async def ui_asset_detail_and_delete():
 async def ui_asset_code_shortcut():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp, with_asset=True)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             row = app.screen.query(AssetRow).first()
@@ -726,7 +773,7 @@ async def ui_asset_code_shortcut():
 async def ui_add_asset_form():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             assert await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -745,7 +792,7 @@ async def ui_add_asset_form():
 async def ui_technology_config_page():
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -791,7 +838,7 @@ async def ui_technology_config_page():
 async def ui_invalid_config_rejected():
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -812,7 +859,7 @@ async def ui_invalid_config_rejected():
 async def ui_entity_placeholders():
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -840,7 +887,7 @@ async def ui_entity_placeholders():
 async def ui_custom_lua_field():
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -872,7 +919,7 @@ async def ui_asset_form_scrolls_to_all_fields():
     # unreachable (scroll gets stuck on the first specific field).
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(80, 24)) as pilot:
+        async with run_app(app, size=(80, 24)) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -902,7 +949,7 @@ async def ui_asset_form_scrolls_to_all_fields():
 async def ui_detected_files():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp, with_file=True)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             assert await pilot.click("#browse-btn", offset=(2, 1))
@@ -920,7 +967,7 @@ async def ui_detected_files():
 async def ui_new_project():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             assert await pilot.click("#new-project-btn", offset=(2, 1)), \
                 "New Project button click missed (off-screen or covered?)"
             await pilot.pause()
@@ -940,7 +987,7 @@ async def ui_new_project():
 async def ui_cards_fill_width():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             card = app.screen.query(ProjectCard).first()
             grid = app.screen.query_one("#project-grid")
             assert card.region.width > 60, \
@@ -955,7 +1002,7 @@ async def ui_mods_list_scrolls():
         for i in range(1, 13):
             create_project(tmp, f"mod-{i:02d}")
         app = FactorioModStudioApp(projects_root=tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             grid = app.screen.query_one("#project-grid")
             assert len(list(app.screen.query(ProjectCard))) == 12
             grid.scroll_end(animate=False)
@@ -971,12 +1018,38 @@ async def ui_mods_list_scrolls():
             assert app.screen.project.name == expected_name
 
 
+@test("ui: live results panel shows colored results without hiding buttons", ui=True)
+async def ui_live_results_panel():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp)
+        app.live_panel = True
+        reset_results()
+        try:
+            async with app.run_test(size=(140, 45)) as pilot:
+                await pilot.pause()
+                await pilot.pause()
+                report_run("exemple de test")
+                report_pass("exemple de test")
+                await pilot.pause()
+                panels = app.screen.query(LiveResultsPanel)
+                assert len(panels) == 1, "live results panel not mounted"
+                text = panels[0].text
+                assert "[PASS]" in text and "[green]" in text
+                assert "exemple de test" in text
+                # the docked panel must not cover the header button
+                assert await pilot.click("#new-project-btn", offset=(2, 1))
+                await pilot.pause()
+                assert isinstance(app.screen, NewProjectScreen)
+        finally:
+            reset_results()
+
+
 @test("ui: deploy button copies the mod to the chosen mods folder", ui=True)
 async def ui_deploy_mod():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
         mods = tmp / "game-mods"
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             assert await pilot.click("#deploy-btn", offset=(2, 1))
@@ -996,7 +1069,7 @@ async def ui_deploy_mod():
 async def ui_empty_mod_name_rejected():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click("#new-project-btn", offset=(2, 1))
             await pilot.pause()
             assert isinstance(app.screen, NewProjectScreen)
@@ -1011,7 +1084,7 @@ async def ui_empty_mod_name_rejected():
 async def ui_duplicate_mod_name_rejected():
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)  # test-mod already exists
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click("#new-project-btn", offset=(2, 1))
             await pilot.pause()
             app.screen.query_one("#np-name", Input).value = "test-mod"
@@ -1026,7 +1099,7 @@ async def ui_duplicate_mod_name_rejected():
 async def ui_empty_asset_name_rejected():
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
-        async with app.run_test(size=(100, 40)) as pilot:
+        async with run_app(app) as pilot:
             await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
             await pilot.pause()
             await pilot.click("#add-asset-btn", offset=(2, 1))
@@ -1044,12 +1117,18 @@ async def ui_empty_asset_name_rejected():
 # ---------------------------------------------------------------------------
 
 def main() -> int:
+    global LIVE
+    LIVE = "--live" in sys.argv
     verbose = "--verbose" in sys.argv or "-v" in sys.argv
+    if LIVE:
+        reset_results()
     passed = failed = skipped = 0
     failures = []
     current_category = None
 
     print("Factorio Mod Studio — full test suite")
+    if LIVE:
+        print("(mode live : application visible + panneau de résultats coloré)")
     if not UI_AVAILABLE:
         print("(textual not installed: UI tests will be skipped)")
     print("=" * 60)
@@ -1061,8 +1140,10 @@ def main() -> int:
             print(f"\n[{category.upper()}]")
         if ui and not UI_AVAILABLE:
             skipped += 1
-            print(f"  [SKIP] {label} (textual is not installed)")
+            print(f"  {_color('[SKIP]', '33')} {label} (textual is not installed)")
             continue
+        if LIVE:
+            report_run(name)
         try:
             if inspect.iscoroutinefunction(func):
                 asyncio.run(func())
@@ -1071,10 +1152,14 @@ def main() -> int:
         except Exception as exc:
             failed += 1
             failures.append((name, exc, traceback.format_exc()))
-            print(f"  [FAIL] {label}: {type(exc).__name__}: {exc}")
+            if LIVE:
+                report_fail(name, f"{type(exc).__name__}: {exc}")
+            print(f"  {_color('[FAIL]', '31')} {label}: {type(exc).__name__}: {exc}")
         else:
             passed += 1
-            print(f"  [PASS] {label}")
+            if LIVE:
+                report_pass(name)
+            print(f"  {_color('[PASS]', '32')} {label}")
 
     print("\n" + "=" * 60)
     print(f"RESULT: {passed} passed, {failed} failed, {skipped} skipped "
@@ -1084,7 +1169,7 @@ def main() -> int:
     if failures:
         print("\nFailed tests:")
         for name, exc, tb in failures:
-            print(f"\n  ✗ {name}")
+            print(f"\n  {_color('✗', '31')} {name}")
             print(f"    {type(exc).__name__}: {exc}")
             if verbose:
                 print(tb)
