@@ -56,10 +56,13 @@ class AssetRow(Static):
     """A clickable asset row: click to inspect the asset."""
 
     can_focus = True
-    BINDINGS = [("enter", "select", "Inspect")]
+    BINDINGS = [
+        ("enter", "select", "Inspect"),
+        ("c", "code", "View code"),
+    ]
 
     class Selected(Message):
-        """Posted when the user clicks the row (or presses Enter)."""
+        """Posted when the user clicks the row, presses Enter or 'c'."""
 
         def __init__(self, asset) -> None:
             super().__init__()
@@ -77,6 +80,7 @@ class AssetRow(Static):
             "technology": "🔬",
             "entity": "🏭",
             "item_group": "🗂️",
+            "enemy": "👹",
         }.get(self.asset.asset_type, "📄")
         return f"{icon} [bold]{self.asset.locale_name}[/] [dim]({self.asset.asset_type})[/]"
 
@@ -85,6 +89,9 @@ class AssetRow(Static):
         self.action_select()
 
     def action_select(self) -> None:
+        self.post_message(self.Selected(self.asset))
+
+    def action_code(self) -> None:
         self.post_message(self.Selected(self.asset))
 
 

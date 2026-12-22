@@ -35,16 +35,16 @@ from .core.generator import create_asset
 from .core.assets import AssetDetector, get_factorio_path_for_asset
 
 from .core.fieldspec import FIELD_SPECS, build_config
-from .core.placeholders import (
-    ENTITY_PLACEHOLDER_SIZE,
-    ICON_PLACEHOLDER_SIZE,
-    placeholder_png_bytes,
+from .core.placeholders import ICON_PLACEHOLDER_SIZE, placeholder_png_bytes
+from .core.templates import (
+    ASSET_CATEGORIES,
+    DEFAULT_TEMPLATES,
+    TEMPLATE_CATEGORIES,
 )
-from .core.templates import DEFAULT_TEMPLATES
 
 try:
     from textual.containers import VerticalScroll
-    from textual.widgets import Input, Select, TabbedContent
+    from textual.widgets import Input, Select, TabbedContent, TextArea
 
     from .app import FactorioModStudioApp
     from .ui.screens import (
@@ -341,16 +341,45 @@ def test_item_placeholder_icon():
         assert (proj.path / "graphics/icons/placeholder.png").is_file()
 
 
-@test("generator: entity without picture gets placeholder picture and icon")
+@test("generator: entity without picture gets per-asset placeholders and animation")
 def test_entity_placeholder_picture():
     with workspace() as tmp:
         proj = make_project(tmp, "entity", "gear-press", "Gear Press")
         lua = data_lua(proj)
-        assert 'filename = "__test-mod/graphics/entities/placeholder.png"' in lua
-        assert 'icon = "__test-mod/graphics/icons/placeholder.png"' in lua
-        assert f"width = {ENTITY_PLACEHOLDER_SIZE}" in lua
-        assert f"height = {ENTITY_PLACEHOLDER_SIZE}" in lua
-        assert (proj.path / "graphics/entities/placeholder.png").is_file()
+        assert 'filename = "__test-mod/graphics/entities/gear-press-placeholder.png"' in lua
+        assert 'icon = "__test-mod/graphics/icons/gear-press-placeholder.png"' in lua
+        assert "width = 64" in lua and "height = 64" in lua
+        assert (proj.path / "graphics/entities/gear-press-placeholder.png").is_file()
+        assert (proj.path / "graphics/icons/gear-press-placeholder.png").is_file()
+        assert (proj.path / "graphics/entities/gear-press-animation.png").is_file()
+        assert "animation = {" in lua
+        assert "frame_count = 2" in lua
+
+
+@test("generator: construction size resizes collision box and placeholders")
+def test_entity_size():
+    with workspace() as tmp:
+        proj = make_project(tmp, "entity", "big-press", "Big Press",
+                            config={"width_tiles": 3.0, "height_tiles": 2.0})
+        lua = data_lua(proj)
+        assert "collision_box = { { -1.5, -1.0 }, { 1.5, 1.0 } }" in lua
+        assert "width = 96" in lua and "height = 64" in lua
+        assert "icon_size = 96" in lua
+        assert (proj.path / "graphics/entities/big-press-placeholder.png").is_file()
+        assert (proj.path / "graphics/icons/big-press-placeholder.png").is_file()
+
+
+@test("generator: monster asset generates a unit prototype")
+def test_enemy_lua():
+    with workspace() as tmp:
+        proj = make_project(tmp, "enemy", "crazy-biter", "Crazy Biter")
+        lua = data_lua(proj)
+        assert 'type = "unit"' in lua
+        assert "attack_parameters" in lua
+        assert "run_animation" in lua
+        assert 'subgroup = "enemies"' in lua
+        assert (proj.path / "graphics/entities/crazy-biter-animation.png").is_file()
+        assert (proj.path / "graphics/icons/placeholder.png").is_file()
 
 
 @test("generator: custom entity picture keeps its path and real dimensions")
@@ -482,6 +511,28 @@ def test_entity_categories_lua():
         assert 'crafting_categories = { "crafting", "advanced-crafting" }' in lua
 
 
+@test("fieldspec: monster config parses stats")
+def test_enemy_config_parsing():
+    config = build_config("enemy", {
+        "max_health": "80", "movement_speed": "0.2", "vision_distance": "40",
+        "attack_damage": "12", "attack_range": "1.5", "attack_cooldown": "60",
+        "order": "b",
+    })
+    assert config["max_health"] == 80
+    assert config["movement_speed"] == 0.2
+    assert config["vision_distance"] == 40
+    assert config["attack_damage"] == 12
+    assert config["attack_range"] == 1.5
+    assert config["attack_cooldown"] == 60
+
+
+@test("templates: every asset type has a UI category")
+def test_categories():
+    for key in DEFAULT_TEMPLATES:
+        assert key in TEMPLATE_CATEGORIES, f"missing category for {key}"
+        assert TEMPLATE_CATEGORIES[key] in ASSET_CATEGORIES
+
+
 @test("fieldspec: invalid integer raises an explanatory error")
 def test_invalid_integer():
     try:
@@ -530,8 +581,8 @@ def test_demo_script():
             sys.argv = old_argv
         proj = ModProject.load(tmp / "atelier-cuivre")
         assert proj is not None, "demo mod was not created"
-        assert len(proj.assets) == 8, f"expected 8 demo assets, got {len(proj.assets)}"
-        assert data_lua(proj).count("data:extend({") == 8
+        assert len(proj.assets) == 9, f"expected 9 demo assets, got {len(proj.assets)}"
+        assert data_lua(proj).count("data:extend({") == 9
 
 
 # ---------------------------------------------------------------------------
@@ -585,6 +636,29 @@ async def ui_asset_detail_and_delete():
             assert isinstance(app.screen, ProjectScreen)
             assert len(app.screen.project.assets) == 0, "asset was not deleted"
             assert len(app.screen.query(AssetRow)) == 0, "asset list not refreshed"
+
+
+@test("ui: 'c' shortcut opens selectable asset code with copy button", ui=True)
+async def ui_asset_code_shortcut():
+    with workspace() as tmp:
+        app, _ = make_ui_app(tmp, with_asset=True)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            row = app.screen.query(AssetRow).first()
+            row.focus()
+            await pilot.pause()
+            await pilot.press("c")
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen), \
+                f"expected AssetDetailScreen, got {type(app.screen).__name__}"
+            code = app.screen.query_one("#ad-code", TextArea)
+            assert "data:extend" in code.text
+            assert code.read_only
+            assert await pilot.click("#ad-copy", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen), \
+                "copy button should not close the dialog"
 
 
 @test("ui: the Add Asset form creates an asset and refreshes the list", ui=True)
@@ -695,9 +769,10 @@ async def ui_entity_placeholders():
             assert isinstance(app.screen, ProjectScreen)
             loaded = ModProject.load(proj.path)
             lua = data_lua(loaded)
-            assert 'filename = "__test-mod/graphics/entities/placeholder.png"' in lua
-            assert (proj.path / "graphics/entities/placeholder.png").is_file()
-            assert (proj.path / "graphics/icons/placeholder.png").is_file()
+            assert 'filename = "__test-mod/graphics/entities/gear-press-placeholder.png"' in lua
+            assert (proj.path / "graphics/entities/gear-press-placeholder.png").is_file()
+            assert (proj.path / "graphics/icons/gear-press-placeholder.png").is_file()
+            assert (proj.path / "graphics/entities/gear-press-animation.png").is_file()
 
 
 @test("ui: asset form scroll range adapts to all type-specific fields", ui=True)

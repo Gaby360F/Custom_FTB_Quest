@@ -22,6 +22,7 @@ from textual.widgets import (
     Static,
     TabbedContent,
     TabPane,
+    TextArea,
 )
 from textual import on
 
@@ -33,7 +34,12 @@ from ..core.fieldspec import (
     FIELD_SPECS,
     build_config,
 )
-from ..core.templates import DEFAULT_TEMPLATES
+from ..core.templates import (
+    ASSET_CATEGORIES,
+    CATEGORY_ORDER,
+    DEFAULT_TEMPLATES,
+    TEMPLATE_CATEGORIES,
+)
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 
 
@@ -467,9 +473,10 @@ class AssetDetailScreen(ModalScreen):
         super().__init__(**kwargs)
         self.project = project
         self.asset = asset
+        self._lua = ""
 
     def compose(self) -> ComposeResult:
-        lua = CodeGenerator(self.project).preview_asset_lua(self.asset)
+        self._lua = CodeGenerator(self.project).preview_asset_lua(self.asset)
         with Vertical(id="asset-detail-dialog"):
             yield Label(
                 f"[bold]{self.asset.locale_name}[/] [dim]({self.asset.asset_type})[/]"
@@ -477,12 +484,19 @@ class AssetDetailScreen(ModalScreen):
             yield Label(f"Internal name: [bold]{self.project.name}-{self.asset.name}[/]")
             if self.asset.icon_path:
                 yield Label(f"Icon: {self.asset.icon_path}")
-            yield Label("[bold]Generated Lua (data.lua):[/]")
-            with VerticalScroll(classes="lua-preview"):
-                yield Static(lua, markup=False)
+            yield Label(
+                "[bold]Generated Lua[/] [dim](clic pour sélectionner le texte, ou bouton Copier)[/]"
+            )
+            yield TextArea(self._lua, read_only=True, classes="lua-preview", id="ad-code")
             with Horizontal(classes="button-row"):
+                yield Button("Copy code", id="ad-copy")
                 yield Button("Delete", variant="error", id="ad-delete")
                 yield Button("Close", id="ad-close")
+
+    @on(Button.Pressed, "#ad-copy")
+    def copy_code(self) -> None:
+        self.app.copy_to_clipboard(self._lua)
+        self.app.notify("Code copied to clipboard", severity="information")
 
     @on(Button.Pressed, "#ad-delete")
     def delete_asset(self) -> None:
@@ -576,9 +590,12 @@ class AddAssetScreen(ModalScreen):
         )
 
     def compose(self) -> ComposeResult:
-        type_options = [
-            (info["name"], key) for key, info in DEFAULT_TEMPLATES.items()
-        ]
+        type_options = []
+        for category in CATEGORY_ORDER:
+            label = ASSET_CATEGORIES[category]
+            for key, info in DEFAULT_TEMPLATES.items():
+                if TEMPLATE_CATEGORIES.get(key, "items") == category:
+                    type_options.append((f"{label} — {info['name']}", key))
         with Vertical(id="add-asset-dialog"):
             yield Label("[bold]Add New Asset[/]")
             with VerticalScroll(id="add-asset-scroll"):

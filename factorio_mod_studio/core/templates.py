@@ -164,10 +164,17 @@ class EntityTemplate:
     description: str = ""
     entity_type: str = "assembling-machine"
     icon_path: str = ""
+    icon_size: int = 0
     picture_path: str = ""
     picture_width: int = 32
     picture_height: int = 32
     direction_count: int = 1
+    width_tiles: float = 2.0
+    height_tiles: float = 2.0
+    animation_path: str = ""
+    animation_frame_count: int = 2
+    animation_width: int = 64
+    animation_height: int = 64
     minable: bool = True
     minable_time: float = 0.5
     craft_category: str = "crafting"
@@ -195,6 +202,8 @@ class EntityTemplate:
         ]
         if self.icon_path:
             lines.append(f'    icon = "{self.icon_path}",')
+            if self.icon_size:
+                lines.append(f"    icon_size = {self.icon_size},")
         if self.picture_path:
             lines.extend([
                 "    picture = {",
@@ -204,6 +213,25 @@ class EntityTemplate:
                 f"      direction_count = {self.direction_count},",
                 "    },",
             ])
+        if self.animation_path:
+            lines.extend([
+                "    animation = {",
+                f'      filename = "{self.animation_path}",',
+                f"      width = {self.animation_width},",
+                f"      height = {self.animation_height},",
+                f"      frame_count = {self.animation_frame_count},",
+                f"      line_length = {self.animation_frame_count},",
+                "      direction_count = 1,",
+                "    },",
+            ])
+        half_w = self.width_tiles / 2
+        half_h = self.height_tiles / 2
+        margin = 0.3
+        collision_lua = f"{{ {{ {-half_w}, {-half_h} }}, {{ {half_w}, {half_h} }} }}"
+        selection_lua = (
+            f"{{ {{ {-half_w - margin}, {-half_h - margin} }}, "
+            f"{{ {half_w + margin}, {half_h + margin} }} }}"
+        )
         categories = (
             self.craft_category
             if isinstance(self.craft_category, list)
@@ -215,8 +243,8 @@ class EntityTemplate:
             "    max_health = 300,",
             '    corpse = "big-remnants",',
             '    dying_explosion = "medium-explosion",',
-            "    collision_box = {{ -1.2, -1.2 }, { 1.2, 1.2 }},",
-            "    selection_box = {{ -1.5, -1.5 }, { 1.5, 1.5 }},",
+            f"    collision_box = {collision_lua},",
+            f"    selection_box = {selection_lua},",
             f"    crafting_categories = {{ {categories_lua} }},", 
             f"    crafting_speed = {self.crafting_speed},",
             "    energy_source = {",
@@ -241,6 +269,96 @@ class EntityTemplate:
             lines.append(f"    {k} = {v},")
         lines.append("  }")
         lines.append("})")
+        return "\n".join(lines) + "\n"
+
+
+@dataclass
+class EnemyTemplate:
+    """Template for a monster (Factorio `unit` prototype, biter-like).
+
+    Based on the base game small-biter structure, with the base-game
+    helper functions inlined so no base Lua helpers are required.
+    """
+    name: str
+    locale_name: str = ""
+    description: str = ""
+    icon_path: str = ""
+    max_health: int = 50
+    movement_speed: float = 0.15
+    vision_distance: int = 30
+    attack_damage: int = 7
+    attack_range: float = 0.5
+    attack_cooldown: int = 35
+    run_animation_path: str = ""
+    run_animation_width: int = 32
+    run_animation_height: int = 32
+    run_animation_frame_count: int = 2
+    order: str = "a"
+    extra_fields: dict = field(default_factory=dict)
+
+    def to_lua(self, mod_prefix: str = "") -> str:
+        prefix = f"{mod_prefix}-" if mod_prefix else ""
+        full_name = f"{prefix}{self.name}"
+        lines = [
+            "data:extend({",
+            "  {",
+            '    type = "unit",',
+            f'    name = "{full_name}",',
+            f"    localised_name = {_loc_key('entity-name', full_name)},",
+        ]
+        if self.icon_path:
+            lines.append(f'    icon = "{self.icon_path}",')
+        lines.extend([
+            '    flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable", "breaths-air" },',
+            f"    max_health = {self.max_health},",
+            '    subgroup = "enemies",',
+            f"    healing_per_tick = 0.01,",
+            "    collision_box = {{ -0.3, -0.3 }, { 0.3, 0.3 }},",
+            "    selection_box = {{ -0.5, -0.5 }, { 0.5, 0.5 }},",
+            "    attack_parameters = {",
+            '      type = "projectile",',
+            f"      range = {self.attack_range},",
+            f"      cooldown = {self.attack_cooldown},",
+            '      ammo_category = "melee",',
+            "      ammo_type = {",
+            '        category = "melee",',
+            '        target_type = "entity",',
+            "        action = {",
+            '          type = "direct",',
+            "          action_delivery = {",
+            '            type = "instant",',
+            "            target_effects = {",
+            '              type = "damage",',
+            f"              damage = {{ type = \"physical\", amount = {self.attack_damage} }},",
+            "            },",
+            "          },",
+            "        },",
+            "      },",
+            "    },",
+            '    impact_category = "organic",',
+            f"    vision_distance = {self.vision_distance},",
+            f"    movement_speed = {self.movement_speed},",
+        ])
+        if self.run_animation_path:
+            lines.extend([
+                "    run_animation = {",
+                f'      filename = "{self.run_animation_path}",',
+                f"      width = {self.run_animation_width},",
+                f"      height = {self.run_animation_height},",
+                f"      frame_count = {self.run_animation_frame_count},",
+                f"      line_length = {self.run_animation_frame_count},",
+                "      direction_count = 1,",
+                "    },",
+            ])
+        if self.description:
+            lines.append(f"    localised_description = {_loc_key('entity-description', full_name)},")
+        for k, v in self.extra_fields.items():
+            lines.append(f"    {k} = {v},")
+        lines.extend([
+            f'    order = "{self.order}",',
+            "  }",
+            "})",
+        ])
         return "\n".join(lines) + "\n"
 
 
@@ -330,4 +448,32 @@ DEFAULT_TEMPLATES = {
         "description": "Un onglet personnalisé dans l'inventaire",
         "defaults": {},
     },
+    "enemy": {
+        "name": "Monstre",
+        "description": "Un ennemi qui attaque (prototype unit, comme un biter)",
+        "defaults": {
+            "max_health": 50,
+            "movement_speed": 0.15,
+        },
+    },
 }
+
+# Categories used to group asset types in the UI type selector.
+TEMPLATE_CATEGORIES = {
+    "item": "items",
+    "tool": "items",
+    "item_group": "items",
+    "recipe": "tech",
+    "technology": "tech",
+    "entity": "machines",
+    "enemy": "monsters",
+}
+
+ASSET_CATEGORIES = {
+    "items": "📦 Objets",
+    "tech": "⚗️ Recettes & Tech",
+    "machines": "🏭 Machines",
+    "monsters": "👹 Monstres",
+}
+
+CATEGORY_ORDER = ["items", "tech", "machines", "monsters"]

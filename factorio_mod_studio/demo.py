@@ -74,6 +74,10 @@ def main():
                      "energy_usage": "90kW",
                  })
 
+    # Monster (unit prototype)
+    create_asset(proj, "enemy", "crazy-biter", locale_name="Biter Folle",
+                 config={"max_health": 80, "attack_damage": 10})
+
     print(f"  Assets created: {len(proj.assets)}")
     print()
     print("Done! Open Factorio and enable the mod from the mods menu.")

@@ -17,7 +17,7 @@ Empty text inputs are skipped so the template defaults apply.
 """
 
 # Types whose assets accept a description (others ignore it).
-DESCRIPTION_TYPES = {"item", "tool", "ammo", "technology", "entity"}
+DESCRIPTION_TYPES = {"item", "tool", "ammo", "technology", "entity", "enemy"}
 
 FIELD_SPECS = {
     "item": [
@@ -83,6 +83,15 @@ FIELD_SPECS = {
         {"key": "picture_path", "label": "Image dans le monde (optionnel)",
          "kind": "text", "default": "",
          "placeholder": "graphics/entities/ma-machine.png"},
+        {"key": "width_tiles", "label": "Largeur (tuiles)", "kind": "float",
+         "default": 2.0},
+        {"key": "height_tiles", "label": "Hauteur (tuiles)", "kind": "float",
+         "default": 2.0},
+        {"key": "animation_path", "label": "Animation (optionnel)",
+         "kind": "text", "default": "",
+         "placeholder": "graphics/entities/ma-machine-anim.png"},
+        {"key": "animation_frame_count", "label": "Nb de frames animation",
+         "kind": "int", "default": 2},
         {"key": "craft_category", "label": "Catégories de craft acceptées",
          "kind": "names", "default": "crafting",
          "placeholder": "crafting, advanced-crafting"},
@@ -101,6 +110,24 @@ FIELD_SPECS = {
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
     ],
     "item_group": [
+        {"key": "order", "label": "Order", "kind": "text", "default": "a"},
+    ],
+    "enemy": [
+        {"key": "max_health", "label": "Points de vie", "kind": "int",
+         "default": 50},
+        {"key": "movement_speed", "label": "Vitesse de déplacement",
+         "kind": "float", "default": 0.15},
+        {"key": "vision_distance", "label": "Distance de vision",
+         "kind": "int", "default": 30},
+        {"key": "attack_damage", "label": "Dégâts d'attaque", "kind": "int",
+         "default": 7},
+        {"key": "attack_range", "label": "Portée d'attaque (tuiles)",
+         "kind": "float", "default": 0.5},
+        {"key": "attack_cooldown", "label": "Rechargement (ticks)",
+         "kind": "int", "default": 35},
+        {"key": "run_animation_path", "label": "Animation de course (optionnel)",
+         "kind": "text", "default": "",
+         "placeholder": "graphics/entities/monstre-anim.png"},
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
     ],
 }

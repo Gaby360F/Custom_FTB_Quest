@@ -14,20 +14,24 @@ from .templates import (
     RecipeTemplate,
     TechnologyTemplate,
     EntityTemplate,
+    EnemyTemplate,
     ItemGroupTemplate,
     DEFAULT_TEMPLATES,
 )
 from .assets import AssetDetector
 from .placeholders import (
-    ENTITY_PLACEHOLDER_SIZE,
-    ensure_entity_placeholder,
+    PIXELS_PER_TILE,
+    ensure_entity_animation_placeholder,
+    ensure_entity_icon_placeholder,
+    ensure_entity_picture_placeholder,
     ensure_icon_placeholder,
 )
 from .project import ModProject, ModAsset
 
 
 # Asset types that need an icon for Factorio to load the mod.
-ICON_ASSET_TYPES = {"item", "tool", "ammo", "recipe", "technology", "entity", "item_group"}
+# Entities get a per-asset resized icon instead of the shared placeholder.
+ICON_ASSET_TYPES = {"item", "tool", "ammo", "recipe", "technology", "entity", "item_group", "enemy"}
 
 
 TEMPLATE_CLASS_MAP = {
@@ -38,6 +42,7 @@ TEMPLATE_CLASS_MAP = {
     "technology": TechnologyTemplate,
     "entity": EntityTemplate,
     "item_group": ItemGroupTemplate,
+    "enemy": EnemyTemplate,
 }
 
 # Fields that each template accepts (to filter config dicts)
@@ -47,8 +52,9 @@ TEMPLATE_FIELDS = {
     "ammo": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
     "recipe": {"name", "locale_name", "icon_path", "category", "energy", "enabled", "ingredients", "results", "extra_fields"},
     "technology": {"name", "locale_name", "description", "icon_path", "icon_size", "prerequisites", "unit_count", "unit_time", "unit_ingredients", "effects", "order", "extra_fields"},
-    "entity": {"name", "locale_name", "description", "icon_path", "picture_path", "picture_width", "picture_height", "direction_count", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "extra_fields"},
+    "entity": {"name", "locale_name", "description", "icon_path", "icon_size", "picture_path", "picture_width", "picture_height", "direction_count", "width_tiles", "height_tiles", "animation_path", "animation_frame_count", "animation_width", "animation_height", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "extra_fields"},
     "item_group": {"name", "locale_name", "icon_path", "order"},
+    "enemy": {"name", "locale_name", "description", "icon_path", "max_health", "movement_speed", "vision_distance", "attack_damage", "attack_range", "attack_cooldown", "run_animation_path", "run_animation_width", "run_animation_height", "run_animation_frame_count", "order", "extra_fields"},
 }
 
 
@@ -112,7 +118,7 @@ class CodeGenerator:
         raw_icon = asset.icon_path or config.get("icon_path")
         if raw_icon:
             config["icon_path"] = self._factorio_path(raw_icon)
-        elif asset.asset_type in ICON_ASSET_TYPES:
+        elif asset.asset_type in ICON_ASSET_TYPES and asset.asset_type != "entity":
             config["icon_path"] = self._factorio_path(
                 ensure_icon_placeholder(self.project.path)
             )
@@ -123,25 +129,92 @@ class CodeGenerator:
                 config["icon_size"] = size[0]
 
         if asset.asset_type == "entity":
-            raw_picture = config.get("picture_path")
-            if raw_picture:
-                config["picture_path"] = self._factorio_path(raw_picture)
-                size = self._png_size(raw_picture)
-                if size:
-                    config["picture_width"], config["picture_height"] = size
-            else:
-                config["picture_path"] = self._factorio_path(
-                    ensure_entity_placeholder(self.project.path)
-                )
-                config["picture_width"] = ENTITY_PLACEHOLDER_SIZE
-                config["picture_height"] = ENTITY_PLACEHOLDER_SIZE
-            config.setdefault("direction_count", 1)
+            self._entity_graphics(asset, config)
+
+        if asset.asset_type == "enemy":
+            self._enemy_graphics(asset, config)
 
         try:
             template = cls(**config)
             return template.to_lua(mod_prefix=self.project.name)
         except TypeError as e:
             return f"-- Error generating {asset.asset_type} '{asset.name}': {e}\n"
+
+    def _entity_graphics(self, asset: ModAsset, config: dict) -> None:
+        """Resize placeholders from the construction size and add animation."""
+        width_tiles = float(config.get("width_tiles", 2.0))
+        height_tiles = float(config.get("height_tiles", 2.0))
+        config["width_tiles"] = width_tiles
+        config["height_tiles"] = height_tiles
+        frame_w = max(32, int(round(width_tiles * PIXELS_PER_TILE)))
+        frame_h = max(32, int(round(height_tiles * PIXELS_PER_TILE)))
+
+        if not config.get("icon_path"):
+            icon_px = max(frame_w, frame_h)
+            rel = ensure_entity_icon_placeholder(
+                self.project.path, asset.name, icon_px
+            )
+            config["icon_path"] = self._factorio_path(rel)
+            config["icon_size"] = icon_px
+        else:
+            size = self._png_size(config["icon_path"])
+            if size:
+                config["icon_size"] = size[0]
+
+        raw_picture = config.get("picture_path")
+        if raw_picture:
+            config["picture_path"] = self._factorio_path(raw_picture)
+            size = self._png_size(raw_picture)
+            if size:
+                config["picture_width"], config["picture_height"] = size
+            else:
+                config["picture_width"], config["picture_height"] = frame_w, frame_h
+        else:
+            rel = ensure_entity_picture_placeholder(
+                self.project.path, asset.name, frame_w, frame_h
+            )
+            config["picture_path"] = self._factorio_path(rel)
+            config["picture_width"] = frame_w
+            config["picture_height"] = frame_h
+        config.setdefault("direction_count", 1)
+
+        frames = int(config.get("animation_frame_count", 2))
+        raw_animation = config.get("animation_path")
+        if raw_animation:
+            config["animation_path"] = self._factorio_path(raw_animation)
+            size = self._png_size(raw_animation)
+            if size:
+                config["animation_width"] = max(1, size[0] // frames)
+                config["animation_height"] = size[1]
+            config["animation_frame_count"] = frames
+        else:
+            rel = ensure_entity_animation_placeholder(
+                self.project.path, asset.name, frame_w, frame_h, frames=2
+            )
+            config["animation_path"] = self._factorio_path(rel)
+            config["animation_width"] = frame_w
+            config["animation_height"] = frame_h
+            config["animation_frame_count"] = 2
+
+    def _enemy_graphics(self, asset: ModAsset, config: dict) -> None:
+        """Generate the run animation placeholder for a monster."""
+        frames = int(config.get("run_animation_frame_count", 2))
+        raw_animation = config.get("run_animation_path")
+        if raw_animation:
+            config["run_animation_path"] = self._factorio_path(raw_animation)
+            size = self._png_size(raw_animation)
+            if size:
+                config["run_animation_width"] = max(1, size[0] // frames)
+                config["run_animation_height"] = size[1]
+            config["run_animation_frame_count"] = frames
+        else:
+            rel = ensure_entity_animation_placeholder(
+                self.project.path, asset.name, 32, 32, frames=2
+            )
+            config["run_animation_path"] = self._factorio_path(rel)
+            config["run_animation_width"] = 32
+            config["run_animation_height"] = 32
+            config["run_animation_frame_count"] = 2
 
     def _asset_to_locale(self, asset: ModAsset) -> list[str]:
         name = asset.name
@@ -167,7 +240,7 @@ class CodeGenerator:
                 lines.append("")
                 lines.append("[technology-description]")
                 lines.append(f"{full_name}={desc}")
-        elif asset.asset_type == "entity":
+        elif asset.asset_type in ("entity", "enemy"):
             lines.append("[entity-name]")
             lines.append(f"{full_name}={display}")
             if desc:
