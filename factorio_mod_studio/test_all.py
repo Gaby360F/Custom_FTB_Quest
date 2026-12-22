@@ -34,8 +34,11 @@ from .core.project import ModProject, create_project, list_projects, sanitize_na
 from .core.generator import create_asset
 from .core.assets import AssetDetector, get_factorio_path_for_asset
 
+from .core.fieldspec import FIELD_SPECS, build_config
+from .core.templates import DEFAULT_TEMPLATES
+
 try:
-    from textual.widgets import Input, TabbedContent
+    from textual.widgets import Input, Select, TabbedContent
 
     from .app import FactorioModStudioApp
     from .ui.screens import (
@@ -333,6 +336,111 @@ def test_empty_name_sanitizes():
 
 
 # ---------------------------------------------------------------------------
+# Field specification tests (per-type configuration pages)
+# ---------------------------------------------------------------------------
+
+@test("fieldspec: every asset type offered in the UI has a configuration spec")
+def test_every_type_has_spec():
+    # FIELD_SPECS may cover extra types (e.g. ammo, supported by the
+    # generator but not offered in the UI); every offered type needs a spec.
+    missing = set(DEFAULT_TEMPLATES) - set(FIELD_SPECS)
+    assert not missing, f"missing configuration specs for: {sorted(missing)}"
+
+
+@test("fieldspec: technology config parses prerequisites, fioles and effects")
+def test_technology_config_parsing():
+    config = build_config("technology", {
+        "prerequisites": "engineering, logistics",
+        "unit_ingredients": "science-pack-0:1, science-pack-1:2",
+        "unit_count": "250",
+        "unit_time": "45.5",
+        "effects": "unlock-recipe:test-mod-gear-recipe",
+        "icon_size": "64",
+        "order": "b",
+    })
+    assert config["prerequisites"] == ["engineering", "logistics"]
+    assert config["unit_ingredients"] == [
+        {"type": "item", "name": "science-pack-0", "amount": 1},
+        {"type": "item", "name": "science-pack-1", "amount": 2},
+    ]
+    assert config["unit_count"] == 250
+    assert config["unit_time"] == 45.5
+    assert config["effects"] == [
+        '{ type = "unlock-recipe", recipe = "test-mod-gear-recipe" }'
+    ]
+    assert config["icon_size"] == 64
+    assert config["order"] == "b"
+
+
+@test("fieldspec: recipe config parses ingredients, results and enabled")
+def test_recipe_config_parsing():
+    config = build_config("recipe", {
+        "category": "crafting",
+        "energy": "1.5",
+        "enabled": True,
+        "ingredients": "iron-plate:2, copper-plate:1",
+        "results": "test-mod-gear:1",
+    })
+    assert config["ingredients"] == [("iron-plate", 2), ("copper-plate", 1)]
+    assert config["results"] == [("test-mod-gear", 1)]
+    assert config["energy"] == 1.5
+    assert config["enabled"] is True
+
+
+@test("fieldspec: tool durability goes into extra_fields")
+def test_tool_config_parsing():
+    config = build_config("tool", {
+        "subgroup": "tool", "order": "a", "stack_size": "1", "durability": "25",
+    })
+    assert config["extra_fields"]["durability"] == "25"
+    assert config["stack_size"] == 1
+
+
+@test("fieldspec: empty values are skipped so template defaults apply")
+def test_empty_values_skipped():
+    config = build_config("technology", {
+        "prerequisites": "", "unit_ingredients": "", "effects": "",
+        "unit_count": "100", "unit_time": "30.0", "icon_size": "128",
+        "order": "a",
+    })
+    assert "prerequisites" not in config
+    assert "unit_ingredients" not in config
+    assert "effects" not in config
+    assert config["unit_count"] == 100
+
+
+@test("fieldspec: invalid integer raises an explanatory error")
+def test_invalid_integer():
+    try:
+        build_config("technology", {"unit_count": "abc"})
+    except ValueError as exc:
+        assert "unit_count" in str(exc) or "unités" in str(exc), str(exc)
+    else:
+        raise AssertionError("ValueError expected for unit_count='abc'")
+
+
+@test("fieldspec: invalid amounts raise an explanatory error")
+def test_invalid_amounts():
+    for bad in ["iron-plate", "iron-plate:two", ":2"]:
+        try:
+            build_config("recipe", {"ingredients": bad})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"ValueError expected for ingredients={bad!r}")
+
+
+@test("fieldspec: invalid effect raises an explanatory error")
+def test_invalid_effect():
+    try:
+        build_config("technology", {"effects": "bad-effect:foo"})
+    except ValueError as exc:
+        assert "unlock-recipe" in str(exc)
+    else:
+        raise AssertionError("ValueError expected for invalid effect")
+
+
+# ---------------------------------------------------------------------------
 # Demo script test
 # ---------------------------------------------------------------------------
 
@@ -423,6 +531,73 @@ async def ui_add_asset_form():
             assert isinstance(app.screen, ProjectScreen)
             rows = app.screen.query(AssetRow)
             assert len(rows) == 1, f"expected 1 asset row, got {len(rows)}"
+
+
+@test("ui: technology configuration page saves prerequisites, fioles and effects", ui=True)
+async def ui_technology_config_page():
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen)
+            # switch the type select to technology -> its fields appear
+            app.screen.query_one("#aa-type", Select).value = "technology"
+            await pilot.pause()
+            await pilot.pause()
+            for field_id in ["#tf-prerequisites", "#tf-unit_ingredients",
+                             "#tf-unit_count", "#tf-unit_time", "#tf-effects"]:
+                app.screen.query_one(field_id, Input)  # raises if missing
+            app.screen.query_one("#aa-name", Input).value = "gear-tech"
+            app.screen.query_one("#aa-locale", Input).value = "Gear Tech"
+            app.screen.query_one("#tf-prerequisites", Input).value = \
+                "engineering, logistics"
+            app.screen.query_one("#tf-unit_ingredients", Input).value = \
+                "science-pack-0:1, science-pack-1:2"
+            app.screen.query_one("#tf-unit_count", Input).value = "250"
+            app.screen.query_one("#tf-effects", Input).value = \
+                "unlock-recipe:test-mod-gear-recipe"
+            assert await pilot.click("#aa-add", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen), \
+                f"form did not close, got {type(app.screen).__name__}"
+            # verify the persisted config and generated lua
+            loaded = ModProject.load(proj.path)
+            asset = loaded.assets[0]
+            assert asset.config["prerequisites"] == ["engineering", "logistics"]
+            assert asset.config["unit_count"] == 250
+            assert asset.config["unit_ingredients"] == [
+                {"type": "item", "name": "science-pack-0", "amount": 1},
+                {"type": "item", "name": "science-pack-1", "amount": 2},
+            ]
+            lua = data_lua(loaded)
+            assert 'prerequisites = { "engineering", "logistics" }' in lua
+            assert "count = 250" in lua
+            assert 'name="science-pack-1", amount=2' in lua
+            assert 'unlock-recipe' in lua
+
+
+@test("ui: invalid configuration value is rejected with an error", ui=True)
+async def ui_invalid_config_rejected():
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            app.screen.query_one("#aa-type", Select).value = "technology"
+            await pilot.pause()
+            await pilot.pause()
+            app.screen.query_one("#aa-name", Input).value = "bad-tech"
+            app.screen.query_one("#tf-unit_count", Input).value = "abc"
+            await pilot.click("#aa-add", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, AddAssetScreen), \
+                "form closed despite invalid unit_count"
+            assert len(proj.assets) == 0, "asset was created anyway"
 
 
 @test("ui: Browse Files switches tab and clicking a file copies its path", ui=True)

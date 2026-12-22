@@ -58,7 +58,13 @@ L'interface est **entièrement utilisable à la souris** :
 - **Clic sur une carte de projet** → ouvre le projet (ou boutons Open/Delete)
 - **Clic sur « + New Project »** → formulaire de création de mod
 - **Clic sur une ligne d'asset** → aperçu du Lua généré + bouton Delete
-- **Clic sur « + Add Asset »** → formulaire d'ajout (type, nom, icône, description)
+- **Clic sur « + Add Asset »** → formulaire d'ajout avec **page de configuration par type** :
+  - *Item / Outil* : subgroup, order, taille de stack, durabilité (outil)
+  - *Recette* : catégorie, énergie, activée ou non, ingrédients et résultats (`nom:quantité, ...`)
+  - *Technologie* : prérequis/liens, **fioles** (science packs `pack:quantité, ...`), nombre d'unités, temps, déblocages (`unlock-recipe:recette, ...`), position
+  - *Entité / Machine* : type d'entité, catégorie de craft, vitesse, consommation d'énergie, minable, etc.
+  - *Groupe d'items* : order + icône
+  - Les valeurs invalides sont rejetées avec un message d'erreur explicite
 - **Onglet « Detected Files »** : clic sur un fichier → copie son chemin Factorio (`__mod/chemin`) dans le presse-papiers, à coller dans le champ Icon
 - Effets de survol sur tous les éléments cliquables ; molette pour scroller
 

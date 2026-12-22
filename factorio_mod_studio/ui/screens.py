@@ -10,8 +10,10 @@ from pathlib import Path
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen, ModalScreen
+from textual.widget import Widget
 from textual.widgets import (
     Button,
+    Checkbox,
     Footer,
     Header,
     Input,
@@ -26,6 +28,11 @@ from textual import on
 from ..core.project import ModProject, create_project, list_projects, sanitize_name
 from ..core.generator import CodeGenerator, create_asset
 from ..core.assets import AssetDetector
+from ..core.fieldspec import (
+    DESCRIPTION_TYPES,
+    FIELD_SPECS,
+    build_config,
+)
 from ..core.templates import DEFAULT_TEMPLATES
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 
@@ -487,27 +494,42 @@ class AssetDetailScreen(ModalScreen):
 # ---------------------------------------------------------------------------
 
 class AddAssetScreen(ModalScreen):
+    """Add an asset through a configuration page tailored to its type.
+
+    Common fields (name, icon, description) are always shown; the type
+    select swaps the type-specific fields (prerequisites and fioles for
+    a technology, ingredients for a recipe, crafting speed for an entity...).
+    """
+
     CSS = """
     AddAssetScreen {
         align: center middle;
     }
     #add-asset-dialog {
         width: 70;
-        height: auto;
+        height: 85%;
         border: thick $primary;
         background: $surface;
         padding: 1 2;
+    }
+    #add-asset-scroll {
+        height: 1fr;
     }
     .form-row {
         height: auto;
         margin-bottom: 1;
     }
     .form-row Label {
-        width: 20;
+        width: 22;
+    }
+    .type-fields-label {
+        text-style: bold;
+        color: $accent;
+        margin-top: 1;
     }
     .button-row {
         height: auto;
-        margin-top: 2;
+        margin-top: 1;
         align-horizontal: right;
     }
     .button-row Button {
@@ -521,35 +543,70 @@ class AddAssetScreen(ModalScreen):
         super().__init__(**kwargs)
         self.project = project
 
+    @staticmethod
+    def make_field(spec: dict) -> Widget:
+        """Build one form row (or checkbox) from a field spec."""
+        key, label, kind = spec["key"], spec["label"], spec["kind"]
+        default = spec.get("default", "")
+        if kind == "bool":
+            return Checkbox(label, value=bool(default), id=f"tf-{key}")
+        return Horizontal(
+            Label(label),
+            Input(
+                value=str(default),
+                placeholder=spec.get("placeholder", ""),
+                id=f"tf-{key}",
+            ),
+            classes="form-row",
+        )
+
     def compose(self) -> ComposeResult:
         type_options = [
             (info["name"], key) for key, info in DEFAULT_TEMPLATES.items()
         ]
         with Vertical(id="add-asset-dialog"):
             yield Label("[bold]Add New Asset[/]")
-            with Horizontal(classes="form-row"):
-                yield Label("Type:")
-                yield Select(
-                    type_options,
-                    value="item",
-                    id="aa-type",
-                    allow_blank=False,
-                )
-            with Horizontal(classes="form-row"):
-                yield Label("Internal name:")
-                yield Input(placeholder="my-item", id="aa-name")
-            with Horizontal(classes="form-row"):
-                yield Label("Display name:")
-                yield Input(placeholder="My Item", id="aa-locale")
-            with Horizontal(classes="form-row"):
-                yield Label("Icon (optional):")
-                yield Input(placeholder="graphics/icons/my-item.png", id="aa-icon")
-            with Horizontal(classes="form-row"):
-                yield Label("Description:")
-                yield Input(placeholder="A cool item", id="aa-desc")
+            with VerticalScroll(id="add-asset-scroll"):
+                with Horizontal(classes="form-row"):
+                    yield Label("Type:")
+                    yield Select(
+                        type_options,
+                        value="item",
+                        id="aa-type",
+                        allow_blank=False,
+                    )
+                with Horizontal(classes="form-row"):
+                    yield Label("Internal name:")
+                    yield Input(placeholder="my-item", id="aa-name")
+                with Horizontal(classes="form-row"):
+                    yield Label("Display name:")
+                    yield Input(placeholder="My Item", id="aa-locale")
+                with Horizontal(classes="form-row"):
+                    yield Label("Icon (optional):")
+                    yield Input(placeholder="graphics/icons/my-item.png", id="aa-icon")
+                with Horizontal(classes="form-row", id="aa-desc-row"):
+                    yield Label("Description:")
+                    yield Input(placeholder="A cool item", id="aa-desc")
+                yield Label("Configuration du type :", classes="type-fields-label")
+                with Vertical(id="type-fields"):
+                    for spec in FIELD_SPECS["item"]:
+                        yield self.make_field(spec)
             with Horizontal(classes="button-row"):
                 yield Button("Add", variant="success", id="aa-add")
                 yield Button("Cancel", id="aa-cancel")
+
+    @on(Select.Changed, "#aa-type")
+    async def type_changed(self, event: Select.Changed) -> None:
+        await self.rebuild_type_fields(event.value)
+
+    async def rebuild_type_fields(self, asset_type: str) -> None:
+        """Swap the type-specific configuration fields."""
+        container = self.query_one("#type-fields", Vertical)
+        await container.remove_children()
+        for spec in FIELD_SPECS.get(asset_type, []):
+            await container.mount(self.make_field(spec))
+        self.query_one("#aa-desc-row").display = \
+            asset_type in DESCRIPTION_TYPES
 
     @on(Button.Pressed, "#aa-add")
     def add(self) -> None:
@@ -565,8 +622,21 @@ class AddAssetScreen(ModalScreen):
         if not locale:
             locale = name
 
-        config = {}
-        if desc:
+        values = {}
+        for spec in FIELD_SPECS.get(asset_type, []):
+            key = spec["key"]
+            if spec["kind"] == "bool":
+                values[key] = self.query_one(f"#tf-{key}", Checkbox).value
+            else:
+                values[key] = self.query_one(f"#tf-{key}", Input).value
+
+        try:
+            config = build_config(asset_type, values)
+        except ValueError as exc:
+            self.app.notify(str(exc), severity="error")
+            return
+
+        if desc and asset_type in DESCRIPTION_TYPES:
             config["description"] = desc
 
         if asset_type in DEFAULT_TEMPLATES:
