@@ -48,7 +48,7 @@ from .core.templates import (
     DEFAULT_TEMPLATES,
     TEMPLATE_CATEGORIES,
 )
-from .core.validator import validate_project
+from .core.validator import validate_asset, validate_project
 
 try:
     from textual.containers import VerticalScroll
@@ -831,6 +831,19 @@ def test_validate_enemy_animation():
             [i.message for i in issues]
 
 
+@test("validator: validate_asset checks a single asset")
+def test_validate_asset_single():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        good = create_asset(proj, "item", "good-item", locale_name="Good Item")
+        bad = create_asset(proj, "item", "bad-item", locale_name="Bad Item",
+                           icon_path="graphics/icons/missing.png")
+        good_issues = validate_asset(proj, good)
+        assert not [i for i in good_issues if i.severity == "error"]
+        bad_issues = validate_asset(proj, bad)
+        assert any(i.severity == "error" and "icon" in i.message for i in bad_issues)
+
+
 @test("validator: CLI reports valid and invalid projects")
 def test_validate_cli():
     import io
@@ -948,6 +961,40 @@ async def ui_asset_detail_and_delete():
             assert isinstance(app.screen, ProjectScreen)
             assert len(app.screen.project.assets) == 0, "asset was not deleted"
             assert len(app.screen.query(AssetRow)) == 0, "asset list not refreshed"
+
+
+@test("ui: test button validates selected asset graphically", ui=True)
+async def ui_test_asset_button():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod", title="Test Mod")
+        create_asset(proj, "item", "good-item", locale_name="Good Item")
+        create_asset(proj, "item", "bad-item", locale_name="Bad Item",
+                     icon_path="graphics/icons/missing.png")
+        app = FactorioModStudioApp(projects_root=tmp)
+        async with run_app(app) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            rows = list(app.screen.query(AssetRow))
+            assert len(rows) == 2
+            # valid asset -> OK
+            await pilot.click(rows[0], offset=(2, 0))
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen)
+            assert await pilot.click("#ad-test", offset=(2, 1))
+            await pilot.pause()
+            assert "[OK]" in app.screen.test_result
+            assert "ERROR" not in app.screen.test_result
+            app.pop_screen()
+            await pilot.pause()
+            await pilot.pause()
+            # invalid asset -> ERROR
+            rows = list(app.screen.query(AssetRow))
+            await pilot.click(rows[1], offset=(2, 0))
+            await pilot.pause()
+            assert isinstance(app.screen, AssetDetailScreen)
+            assert await pilot.click("#ad-test", offset=(2, 1))
+            await pilot.pause()
+            assert "[ERROR]" in app.screen.test_result
 
 
 @test("ui: 'c' shortcut opens selectable asset code with copy button", ui=True)

@@ -174,3 +174,8 @@ qui utilise la config finale du générateur) :
   cohérentes avec les recettes du mod
 
 Rapport `[OK]` / `[WARN]` / `[ERROR]` coloré, code de sortie `1` en cas d'erreur.
+
+Dans l'interface, clique sur une ligne d'asset puis bouton **Tester** : la
+validation graphique est exécutée pour **cet asset seul** (`validate_asset`),
+avec le résultat coloré affiché dans la fenêtre ([OK] vert, [ERROR] rouge,
+[WARN] jaune).

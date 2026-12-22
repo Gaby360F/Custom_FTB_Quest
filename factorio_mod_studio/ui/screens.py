@@ -41,6 +41,7 @@ from ..core.templates import (
     DEFAULT_TEMPLATES,
     TEMPLATE_CATEGORIES,
 )
+from ..core.validator import validate_asset
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 
 
@@ -474,6 +475,11 @@ class AssetDetailScreen(ModalScreen):
         background: $surface;
         padding: 1 2;
     }
+    #ad-test-result {
+        height: auto;
+        max-height: 6;
+        margin-top: 1;
+    }
     .lua-preview {
         height: 1fr;
         min-height: 6;
@@ -498,6 +504,7 @@ class AssetDetailScreen(ModalScreen):
         self.project = project
         self.asset = asset
         self._lua = ""
+        self.test_result = ""
 
     def compose(self) -> ComposeResult:
         self._lua = CodeGenerator(self.project).preview_asset_lua(self.asset)
@@ -514,10 +521,30 @@ class AssetDetailScreen(ModalScreen):
             yield lua_text_area(
                 self._lua, read_only=True, classes="lua-preview", id="ad-code"
             )
+            yield Static("", id="ad-test-result")
             with Horizontal(classes="button-row"):
+                yield Button("Tester", id="ad-test")
                 yield Button("Copy code", id="ad-copy")
                 yield Button("Delete", variant="error", id="ad-delete")
                 yield Button("Close", id="ad-close")
+
+    @on(Button.Pressed, "#ad-test")
+    def test_asset(self) -> None:
+        """Run the graphics validation for this single asset."""
+        issues = validate_asset(self.project, self.asset)
+        if not issues:
+            self.test_result = "[green][OK][/] Asset valid"
+        else:
+            lines = []
+            for issue in issues:
+                if issue.severity == "error":
+                    lines.append(f"[red][ERROR][/] {issue.message}")
+                elif issue.severity == "warning":
+                    lines.append(f"[yellow][WARN][/] {issue.message}")
+                else:
+                    lines.append(f"[green][OK][/] {issue.message}")
+            self.test_result = "\n".join(lines)
+        self.query_one("#ad-test-result", Static).update(self.test_result)
 
     @on(Button.Pressed, "#ad-copy")
     def copy_code(self) -> None:
