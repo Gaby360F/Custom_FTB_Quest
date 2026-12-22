@@ -1732,11 +1732,20 @@ def test_documentation_generation_and_preservation():
 # UI tests for the project tools menu
 # ---------------------------------------------------------------------------
 
+async def click_tool(pilot, selector):
+    """Scroll a tool button into view before clicking it on small terminals."""
+    widget = pilot.app.screen.query_one(selector)
+    widget.scroll_visible(animate=False)
+    await pilot.pause()
+    assert await pilot.click(selector, offset=(2, 1)), \
+        f"Unable to click {selector} on {type(pilot.app.screen).__name__}"
+
+
 async def open_project_tools(pilot):
     from .ui.tools import ToolsScreen
     await pilot.click(pilot.app.screen.query(ProjectCard).first(), offset=(2, 1))
     await pilot.pause()
-    await pilot.click("#tools-btn", offset=(2, 1))
+    await click_tool(pilot, "#tools-btn")
     await pilot.pause()
     assert isinstance(pilot.app.screen, ToolsScreen), type(pilot.app.screen)
 
@@ -1748,7 +1757,7 @@ async def ui_tools_validation():
         app, _ = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
             await open_project_tools(pilot)
-            await pilot.click("#tools-validate", offset=(2, 1))
+            await click_tool(pilot, "#tools-validate")
             await pilot.pause()
             assert isinstance(app.screen, ValidationScreen)
             assert "OK" in app.screen.report_text().plain
@@ -1761,14 +1770,14 @@ async def ui_tools_preset():
         app, _ = make_ui_app(tmp)
         async with run_app(app, size=(120, 45)) as pilot:
             await open_project_tools(pilot)
-            await pilot.click("#tools-presets", offset=(2, 1))
+            await click_tool(pilot, "#tools-presets")
             await pilot.pause()
             assert isinstance(app.screen, PresetScreen)
-            await pilot.click("#preset-apply", offset=(2, 1))
+            await click_tool(pilot, "#preset-apply")
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert len(app.screen.project.assets) == 8
-            await pilot.click("#tools-close", offset=(2, 1))
+            await click_tool(pilot, "#tools-close")
             await pilot.pause()
             assert isinstance(app.screen, ProjectScreen)
             assert len(app.screen.query(AssetRow)) == 8
@@ -1781,14 +1790,14 @@ async def ui_tools_edit_files():
         app, proj = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
             await open_project_tools(pilot)
-            await pilot.click("#tools-edit", offset=(2, 1))
+            await click_tool(pilot, "#tools-edit")
             await pilot.pause()
             assert isinstance(app.screen, EditFilesScreen)
             english = app.screen.query_one("#edit-locale-en", TextArea)
             english.text = english.text.replace("Iron Gear", "Engrenage")
             french = app.screen.query_one("#edit-locale-fr", TextArea)
             french.text = english.text.replace("Engrenage", "Engrenage FR")
-            await pilot.click("#edit-save", offset=(2, 1))
+            await click_tool(pilot, "#edit-save")
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert "Engrenage" in locale_path(proj, "en").read_text()
@@ -1802,13 +1811,13 @@ async def ui_tools_export():
         app, proj = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
             await open_project_tools(pilot)
-            await pilot.click("#tools-export", offset=(2, 1))
+            await click_tool(pilot, "#tools-export")
             await pilot.pause()
             assert isinstance(app.screen, ExportScreen)
             app.screen.query_one("#export-destination", Input).value = str(tmp / "dist")
             app.screen.query_one("#export-bump", Select).value = "patch"
             app.screen.query_one("#export-changelog", Input).value = "UI release"
-            await pilot.click("#export-go", offset=(2, 1))
+            await click_tool(pilot, "#export-go")
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert (tmp / "dist" / "test-mod-0.0.2.zip").is_file()
@@ -1824,7 +1833,7 @@ async def ui_tools_balance_and_docs():
                      config={"results": [("iron-plate", 1)]})
         async with run_app(app, size=(120, 45)) as pilot:
             await open_project_tools(pilot)
-            await pilot.click("#tools-balance", offset=(2, 1))
+            await click_tool(pilot, "#tools-balance")
             await pilot.pause()
             assert isinstance(app.screen, BalanceScreen)
             rendered = app.screen.query_one("#balance-report", Static).render()
@@ -1832,10 +1841,10 @@ async def ui_tools_balance_and_docs():
             app.pop_screen()
             await pilot.pause()
             await pilot.pause()
-            await pilot.click("#tools-docs", offset=(2, 1))
+            await click_tool(pilot, "#tools-docs")
             await pilot.pause()
             assert isinstance(app.screen, DocumentationScreen)
-            await pilot.click("#documentation-write", offset=(2, 1))
+            await click_tool(pilot, "#documentation-write")
             await pilot.pause()
             assert isinstance(app.screen, ToolsScreen)
             assert (proj.path / "README.md").is_file()
