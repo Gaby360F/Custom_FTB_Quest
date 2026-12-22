@@ -53,6 +53,10 @@ class CodeGenerator:
         self._generate_data_lua()
         self._generate_locale()
 
+    def preview_asset_lua(self, asset: ModAsset) -> str:
+        """Return the Lua snippet for a single asset (used by the UI preview)."""
+        return self._asset_to_lua(asset) or "-- No Lua generated for this asset"
+
     def _generate_data_lua(self) -> None:
         lines = [
             f"-- Data file for {self.project.name}",

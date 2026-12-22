@@ -1,51 +1,45 @@
-"""Textual screens for Factorio Mod Studio."""
+"""Textual screens for Factorio Mod Studio.
+
+Mouse-first navigation: every card, row and button can be clicked.
+Lists rebuild themselves after modal dialogs close so the UI always
+reflects the project on disk.
+"""
 
 from pathlib import Path
 
 from textual.app import ComposeResult
-from textual.containers import Horizontal, Vertical, VerticalScroll, Container
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen, ModalScreen
-from textual.widget import Widget
 from textual.widgets import (
     Button,
     Footer,
     Header,
     Input,
     Label,
-    ListView,
-    ListItem,
     Select,
     Static,
-    TextArea,
     TabbedContent,
     TabPane,
-    DataTable,
-    Checkbox,
 )
 from textual import on
-from textual.message import Message
 
-from ..core.project import ModProject, ModAsset, create_project, list_projects, sanitize_name
-from ..core.generator import create_asset
-from ..core.assets import AssetDetector, get_factorio_path_for_asset
+from ..core.project import ModProject, create_project, list_projects, sanitize_name
+from ..core.generator import CodeGenerator, create_asset
+from ..core.assets import AssetDetector
 from ..core.templates import DEFAULT_TEMPLATES
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 
 
-# ---------------------------------------------------------------------------
-# Messages
-# ---------------------------------------------------------------------------
+class ToolButton(Button):
+    """Toolbar button that does not take focus on mouse click.
 
-class ProjectSelected(Message):
-    def __init__(self, project: ModProject):
-        super().__init__()
-        self.project = project
+    TabbedContent switches tabs when focus enters a pane. If a toolbar
+    button took focus, clicking it would fire pane-focus events that
+    revert programmatic tab switches (e.g. Browse Files). Keyboard
+    users keep the shortcuts (a / b / r), so the buttons skip focus.
+    """
 
-
-class AssetCreated(Message):
-    def __init__(self, project: ModProject):
-        super().__init__()
-        self.project = project
+    can_focus = False
 
 
 # ---------------------------------------------------------------------------
@@ -62,6 +56,13 @@ class DashboardScreen(Screen):
         background: $boost;
         padding: 0 2;
     }
+    .header-bar .app-title {
+        width: auto;
+    }
+    .header-bar .path-label {
+        width: 1fr;
+        text-overflow: ellipsis;
+    }
     .project-grid {
         height: auto;
     }
@@ -71,6 +72,13 @@ class DashboardScreen(Screen):
         border: solid $primary;
         padding: 1 2;
         margin: 1;
+    }
+    ProjectCard:hover {
+        border: solid $accent;
+        background: $panel;
+    }
+    ProjectCard:focus {
+        border: solid $accent;
     }
     .card-title {
         text-style: bold;
@@ -108,33 +116,31 @@ class DashboardScreen(Screen):
         with Vertical():
             with Horizontal(classes="header-bar"):
                 yield Static("[bold cyan]Factorio Mod Studio[/]", classes="app-title")
-                yield Static(f"  Projects: {self.projects_root}", classes="path-label")
-            yield Label("Your mods:", classes="section-label")
-            with VerticalScroll(classes="project-grid"):
+                yield Static(f"Projects: {self.projects_root}", classes="path-label")
+                yield Button("+ New Project", variant="primary", id="new-project-btn")
+            yield Label("Your mods (click a card to open):", classes="section-label")
+            with VerticalScroll(classes="project-grid", id="project-grid"):
                 projects = list_projects(self.projects_root)
                 if projects:
                     for proj in projects:
                         yield ProjectCard(proj)
                 else:
                     yield EmptyState(
-                        "No projects yet.\nPress [bold]n[/] to create your first mod!"
+                        "No projects yet.\n"
+                        "Click '+ New Project' or press [bold]n[/] to create your first mod!"
                     )
         yield Footer()
 
-    @on(Button.Pressed, "#new-project-btn")
-    def new_project(self) -> None:
-        self.app.push_screen(NewProjectScreen(self.projects_root))
-
-    def action_new_project(self) -> None:
-        self.app.push_screen(NewProjectScreen(self.projects_root))
-
-    def action_refresh(self) -> None:
-        self.refresh()
+    @on(ProjectCard.Opened)
+    def card_opened(self, event: ProjectCard.Opened) -> None:
+        self.app.push_screen(ProjectScreen(event.project))
 
     @on(Button.Pressed)
-    def card_button(self, event: Button.Pressed) -> None:
+    def dashboard_button(self, event: Button.Pressed) -> None:
         btn_id = event.button.id or ""
-        if btn_id.startswith("open-"):
+        if btn_id == "new-project-btn":
+            self.action_new_project()
+        elif btn_id.startswith("open-"):
             name = btn_id[5:]
             proj = ModProject.load(self.projects_root / name)
             if proj:
@@ -142,6 +148,31 @@ class DashboardScreen(Screen):
         elif btn_id.startswith("delete-"):
             name = btn_id[7:]
             self.app.notify(f"Delete '{name}' — not implemented yet", severity="warning")
+
+    def action_new_project(self) -> None:
+        self.app.push_screen(
+            NewProjectScreen(self.projects_root),
+            callback=self._on_project_created,
+        )
+
+    async def action_refresh(self) -> None:
+        await self._rebuild_project_grid()
+
+    async def _on_project_created(self, result) -> None:
+        await self._rebuild_project_grid()
+
+    async def _rebuild_project_grid(self) -> None:
+        grid = self.query_one("#project-grid", VerticalScroll)
+        await grid.remove_children()
+        projects = list_projects(self.projects_root)
+        if projects:
+            for proj in projects:
+                await grid.mount(ProjectCard(proj))
+        else:
+            await grid.mount(EmptyState(
+                "No projects yet.\n"
+                "Click '+ New Project' or press [bold]n[/] to create your first mod!"
+            ))
 
 
 # ---------------------------------------------------------------------------
@@ -248,6 +279,12 @@ class ProjectScreen(Screen):
         padding: 0 1;
         margin-bottom: 1;
     }
+    AssetRow:hover, DetectedAssetRow:hover {
+        background: $boost;
+    }
+    AssetRow:focus, DetectedAssetRow:focus {
+        background: $panel;
+    }
     .toolbar {
         height: auto;
         padding: 1;
@@ -255,6 +292,11 @@ class ProjectScreen(Screen):
     }
     .toolbar Button {
         margin-right: 1;
+    }
+    .empty-state {
+        color: $text-muted;
+        text-align: center;
+        padding: 4;
     }
     """
 
@@ -280,10 +322,10 @@ class ProjectScreen(Screen):
                 with TabPane("Assets", id="assets"):
                     with Vertical():
                         with Horizontal(classes="toolbar"):
-                            yield Button("+ Add Asset", variant="primary", id="add-asset-btn")
-                            yield Button("Browse Files", id="browse-btn")
-                            yield Button("Regenerate", id="regen-btn")
-                        with VerticalScroll(classes="asset-list"):
+                            yield ToolButton("+ Add Asset", variant="primary", id="add-asset-btn")
+                            yield ToolButton("Browse Files", id="browse-btn")
+                            yield ToolButton("Regenerate", id="regen-btn")
+                        with VerticalScroll(classes="asset-list", id="asset-list"):
                             if self.project.assets:
                                 for asset in self.project.assets:
                                     yield AssetRow(asset)
@@ -299,7 +341,7 @@ class ProjectScreen(Screen):
                         detected = detector.scan()
                         if detected:
                             for a in detected:
-                                yield DetectedAssetRow(a)
+                                yield DetectedAssetRow(a, project_name=self.project.name)
                         else:
                             yield EmptyState(
                                 "No image or sound files found.\n"
@@ -317,11 +359,22 @@ class ProjectScreen(Screen):
             f"  Version:     {p.version}\n"
             f"  Description: {p.description}\n"
             f"  Path:        {p.path}\n\n"
-            f"  [dim]Files in the project folder are auto-detected in the 'Detected Files' tab.[/]"
+            f"  [dim]Click an asset to inspect it. Click a detected file to copy\n"
+            f"  its Factorio path (__mod/path) to the clipboard.[/]"
+        )
+
+    @on(AssetRow.Selected)
+    def asset_selected(self, event: AssetRow.Selected) -> None:
+        self.app.push_screen(
+            AssetDetailScreen(self.project, event.asset),
+            callback=self._on_modal_closed,
         )
 
     def action_add_asset(self) -> None:
-        self.app.push_screen(AddAssetScreen(self.project))
+        self.app.push_screen(
+            AddAssetScreen(self.project),
+            callback=self._on_modal_closed,
+        )
 
     def action_browse_assets(self) -> None:
         self.query_one(TabbedContent).active = "detected"
@@ -329,7 +382,23 @@ class ProjectScreen(Screen):
     def action_regenerate(self) -> None:
         self.project.regenerate_code()
         self.app.notify("Code regenerated!", severity="information")
-        self.refresh()
+
+    async def _on_modal_closed(self, result) -> None:
+        loaded = ModProject.load(self.project.path)
+        if loaded:
+            self.project = loaded
+        await self._rebuild_asset_list()
+
+    async def _rebuild_asset_list(self) -> None:
+        container = self.query_one("#asset-list", VerticalScroll)
+        await container.remove_children()
+        if self.project.assets:
+            for asset in self.project.assets:
+                await container.mount(AssetRow(asset))
+        else:
+            await container.mount(EmptyState(
+                "No assets yet. Click '+ Add Asset' to get started!"
+            ))
 
     @on(Button.Pressed, "#add-asset-btn")
     def add_asset_btn(self) -> None:
@@ -342,6 +411,75 @@ class ProjectScreen(Screen):
     @on(Button.Pressed, "#regen-btn")
     def regen_btn(self) -> None:
         self.action_regenerate()
+
+
+# ---------------------------------------------------------------------------
+# Asset Detail Screen (modal) — click an asset row to open this
+# ---------------------------------------------------------------------------
+
+class AssetDetailScreen(ModalScreen):
+    CSS = """
+    AssetDetailScreen {
+        align: center middle;
+    }
+    #asset-detail-dialog {
+        width: 70;
+        height: auto;
+        border: thick $primary;
+        background: $surface;
+        padding: 1 2;
+    }
+    .lua-preview {
+        height: 12;
+        border: solid $primary-darken-2;
+        margin: 1 0;
+        padding: 0 1;
+    }
+    .button-row {
+        height: auto;
+        margin-top: 1;
+        align-horizontal: right;
+    }
+    .button-row Button {
+        margin-left: 2;
+    }
+    """
+
+    BINDINGS = [("escape", "dismiss", "Close")]
+
+    def __init__(self, project: ModProject, asset, **kwargs):
+        super().__init__(**kwargs)
+        self.project = project
+        self.asset = asset
+
+    def compose(self) -> ComposeResult:
+        lua = CodeGenerator(self.project).preview_asset_lua(self.asset)
+        with Vertical(id="asset-detail-dialog"):
+            yield Label(
+                f"[bold]{self.asset.locale_name}[/] [dim]({self.asset.asset_type})[/]"
+            )
+            yield Label(f"Internal name: [bold]{self.project.name}-{self.asset.name}[/]")
+            if self.asset.icon_path:
+                yield Label(f"Icon: {self.asset.icon_path}")
+            yield Label("[bold]Generated Lua (data.lua):[/]")
+            with VerticalScroll(classes="lua-preview"):
+                yield Static(lua, markup=False)
+            with Horizontal(classes="button-row"):
+                yield Button("Delete", variant="error", id="ad-delete")
+                yield Button("Close", id="ad-close")
+
+    @on(Button.Pressed, "#ad-delete")
+    def delete_asset(self) -> None:
+        self.project.remove_asset(self.asset.id)
+        self.app.notify(f"Asset '{self.asset.name}' deleted", severity="information")
+        self.dismiss(True)
+
+    @on(Button.Pressed, "#ad-close")
+    def close(self) -> None:
+        self.dismiss(False)
+
+    def action_dismiss(self) -> None:
+        self.dismiss(False)
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +522,6 @@ class AddAssetScreen(ModalScreen):
         self.project = project
 
     def compose(self) -> ComposeResult:
-        # Build asset type options from DEFAULT_TEMPLATES
         type_options = [
             (info["name"], key) for key, info in DEFAULT_TEMPLATES.items()
         ]
@@ -432,7 +569,6 @@ class AddAssetScreen(ModalScreen):
         if desc:
             config["description"] = desc
 
-        # Apply template defaults
         if asset_type in DEFAULT_TEMPLATES:
             defaults = DEFAULT_TEMPLATES[asset_type].get("defaults", {})
             config = {**defaults, **config}

@@ -54,11 +54,15 @@ Le mod généré est **prêt à l'emploi** dans Factorio 2.0.
 
 ## Utilisation
 
-1. **Nouveau projet** : touche `n` sur le dashboard
-2. **Ouvrir un projet** : bouton « Open » sur la carte du projet
-3. **Ajouter un asset** : touche `a` ou bouton « + Add Asset »
-4. **Parcourir les fichiers** : onglet « Detected Files » ou touche `b`
-5. **Régénérer le code** : touche `r`
+L'interface est **entièrement utilisable à la souris** :
+- **Clic sur une carte de projet** → ouvre le projet (ou boutons Open/Delete)
+- **Clic sur « + New Project »** → formulaire de création de mod
+- **Clic sur une ligne d'asset** → aperçu du Lua généré + bouton Delete
+- **Clic sur « + Add Asset »** → formulaire d'ajout (type, nom, icône, description)
+- **Onglet « Detected Files »** : clic sur un fichier → copie son chemin Factorio (`__mod/chemin`) dans le presse-papiers, à coller dans le champ Icon
+- Effets de survol sur tous les éléments cliquables ; molette pour scroller
+
+Clavier : `n` nouveau projet, `a` add asset, `b` browse files, `r` regenerate, `Entrée` sur un élément focalisé, `Échap` retour.
 
 ## Structure du code
 
