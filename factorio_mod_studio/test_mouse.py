@@ -15,22 +15,31 @@ import asyncio
 import tempfile
 from pathlib import Path
 
-from textual.widgets import Input, TabbedContent
+try:
+    from textual.widgets import Input, TabbedContent
 
-from .app import FactorioModStudioApp
+    from .legacy_textual_app import FactorioModStudioApp
+    from .ui.widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
+    from .ui.screens import (
+        DashboardScreen,
+        ProjectScreen,
+        NewProjectScreen,
+        AddAssetScreen,
+        AssetDetailScreen,
+    )
+except ImportError:
+    TEXTUAL_AVAILABLE = False
+else:
+    TEXTUAL_AVAILABLE = True
+
 from .core.project import create_project
 from .core.generator import create_asset
-from .ui.widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
-from .ui.screens import (
-    DashboardScreen,
-    ProjectScreen,
-    NewProjectScreen,
-    AddAssetScreen,
-    AssetDetailScreen,
-)
 
 
 async def main() -> None:
+    if not TEXTUAL_AVAILABLE:
+        print("Textual n'est pas installé : tests souris legacy ignorés.")
+        return
     tmp = Path(tempfile.mkdtemp())
     proj = create_project(tmp, "test-mod", title="Test Mod")
     create_asset(proj, "item", "iron-gear", locale_name="Iron Gear")

@@ -1,6 +1,6 @@
 # Factorio Mod Studio
 
-Un studio de création de mods Factorio avec une interface texte intuitive (Textual TUI).
+Un studio de création de mods Factorio avec une interface graphique intuitive (PySide6 / Qt).
 Conçu pour les débutants en modding Factorio — génères du code Lua/JSON valide qui
 funcionne dans le jeu sans modification.
 
@@ -19,6 +19,22 @@ python -m factorio_mod_studio /chemin/vers/mes/mods
 ```
 
 Par défaut, les projets sont créés dans `~/factorio-mods/`.
+
+## Interface PySide6
+
+Le lanceur principal ouvre une fenêtre Qt avec un thème sombre. Le tableau de
+bord liste les projets ; le double-clic ouvre un projet et sa liste d'assets.
+Les formulaires sont générés depuis les types d'assets, avec des champs
+spécifiques et des boutons de sélection de fichiers.
+
+Les icônes, pictures et animations sont affichées avec `QPixmap`, ce qui permet
+de charger aussi les JPEG, WebP et autres formats pris en charge par Qt. Le
+bouton **Viewer** affiche les images natives à gauche et les tests en temps réel
+à droite. Le code Lua est sélectionnable, copiable et coloré.
+
+Sous Debian, si Qt signale une bibliothèque graphique absente, installe les
+dépendances système habituelles de Qt (`libgl1`, `libegl1`, `libxkbcommon0`,
+`libglib2.0-0t64`, `libfreetype6`, `libfontconfig1` et `libdbus-1-3`).
 
 ## Fonctionnalités
 
@@ -55,9 +71,9 @@ Le mod généré est **prêt à l'emploi** dans Factorio 2.0.
 ## Utilisation
 
 L'interface est **entièrement utilisable à la souris** :
-- **Clic sur une carte de projet** → ouvre le projet (ou boutons Open/Delete)
+- **Double-clic sur un projet** (ou bouton **Open**) → ouvre le projet
 - **Clic sur « + New Project »** → formulaire de création de mod
-- **Clic sur une ligne d'asset** → aperçu du Lua généré + bouton Delete
+- **Clic sur une ligne d'asset** → aperçu natif de l'icône ; **Details / Code** ouvre le Lua
 - **Clic sur « + Add Asset »** → formulaire d'ajout avec **page de configuration par type** :
   - *Item / Outil* : subgroup, order, taille de stack, durabilité (outil)
   - *Recette* : catégorie, énergie, activée ou non, ingrédients et résultats (`nom:quantité, ...`)
@@ -69,33 +85,36 @@ L'interface est **entièrement utilisable à la souris** :
 
 Le sélecteur de types **sépare chaque type** : 📦 Item, 🔧 Outil, 🗂️ Groupe d'items, ⚗️ Recette, 🔬 Technologie, 🏭 Entité / Machine, 👹 Monstre.
 
-**Voir le code d'un asset** : clic sur une ligne (ou touche `Entrée`), ou raccourci **`c`** sur une ligne focalisée. Le code Lua s'affiche dans une zone **sélectionnable à la souris**, avec un bouton **Copy code** pour le copier dans le presse-papiers.
+**Voir le code d'un asset** : clique sur **Details / Code** ou fais un double-clic sur une ligne. Le code Lua s'affiche dans une zone **sélectionnable**, avec un bouton **Copy code** pour le copier dans le presse-papiers.
 
-**Coloration syntaxique Lua** : les zones de code (aperçu du code et champ « Code Lua personnalisé ») sont colorées comme dans VS Code, via tree-sitter (`tree-sitter-lua`, installé avec `requirements.txt`).
+**Coloration syntaxique Lua** : les zones de code Qt utilisent un colorateur Lua natif. L'ancienne coloration tree-sitter reste disponible dans l'interface legacy Textual.
 
-**Déploiement** : bouton **Déployer** dans l'éditeur de projet (ou touche `d`). Choisis le dossier mods de Factorio (pré-rempli avec `~/.factorio/mods` sous Linux, `%APPDATA%/Factorio/mods` sous Windows) : le dossier du mod y est copié, ou **mis à jour** s'il existe déjà. Les métadonnées du studio ne sont pas copiées.
+**Déploiement** : bouton **Deploy** dans l'éditeur de projet. Choisis le dossier mods de Factorio (pré-rempli avec `~/.factorio/mods` sous Linux, `%APPDATA%/Factorio/mods` sous Windows) : le dossier du mod y est copié, ou **mis à jour** s'il existe déjà. Les métadonnées du studio ne sont pas copiées.
 
 **Images manquantes** : Factorio exige une icône pour chaque item et une picture pour chaque entité. Si tu n'en fournis pas, le studio génère automatiquement un **placeholder damier violet/noir (style Minecraft)** dans `graphics/icons/placeholder.png` et `graphics/entities/placeholder.png`, référencés dans le Lua généré — le mod charge donc toujours dans le jeu. Les dimensions des images personnalisées sont lues automatiquement.
   - *Groupe d'items* : order + icône
   - Les valeurs invalides sont rejetées avec un message d'erreur explicite
-- **Onglet « Detected Files »** : clic sur un fichier → copie son chemin Factorio (`__mod/chemin`) dans le presse-papiers, à coller dans le champ Icon
-- Effets de survol sur tous les éléments cliquables ; molette pour scroller
+- **Browse Files** : double-clic sur un fichier (ou **Copy Factorio path**) pour copier son chemin `__mod/chemin` dans le presse-papiers
+- Les listes et formulaires Qt gèrent naturellement le défilement et le redimensionnement
 
-Clavier : `n` nouveau projet, `a` add asset, `b` browse files, `r` regenerate, `Entrée` sur un élément focalisé, `Échap` retour.
+La navigation principale se fait à la souris ; les anciens raccourcis Textual sont documentés dans la suite legacy.
 
 ## Structure du code
 
 ```
 factorio_mod_studio/
-├── app.py              # Point d'entrée Textual
+├── app.py              # Point d'entrée PySide6
+├── legacy_textual_app.py # Ancienne interface Textual (tests legacy)
 ├── core/
 │   ├── project.py      # Gestion des projets (création, chargement)
 │   ├── assets.py       # Détection d'assets (images, sons)
 │   ├── generator.py    # Génération du code Lua
 │   └── templates.py    # Templates Lua pour chaque type d'asset
 └── ui/
-    ├── screens.py      # Écrans Textual (dashboard, éditeur, formulaires)
-    └── widgets.py      # Widgets personnalisés
+    ├── pyside_app.py   # Fenêtre principale Qt
+    ├── pyside_dialogs.py # Projets, assets, préférences et navigateur Factorio
+    ├── pyside_tools.py # Outils projet et viewer d'images Qt
+    └── screens.py      # Écrans Textual legacy
 ```
 
 ## Exemple de mod généré
@@ -140,24 +159,25 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
+La suite Qt teste la nouvelle interface en mode offscreen, y compris la
+navigation à la souris, les sept types d'assets, les images natives, les
+préférences, l'import, le déploiement et les sauvegardes :
+
 ```bash
-python -m factorio_mod_studio.test_all           # rapport coloré (vert [PASS], rouge [FAIL])
-python -m factorio_mod_studio.test_all --verbose # tracebacks completes
-python -m factorio_mod_studio.test_all --live    # mode visible
+QT_QPA_PLATFORM=offscreen python -m unittest factorio_mod_studio.test_pyside -v
 ```
 
-Le mode `--live` ouvre une **fenêtre de terminal séparée** (Konsole ou xterm) :
-l'application y est visible (pas en headless), tu vois les écrans bouger pendant
-que les tests cliquent, avec un **panneau de résultats coloré à droite** —
-[PASS] en vert, [FAIL] en rouge avec l'erreur, [RUN] en jaune. La fenêtre
-**s'ouvre au lancement et se ferme à la fin** des tests. Si aucun terminal
-n'est disponible, le mode live se lance dans le terminal courant. Les flags
-`--verbose` / `-v` sont transmis à la fenêtre.
+La suite legacy couvre le moteur et l'ancienne interface Textual :
 
-Pendant l'exécution, la **fenêtre d'origine affiche aussi les résultats en
-temps réel et en couleur** ([PASS] vert, [FAIL] rouge avec l'erreur, [RUN] jaune) :
-la fenêtre séparée écrit les résultats dans un fichier partagé que la fenêtre
-d'origine suit et affiche au fur et à mesure.
+```bash
+python -m factorio_mod_studio.test_all
+python -m factorio_mod_studio.test_mouse
+```
+
+Textual n'est plus une dépendance principale. Si Textual n'est pas installé,
+les tests UI legacy sont ignorés avec une explication ; les tests du moteur
+restent exécutables. Les anciens modes `--live` et `--verbose` restent réservés
+à cette suite legacy.
 
 ## Validation graphique des assets
 
@@ -180,32 +200,24 @@ validation graphique est exécutée pour **cet asset seul** (`validate_asset`),
 avec le résultat coloré affiché dans la fenêtre ([OK] vert, [ERROR] rouge,
 [WARN] jaune).
 
-## Viewer graphique (fenêtre séparée)
+## Viewer graphique Qt
 
-Dans la fenêtre de détail d'un asset, bouton **Viewer** : ouvre une fenêtre
-séparée avec **l'asset rendu à gauche** (icône, picture, frames d'animation
-en blocs de couleur terminal, transparence compositée sur un damier style
-Factorio) et **les tests à droite en temps réel** (rafraîchis chaque seconde).
-
-Commande directe :
-```bash
-python -m factorio_mod_studio.viewer <dossier_du_mod> <nom_asset>
-```
+Dans la page d'un projet, sélectionne un asset puis clique sur **Viewer** :
+la fenêtre Qt affiche **l'icône, la picture et les frames d'animation avec
+QPixmap** à gauche, et **les tests en temps réel** à droite. Qt charge
+nativement les images PNG, JPEG, WebP et les autres formats pris en charge.
+L'ancien viewer Textual (`python -m factorio_mod_studio.viewer ...`) reste
+disponible pour la suite legacy.
 
 ## Coloration syntaxique Lua
 
-La coloration du code Lua nécessite `tree-sitter` et `tree-sitter-lua`
-(tous deux dans `requirements.txt`) :
-```bash
-pip install -r factorio_mod_studio/requirements.txt
-```
-Sans ces paquets, l'éditeur reste en texte simple, un avertissement
-s'affiche dans l'interface et les tests de coloration sont ignorés
-`[SKIP]` avec une explication.
+La nouvelle interface Qt utilise `LuaHighlighter`, intégré à `pyside_common.py`.
+Les paquets `tree-sitter` et `tree-sitter-lua` restent dans `requirements.txt`
+pour l'ancienne interface Textual et ses tests de coloration.
 
-## Outils projet (bouton **Tools**, touche `t`)
+## Outils projet (bouton **Tools**)
 
-Le menu **Tools** de l'éditeur de projet donne accès à six aides :
+Le menu **Tools** de l'éditeur de projet donne accès à huit aides :
 
 - **Validation complète** : en plus des textures et animations, le studio
   vérifie `info.json`, les locales, les références entre assets du mod et la
@@ -241,7 +253,7 @@ souris du menu Tools.
   `ingredient`, `result`, `machine`, `prerequisite`, `unlock` et `loot` sont
   affichées ; les prototypes du jeu de base et les références manquantes sont
   identifiable. Un asset du mod peut être ouvert depuis le graphe.
-- **Import d'un mod existant** (bouton **+ Import** ou touche `i`) : copie un
+- **Import d'un mod existant** (bouton **+ Import**) : copie un
   dossier Factorio contenant `info.json` dans les projets. Le `data.lua`
   d'origine est conservé dans `custom-data.lua` et chargé par un `require` ;
   les assets Studio peuvent ensuite être ajoutés sans supprimer ce Lua. Les
@@ -261,23 +273,24 @@ Les templates complets sont dans **Tools → Apply a ready-made preset** :
 récompense, technologie et ennemis avec butin).
 
 Pour créer une recette avec les ressources du jeu de base :
-1. Ouvre **Settings** sur le dashboard (ou la touche `s`) et indique le dossier
+1. Ouvre **Settings** sur le dashboard et indique le dossier
    de données Factorio, par exemple `/opt/factorio/data`,
    `/usr/share/factorio/data` ou le dossier `data/base` de ton installation.
    Les préférences sont enregistrées dans la configuration utilisateur.
 2. Dans **Add Asset**, choisis le type **Recette**, puis clique
    **Base game assets**.
 3. Recherche un nom, filtre le type, sélectionne une ligne pour afficher son
-   icône en blocs colorés, puis choisis **Ingrédients** ou **Résultats** avant
-   **Use selected**. Le nom est inséré au format `nom:1` dans le formulaire.
+   icône avec `QPixmap`, puis choisis **Ingrédients**, **Résultats** ou **Fioles**
+   avant **Use selected**. Le nom est inséré au format `nom:1` dans le formulaire.
 
 Le scanner lit les prototypes Lua et les PNG du dossier choisi ; il ne lance
 pas Factorio et ne modifie pas l'installation.
 
 ## Comparaison visuelle Textual / PySide6
 
-Une maquette facultative en thème sombre compare les deux approches avec les
-mêmes données et les mêmes icônes, sans modifier l'application Textual :
+Une maquette historique en thème sombre compare les deux approches avec les
+mêmes données et les mêmes icônes. PySide6 est maintenant l'interface principale ;
+Textual est conservé uniquement pour la comparaison et les tests legacy :
 [voir la comparaison et les captures](docs/dark-comparison/README.md).
 
 Pour régénérer les captures :

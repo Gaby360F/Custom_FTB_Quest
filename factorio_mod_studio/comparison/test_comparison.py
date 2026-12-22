@@ -26,7 +26,10 @@ class ComparisonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             assets = make_demo_icons(output / "icons")
-            screenshot = Path(asyncio.run(capture_textual(output, assets)))
+            try:
+                screenshot = Path(asyncio.run(capture_textual(output, assets)))
+            except ImportError as error:
+                self.skipTest(f"Textual is optional for the legacy comparison: {error}")
             self.assertTrue(screenshot.is_file())
             svg = screenshot.read_text(encoding="utf-8")
             self.assertIn(DARK_COLORS["background"], svg)

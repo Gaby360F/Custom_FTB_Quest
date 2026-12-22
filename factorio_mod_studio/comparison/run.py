@@ -6,10 +6,11 @@ from pathlib import Path
 import tempfile
 
 from .common import make_demo_icons
-from .textual_demo import DarkTextualComparisonApp
 
 
 async def capture_textual(output_path: Path, assets) -> str:
+    from .textual_demo import DarkTextualComparisonApp
+
     app = DarkTextualComparisonApp(assets)
     async with app.run_test(size=(100, 32)) as pilot:
         await pilot.pause()
@@ -37,8 +38,12 @@ def main() -> int:
     args.output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="fms-comparison-") as temporary:
         assets = make_demo_icons(temporary)
-        textual_path = asyncio.run(capture_textual(args.output, assets))
-        print(f"Textual: {textual_path}")
+        try:
+            textual_path = asyncio.run(capture_textual(args.output, assets))
+        except ImportError as error:
+            print(f"Textual: non installé, capture ignorée ({error})")
+        else:
+            print(f"Textual: {textual_path}")
         try:
             from .pyside_demo import capture_pyside
 

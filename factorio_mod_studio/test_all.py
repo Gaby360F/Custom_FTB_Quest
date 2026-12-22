@@ -71,7 +71,7 @@ try:
     from textual.containers import VerticalScroll
     from textual.widgets import Input, OptionList, Select, Static, TabbedContent, TextArea, Tree
 
-    from .app import FactorioModStudioApp
+    from .legacy_textual_app import FactorioModStudioApp
     from .ui.screens import (
         AddAssetScreen,
         AssetDetailScreen,

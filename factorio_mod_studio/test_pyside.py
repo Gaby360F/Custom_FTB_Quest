@@ -1,0 +1,207 @@
+"""Offscreen Qt tests for the PySide6 Factorio Mod Studio interface."""
+
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+try:
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QDialog, QPushButton
+except ImportError as error:
+    PYSIDE_AVAILABLE = False
+    PYSIDE_ERROR = error
+else:
+    PYSIDE_AVAILABLE = True
+    from .core.generator import create_asset
+    from .core.placeholders import placeholder_png_bytes
+    from .core.preferences import StudioPreferences
+    from .core.project import create_project
+    from .ui.pyside_app import MainWindow
+    from .ui.pyside_common import DARK_STYLESHEET
+    from .ui.pyside_dialogs import (
+        ASSET_TYPE_LABELS,
+        AddAssetDialog,
+        AssetDetailDialog,
+        BaseAssetsDialog,
+        DetectedFilesDialog,
+        NewProjectDialog,
+        PreferencesDialog,
+    )
+    from .ui.pyside_tools import (
+        AssetViewerDialog,
+        BackupDialog,
+        DeployDialog,
+        ImportDialog,
+        ToolsDialog,
+    )
+
+
+@unittest.skipUnless(PYSIDE_AVAILABLE, "PySide6 is required for the Qt interface tests")
+class PySideInterfaceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.app.setStyleSheet(DARK_STYLESHEET)
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="fms-pyside-test-")
+        self.root = Path(self.temporary.name)
+        self.settings_path = self.root / "settings.json"
+        self.project = create_project(self.root, "demo-mod", title="Demo Mod")
+        create_asset(self.project, "item", "iron-gear", locale_name="Iron Gear")
+        self.widgets = []
+
+    def tearDown(self):
+        for widget in reversed(self.widgets):
+            widget.close()
+        self.app.processEvents()
+        self.temporary.cleanup()
+
+    def track(self, widget):
+        self.widgets.append(widget)
+        return widget
+
+    def test_dashboard_mouse_navigation_and_asset_list(self):
+        window = self.track(MainWindow(self.root, self.settings_path))
+        window.show()
+        self.app.processEvents()
+        self.assertEqual(window.project_list.count(), 1)
+        item = window.project_list.item(0)
+        window.project_list.setCurrentItem(item)
+        rectangle = window.project_list.visualItemRect(item)
+        QTest.mouseClick(window.project_list.viewport(), Qt.MouseButton.LeftButton, pos=rectangle.center())
+        QTest.mouseDClick(window.project_list.viewport(), Qt.MouseButton.LeftButton, pos=rectangle.center())
+        self.app.processEvents()
+        self.assertIs(window.stack.currentWidget(), window.project_page)
+        self.assertEqual(window.asset_list.count(), 1)
+        back = window.findChild(QPushButton, "back-dashboard-btn")
+        QTest.mouseClick(back, Qt.MouseButton.LeftButton)
+        self.app.processEvents()
+        self.assertIs(window.stack.currentWidget(), window.dashboard)
+
+    def test_new_project_dialog_creates_factorio_project(self):
+        dialog = self.track(NewProjectDialog(self.root))
+        dialog.name_edit.setText("second-mod")
+        dialog.title_edit.setText("Second Mod")
+        dialog.create()
+        self.assertIsNotNone(dialog.created_project)
+        self.assertTrue((self.root / "second-mod" / "info.json").is_file())
+        self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+
+    def test_add_asset_dialog_supports_every_asset_type(self):
+        project = create_project(self.root, "types")
+        for index, asset_type in enumerate(ASSET_TYPE_LABELS):
+            dialog = self.track(AddAssetDialog(project))
+            dialog.type_combo.setCurrentIndex(dialog.type_combo.findData(asset_type))
+            dialog.name_edit.setText(f"asset-{index}")
+            dialog.save()
+            self.assertIsNotNone(dialog.created_asset, asset_type)
+            self.assertEqual(dialog.created_asset.asset_type, asset_type)
+            dialog.close()
+        self.assertEqual(len(project.assets), len(ASSET_TYPE_LABELS))
+
+    def test_asset_detail_has_selectable_lua_and_copy(self):
+        dialog = self.track(AssetDetailDialog(self.project, self.project.assets[0]))
+        self.assertIn("data:extend", dialog.code_edit.toPlainText())
+        self.assertTrue(dialog.code_edit.isReadOnly())
+        dialog.copy_code()
+        self.assertEqual(self.app.clipboard().text(), dialog.code_edit.toPlainText())
+
+    def test_detected_files_copy_uses_current_row(self):
+        dialog = self.track(DetectedFilesDialog(self.project))
+        self.assertGreater(dialog.list_widget.count(), 0)
+        dialog.list_widget.setCurrentRow(0)
+        dialog.copy_path(False)
+        path = dialog.list_widget.currentItem().data(Qt.ItemDataRole.UserRole)
+        self.assertEqual(self.app.clipboard().text(), f"__demo-mod/{path}")
+
+    def test_viewer_uses_native_pixmaps_and_live_validation(self):
+        asset = create_asset(self.project, "entity", "assembler", locale_name="Assembler")
+        dialog = self.track(AssetViewerDialog(self.project, asset))
+        self.app.processEvents()
+        self.assertFalse(dialog.image_labels["icon_path"].pixmap().isNull())
+        self.assertTrue(dialog.results_edit.toPlainText())
+        dialog.advance()
+        self.assertTrue(dialog.results_edit.toPlainText())
+
+    def test_preferences_dialog_persists_factorio_folder(self):
+        preferences = StudioPreferences()
+        dialog = self.track(PreferencesDialog(preferences, self.settings_path))
+        dialog.folder_edit.setText(str(self.root))
+        dialog.save()
+        self.assertTrue(dialog.saved)
+        self.assertEqual(
+            StudioPreferences.load(self.settings_path).factorio_data_folder,
+            str(self.root),
+        )
+
+    def test_base_asset_browser_filters_and_previews_icon(self):
+        factorio = self.root / "factorio"
+        icons = factorio / "graphics" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "iron-plate.png").write_bytes(placeholder_png_bytes(32))
+        (factorio / "data.lua").write_text(
+            "data:extend({\n"
+            "  {\n"
+            "    type = \"item\",\n"
+            "    name = \"iron-plate\",\n"
+            "    icon = \"__base__/graphics/icons/iron-plate.png\"\n"
+            "  }\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        dialog = self.track(BaseAssetsDialog(StudioPreferences(str(factorio)), target_fields=True))
+        self.assertEqual(len(dialog.assets), 1)
+        dialog.search_edit.setText("iron")
+        self.assertEqual(dialog.list_widget.count(), 1)
+        dialog.list_widget.setCurrentRow(0)
+        self.app.processEvents()
+        self.assertEqual(dialog.selected_asset.name, "iron-plate")
+        self.assertFalse(dialog.preview.pixmap().isNull())
+        dialog.use_asset()
+        self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+
+    def test_import_dialog_preserves_legacy_lua(self):
+        source_root = self.root / "source"
+        source = create_project(source_root, "legacy-mod")
+        source.data_lua_path.write_text("data:extend({ /* legacy */ })\n", encoding="utf-8")
+        dialog = self.track(ImportDialog(self.root))
+        dialog.source_edit.setText(str(source.path))
+        dialog.name_edit.setText("imported-mod")
+        dialog.save()
+        self.assertIsNotNone(dialog.imported_project)
+        self.assertEqual(dialog.imported_project.custom_data_module, "custom-data")
+        self.assertTrue((dialog.imported_project.path / "custom-data.lua").is_file())
+
+    def test_deploy_and_backup_dialogs_use_real_files(self):
+        deploy = self.track(DeployDialog(self.project))
+        mods = self.root / "mods"
+        deploy.folder_edit.setText(str(mods))
+        deploy.save()
+        self.assertTrue((deploy.destination / "info.json").is_file())
+        backup = self.track(BackupDialog(self.project))
+        backup.create()
+        self.assertIn(".zip", backup.status.toPlainText())
+        self.assertTrue(list((self.root / "backups").glob("*.zip")))
+
+    def test_tools_dialog_exposes_all_project_tools(self):
+        dialog = self.track(ToolsDialog(self.project))
+        for name in (
+            "tools-validate",
+            "tools-presets",
+            "tools-edit",
+            "tools-export",
+            "tools-balance",
+            "tools-docs",
+            "tools-graph",
+            "tools-backups",
+        ):
+            self.assertIsNotNone(dialog.findChild(QPushButton, name), name)
+
+
+if __name__ == "__main__":
+    unittest.main()
