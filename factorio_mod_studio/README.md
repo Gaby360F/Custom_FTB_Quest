@@ -153,3 +153,8 @@ que les tests cliquent, avec un **panneau de résultats coloré à droite** —
 **s'ouvre au lancement et se ferme à la fin** des tests. Si aucun terminal
 n'est disponible, le mode live se lance dans le terminal courant. Les flags
 `--verbose` / `-v` sont transmis à la fenêtre.
+
+Pendant l'exécution, la **fenêtre d'origine affiche aussi les résultats en
+temps réel et en couleur** ([PASS] vert, [FAIL] rouge avec l'erreur, [RUN] jaune) :
+la fenêtre séparée écrit les résultats dans un fichier partagé que la fenêtre
+d'origine suit et affiche au fur et à mesure.

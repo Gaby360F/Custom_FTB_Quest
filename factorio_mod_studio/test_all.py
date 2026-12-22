@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 from pathlib import Path
 
@@ -698,6 +699,69 @@ def test_live_launch_fallback():
         assert ta._try_launch_live_window() is None
 
 
+@test("live: results streaming prints lines and handles partial writes")
+def test_results_streaming():
+    import io
+    from contextlib import redirect_stdout
+
+    from . import test_all as ta
+
+    with tempfile.NamedTemporaryFile(
+        prefix="fms-test-stream-", suffix=".jsonl", delete=False
+    ) as f:
+        path = f.name
+    try:
+        offset = 0
+        # a line without newline must not be printed yet
+        with open(path, "wb") as f:
+            f.write(b'{"status": "PASS", "name": "abc", "detail": ""}')
+        offset = ta._print_new_results(path, offset)
+        assert offset == 0, "partial line should not be consumed"
+        # complete the line -> printed
+        with open(path, "ab") as f:
+            f.write(b"\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            offset = ta._print_new_results(path, offset)
+        assert "[PASS]" in buf.getvalue() and "abc" in buf.getvalue()
+        assert offset > 0
+        # a failing entry is printed with its error
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"status": "FAIL", "name": "def", "detail": "boom"}) + "\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            ta._print_new_results(path, offset)
+        assert "[FAIL]" in buf.getvalue() and "boom" in buf.getvalue()
+    finally:
+        os.unlink(path)
+
+
+@test("live: results file append and reset", ui=True)
+def test_results_file_append():
+    from unittest import mock
+
+    from .ui import live_report
+
+    with tempfile.NamedTemporaryFile(
+        prefix="fms-test-report-", suffix=".jsonl", delete=False
+    ) as f:
+        path = f.name
+    try:
+        with mock.patch.dict(os.environ, {"FMS_RESULTS_FILE": path}):
+            live_report.reset_results()
+            live_report.report_pass("test un")
+            live_report.report_fail("test deux", "erreur")
+            with open(path, encoding="utf-8") as f:
+                entries = [json.loads(line) for line in f if line.strip()]
+            assert [e["status"] for e in entries] == ["PASS", "FAIL"]
+            assert entries[1]["detail"] == "erreur"
+            live_report.reset_results()
+            with open(path, encoding="utf-8") as f:
+                assert f.read() == ""
+    finally:
+        os.unlink(path)
+
+
 # ---------------------------------------------------------------------------
 # Demo script test
 # ---------------------------------------------------------------------------
@@ -1158,6 +1222,43 @@ def _find_terminal():
     return None
 
 
+def _print_new_results(path: str, offset: int) -> int:
+    """Print complete new JSONL result lines with colors; return new offset.
+
+    Incomplete last lines (still being written by the child) are skipped
+    and will be picked up on the next call.
+    """
+    try:
+        with open(path, "rb") as f:
+            f.seek(offset)
+            data = f.read()
+            new_offset = f.tell()
+    except OSError:
+        return offset
+    if not data:
+        return offset
+    if not data.endswith(b"\n"):
+        last_nl = data.rfind(b"\n")
+        if last_nl == -1:
+            return offset
+        data = data[: last_nl + 1]
+        new_offset = offset + len(data)
+    for raw in data.splitlines():
+        try:
+            entry = json.loads(raw.decode("utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        status = entry.get("status", "")
+        name = entry.get("name", "")
+        if status == "PASS":
+            print(f"  {_color('[PASS]', '32')} {name}", flush=True)
+        elif status == "FAIL":
+            print(f"  {_color('[FAIL]', '31')} {name}: {entry.get('detail', '')}", flush=True)
+        else:
+            print(f"  {_color('[RUN]', '33')} {name}", flush=True)
+    return new_offset
+
+
 def _try_launch_live_window():
     """Open the live suite in a separate terminal window and wait for it.
 
@@ -1175,17 +1276,39 @@ def _try_launch_live_window():
     cmd = terminal_command(term, [sys.executable, "-m", "factorio_mod_studio.test_all"] + args)
     env = os.environ.copy()
     env["FMS_LIVE_CHILD"] = "1"  # prevent the child from spawning another window
+    results_file = tempfile.NamedTemporaryFile(
+        prefix="fms-live-", suffix=".jsonl", delete=False
+    )
+    results_path = results_file.name
+    results_file.close()
+    env["FMS_RESULTS_FILE"] = results_path
     print(f"Ouverture d'une fenêtre séparée pour le mode live ({term})…")
+    print("Résultats en temps réel dans cette fenêtre :")
     try:
         process = subprocess.Popen(cmd, env=env)
     except OSError as exc:
         print(f"Impossible d'ouvrir la fenêtre ({exc}) : mode live dans ce terminal.")
+        try:
+            os.unlink(results_path)
+        except OSError:
+            pass
         return None
+    offset = 0
     try:
-        return process.wait()
+        while process.poll() is None:
+            offset = _print_new_results(results_path, offset)
+            time.sleep(0.2)
+        _print_new_results(results_path, offset)  # drain remaining lines
     except KeyboardInterrupt:
         process.terminate()
+        process.wait()
         return 130
+    finally:
+        try:
+            os.unlink(results_path)
+        except OSError:
+            pass
+    return process.returncode
 
 
 def main() -> int:

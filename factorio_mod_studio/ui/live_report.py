@@ -5,6 +5,9 @@ screen when the app runs with ``live_panel=True``) displays them with
 colors: green [PASS], red [FAIL], yellow [RUN].
 """
 
+import json
+import os
+
 from textual.containers import VerticalScroll
 from textual.widgets import Static
 
@@ -21,23 +24,41 @@ def _refresh() -> None:
             pass
 
 
-def report_run(name: str) -> None:
-    RESULTS.append({"status": "RUN", "name": name, "detail": ""})
+def _append_result(status: str, name: str, detail: str = "") -> None:
+    entry = {"status": status, "name": name, "detail": detail}
+    RESULTS.append(entry)
     _refresh()
+    # Stream the result to a shared file so the parent process can display
+    # it in real time in the original terminal window.
+    path = os.environ.get("FMS_RESULTS_FILE")
+    if path:
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+
+def report_run(name: str) -> None:
+    _append_result("RUN", name)
 
 
 def report_pass(name: str) -> None:
-    RESULTS.append({"status": "PASS", "name": name, "detail": ""})
-    _refresh()
+    _append_result("PASS", name)
 
 
 def report_fail(name: str, error: str) -> None:
-    RESULTS.append({"status": "FAIL", "name": name, "detail": error})
-    _refresh()
+    _append_result("FAIL", name, error)
 
 
 def reset_results() -> None:
     RESULTS.clear()
+    path = os.environ.get("FMS_RESULTS_FILE")
+    if path:
+        try:
+            open(path, "w").close()
+        except OSError:
+            pass
     _refresh()
 
 
