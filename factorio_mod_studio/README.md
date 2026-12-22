@@ -273,3 +273,15 @@ Pour créer une recette avec les ressources du jeu de base :
 
 Le scanner lit les prototypes Lua et les PNG du dossier choisi ; il ne lance
 pas Factorio et ne modifie pas l'installation.
+
+## Comparaison visuelle Textual / PySide6
+
+Une maquette facultative en thème sombre compare les deux approches avec les
+mêmes données et les mêmes icônes, sans modifier l'application Textual :
+[voir la comparaison et les captures](docs/dark-comparison/README.md).
+
+Pour régénérer les captures :
+
+```bash
+PYTHONPATH=. python3 -m factorio_mod_studio.comparison.run
+```
