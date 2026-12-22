@@ -62,6 +62,7 @@ try:
         DeployScreen,
         NewProjectScreen,
         ProjectScreen,
+        lua_highlighting_available,
     )
     from .ui.widgets import AssetRow, DetectedAssetRow, ProjectCard
     from .ui.live_report import (
@@ -73,8 +74,10 @@ try:
     )
 
     UI_AVAILABLE = True
+    LUA_HIGHLIGHT_AVAILABLE = lua_highlighting_available()
 except ImportError:
     UI_AVAILABLE = False
+    LUA_HIGHLIGHT_AVAILABLE = False
 
     def report_run(name):
         pass
@@ -96,9 +99,9 @@ except ImportError:
 TESTS = []
 
 
-def test(name, ui=False):
+def test(name, ui=False, lua=False):
     def decorator(func):
-        TESTS.append((name, func, ui))
+        TESTS.append((name, func, ui, lua))
         return func
 
     return decorator
@@ -940,7 +943,7 @@ def make_ui_app(tmp, with_asset=False, with_file=False):
     return FactorioModStudioApp(projects_root=tmp), proj
 
 
-@test("ui: lua_text_area enables Lua syntax highlighting", ui=True)
+@test("ui: lua_text_area enables Lua syntax highlighting", ui=True, lua=True)
 def test_lua_text_area_highlighting():
     from .ui.screens import lua_text_area
 
@@ -1083,8 +1086,9 @@ async def ui_asset_code_shortcut():
             code = app.screen.query_one("#ad-code", TextArea)
             assert "data:extend" in code.text
             assert code.read_only
-            assert code.language == "lua", "code view should use Lua highlighting"
-            assert code.is_syntax_aware, "code view highlighter should be active"
+            if LUA_HIGHLIGHT_AVAILABLE:
+                assert code.language == "lua", "code view should use Lua highlighting"
+                assert code.is_syntax_aware, "code view highlighter should be active"
             assert await pilot.click("#ad-copy", offset=(2, 1))
             await pilot.pause()
             assert isinstance(app.screen, AssetDetailScreen), \
@@ -1218,8 +1222,11 @@ async def ui_custom_lua_field():
             await pilot.pause()
             await pilot.pause()
             code_area = app.screen.query_one("#tf-custom_lua", TextArea)
-            assert code_area.language == "lua", "custom code field should use Lua highlighting"
-            assert code_area.is_syntax_aware, "custom code field highlighter should be active"
+            if LUA_HIGHLIGHT_AVAILABLE:
+                assert code_area.language == "lua", \
+                    "custom code field should use Lua highlighting"
+                assert code_area.is_syntax_aware, \
+                    "custom code field highlighter should be active"
             code_area.text = "-- mon comportement"
             app.screen.query_one("#aa-name", Input).value = "my-machine"
             assert await pilot.click("#aa-add", offset=(2, 1))
@@ -1565,9 +1572,12 @@ def main() -> int:
         print("(mode live : application visible + panneau de résultats coloré)")
     if not UI_AVAILABLE:
         print("(textual not installed: UI tests will be skipped)")
+    elif not LUA_HIGHLIGHT_AVAILABLE:
+        print("(tree-sitter/tree-sitter-lua not installed: "
+              "Lua highlighting tests will be skipped)")
     print("=" * 60)
 
-    for name, func, ui in TESTS:
+    for name, func, ui, lua in TESTS:
         category, label = name.split(": ", 1)
         if category != current_category:
             current_category = category
@@ -1575,6 +1585,11 @@ def main() -> int:
         if ui and not UI_AVAILABLE:
             skipped += 1
             print(f"  {_color('[SKIP]', '33')} {label} (textual is not installed)")
+            continue
+        if lua and not LUA_HIGHLIGHT_AVAILABLE:
+            skipped += 1
+            print(f"  {_color('[SKIP]', '33')} {label} "
+                  "(install tree-sitter and tree-sitter-lua to enable it)")
             continue
         if LIVE:
             report_run(name)

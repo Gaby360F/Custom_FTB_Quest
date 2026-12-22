@@ -48,12 +48,25 @@ from ..core.validator import validate_asset
 from .widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
 
 
+_LUA_HIGHLIGHTING: bool | None = None
+
+
+def lua_highlighting_available() -> bool:
+    """True if Lua syntax highlighting (tree-sitter + tree-sitter-lua) works."""
+    global _LUA_HIGHLIGHTING
+    if _LUA_HIGHLIGHTING is None:
+        try:
+            _LUA_HIGHLIGHTING = TextArea("", language="lua").is_syntax_aware
+        except Exception:
+            _LUA_HIGHLIGHTING = False
+    return _LUA_HIGHLIGHTING
+
+
 def lua_text_area(*args, **kwargs) -> TextArea:
     """TextArea with Lua syntax highlighting (plain text if grammar missing)."""
-    try:
+    if lua_highlighting_available():
         return TextArea(*args, language="lua", **kwargs)
-    except Exception:
-        return TextArea(*args, **kwargs)
+    return TextArea(*args, **kwargs)
 
 
 class ToolButton(Button):
@@ -518,9 +531,15 @@ class AssetDetailScreen(ModalScreen):
             yield Label(f"Internal name: [bold]{self.project.name}-{self.asset.name}[/]")
             if self.asset.icon_path:
                 yield Label(f"Icon: {self.asset.icon_path}")
-            yield Label(
-                "[bold]Generated Lua[/] [dim](clic pour sélectionner le texte, ou bouton Copier)[/]"
-            )
+            if lua_highlighting_available():
+                yield Label(
+                    "[bold]Generated Lua[/] [dim](clic pour sélectionner le texte, ou bouton Copier)[/]"
+                )
+            else:
+                yield Label(
+                    "[bold]Generated Lua[/] [yellow]Coloration Lua indisponible : "
+                    "pip install tree-sitter tree-sitter-lua[/]"
+                )
             yield lua_text_area(
                 self._lua, read_only=True, classes="lua-preview", id="ad-code"
             )
@@ -736,6 +755,8 @@ class AddAssetScreen(ModalScreen):
         if kind == "bool":
             return Checkbox(label, value=bool(default), id=f"tf-{key}")
         if kind == "code":
+            if not lua_highlighting_available():
+                label = f"{label} (coloration Lua indisponible)"
             return Vertical(
                 Label(label),
                 lua_text_area(

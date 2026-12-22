@@ -191,3 +191,14 @@ Commande directe :
 ```bash
 python -m factorio_mod_studio.viewer <dossier_du_mod> <nom_asset>
 ```
+
+## Coloration syntaxique Lua
+
+La coloration du code Lua nécessite `tree-sitter` et `tree-sitter-lua`
+(tous deux dans `requirements.txt`) :
+```bash
+pip install -r factorio_mod_studio/requirements.txt
+```
+Sans ces paquets, l'éditeur reste en texte simple, un avertissement
+s'affiche dans l'interface et les tests de coloration sont ignorés
+`[SKIP]` avec une explication.
