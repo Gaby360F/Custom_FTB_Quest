@@ -108,6 +108,9 @@ FIELD_SPECS = {
         {"key": "subgroup", "label": "Subgroup", "kind": "text",
          "default": "production-machine"},
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
+        {"key": "custom_lua", "label": "Code Lua personnalisé (optionnel)",
+         "kind": "code", "default": "",
+         "placeholder": "data:extend({ ... }) ou data.raw[...] = ..."},
     ],
     "item_group": [
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
@@ -129,6 +132,9 @@ FIELD_SPECS = {
          "kind": "text", "default": "",
          "placeholder": "graphics/entities/monstre-anim.png"},
         {"key": "order", "label": "Order", "kind": "text", "default": "a"},
+        {"key": "custom_lua", "label": "Code Lua personnalisé (optionnel)",
+         "kind": "code", "default": "",
+         "placeholder": "spawner, script de spawn, data.raw..."},
     ],
 }
 
@@ -194,7 +200,7 @@ def build_config(asset_type: str, values: dict) -> dict:
         if not raw:
             continue
         try:
-            if kind == "text":
+            if kind in ("text", "code"):
                 value = raw
             elif kind == "int":
                 value = int(raw)

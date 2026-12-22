@@ -52,9 +52,9 @@ TEMPLATE_FIELDS = {
     "ammo": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
     "recipe": {"name", "locale_name", "icon_path", "category", "energy", "enabled", "ingredients", "results", "extra_fields"},
     "technology": {"name", "locale_name", "description", "icon_path", "icon_size", "prerequisites", "unit_count", "unit_time", "unit_ingredients", "effects", "order", "extra_fields"},
-    "entity": {"name", "locale_name", "description", "icon_path", "icon_size", "picture_path", "picture_width", "picture_height", "direction_count", "width_tiles", "height_tiles", "animation_path", "animation_frame_count", "animation_width", "animation_height", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "extra_fields"},
+    "entity": {"name", "locale_name", "description", "icon_path", "icon_size", "picture_path", "picture_width", "picture_height", "direction_count", "width_tiles", "height_tiles", "animation_path", "animation_frame_count", "animation_width", "animation_height", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "custom_lua", "extra_fields"},
     "item_group": {"name", "locale_name", "icon_path", "order"},
-    "enemy": {"name", "locale_name", "description", "icon_path", "max_health", "movement_speed", "vision_distance", "attack_damage", "attack_range", "attack_cooldown", "run_animation_path", "run_animation_width", "run_animation_height", "run_animation_frame_count", "order", "extra_fields"},
+    "enemy": {"name", "locale_name", "description", "icon_path", "max_health", "movement_speed", "vision_distance", "attack_damage", "attack_range", "attack_cooldown", "run_animation_path", "run_animation_width", "run_animation_height", "run_animation_frame_count", "order", "custom_lua", "extra_fields"},
 }
 
 

@@ -537,6 +537,29 @@ def test_categories():
     assert TEMPLATE_CATEGORIES["recipe"] != TEMPLATE_CATEGORIES["technology"]
 
 
+@test("fieldspec: custom lua code is preserved for machines and monsters")
+def test_custom_lua_parsing():
+    code = 'data.raw["item"]["iron-plate"].stack_size = 200'
+    assert build_config("entity", {"custom_lua": code})["custom_lua"] == code
+    assert build_config("enemy", {"custom_lua": code})["custom_lua"] == code
+    assert "custom_lua" not in build_config("entity", {"custom_lua": "   "})
+
+
+@test("generator: custom lua is appended for machines and monsters")
+def test_custom_lua_generation():
+    with workspace() as tmp:
+        proj = create_project(tmp, "test-mod")
+        create_asset(proj, "entity", "gear-press", locale_name="Gear Press",
+                     config={"custom_lua": "-- spawn behaviour\ndata.raw[\"item\"][\"iron-plate\"].stack_size = 200"})
+        create_asset(proj, "enemy", "crazy-biter", locale_name="Crazy Biter",
+                     config={"custom_lua": "-- mon nid\n-- script de spawn"})
+        lua = data_lua(proj)
+        assert "-- spawn behaviour" in lua
+        assert 'data.raw["item"]["iron-plate"].stack_size = 200' in lua
+        assert "-- mon nid" in lua
+        assert "-- script de spawn" in lua
+
+
 @test("fieldspec: invalid integer raises an explanatory error")
 def test_invalid_integer():
     try:
@@ -779,6 +802,34 @@ async def ui_entity_placeholders():
             assert (proj.path / "graphics/entities/gear-press-animation.png").is_file()
 
 
+@test("ui: custom lua code field for machines and monsters", ui=True)
+async def ui_custom_lua_field():
+    with workspace() as tmp:
+        app, proj = make_ui_app(tmp)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.click(app.screen.query(ProjectCard).first(), offset=(2, 1))
+            await pilot.pause()
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            app.screen.query_one("#aa-type", Select).value = "entity"
+            await pilot.pause()
+            await pilot.pause()
+            code_area = app.screen.query_one("#tf-custom_lua", TextArea)
+            code_area.text = "-- mon comportement"
+            app.screen.query_one("#aa-name", Input).value = "my-machine"
+            assert await pilot.click("#aa-add", offset=(2, 1))
+            await pilot.pause()
+            assert isinstance(app.screen, ProjectScreen)
+            assert "-- mon comportement" in data_lua(ModProject.load(proj.path))
+            # the monster form has the same field
+            await pilot.click("#add-asset-btn", offset=(2, 1))
+            await pilot.pause()
+            app.screen.query_one("#aa-type", Select).value = "enemy"
+            await pilot.pause()
+            await pilot.pause()
+            app.screen.query_one("#tf-custom_lua", TextArea)
+
+
 @test("ui: asset form scroll range adapts to all type-specific fields", ui=True)
 async def ui_asset_form_scrolls_to_all_fields():
     # Regression test: the type-fields container must contribute its full
@@ -800,7 +851,11 @@ async def ui_asset_form_scrolls_to_all_fields():
                     f"{asset_type}: form should be scrollable"
                 scroll.scroll_end(animate=False)
                 await pilot.pause()
-                last = app.screen.query_one("#tf-order", Input)
+                last_field_id = {
+                    "technology": "#tf-order",
+                    "entity": "#tf-custom_lua",
+                }[asset_type]
+                last = app.screen.query_one(last_field_id)
                 viewport_bottom = scroll.region.y + scroll.region.height
                 assert last.region.y >= scroll.region.y, \
                     f"{asset_type}: last field scrolled past the viewport"

@@ -184,6 +184,7 @@ class EntityTemplate:
     result_inventory_size: int = 1
     subgroup: str = "production-machine"
     order: str = "a"
+    custom_lua: str = ""
     extra_fields: dict = field(default_factory=dict)
 
     def to_lua(self, mod_prefix: str = "") -> str:
@@ -269,7 +270,10 @@ class EntityTemplate:
             lines.append(f"    {k} = {v},")
         lines.append("  }")
         lines.append("})")
-        return "\n".join(lines) + "\n"
+        result = "\n".join(lines) + "\n"
+        if self.custom_lua:
+            result += "\n" + self.custom_lua.strip() + "\n"
+        return result
 
 
 @dataclass
@@ -294,6 +298,7 @@ class EnemyTemplate:
     run_animation_height: int = 32
     run_animation_frame_count: int = 2
     order: str = "a"
+    custom_lua: str = ""
     extra_fields: dict = field(default_factory=dict)
 
     def to_lua(self, mod_prefix: str = "") -> str:
@@ -359,7 +364,10 @@ class EnemyTemplate:
             "  }",
             "})",
         ])
-        return "\n".join(lines) + "\n"
+        result = "\n".join(lines) + "\n"
+        if self.custom_lua:
+            result += "\n" + self.custom_lua.strip() + "\n"
+        return result
 
 
 @dataclass

@@ -556,6 +556,13 @@ class AddAssetScreen(ModalScreen):
         color: $accent;
         margin-top: 1;
     }
+    .code-field {
+        height: auto;
+        margin-bottom: 1;
+    }
+    .code-input {
+        height: 6;
+    }
     .button-row {
         height: auto;
         margin-top: 1;
@@ -579,6 +586,17 @@ class AddAssetScreen(ModalScreen):
         default = spec.get("default", "")
         if kind == "bool":
             return Checkbox(label, value=bool(default), id=f"tf-{key}")
+        if kind == "code":
+            return Vertical(
+                Label(label),
+                TextArea(
+                    str(default),
+                    placeholder=spec.get("placeholder", ""),
+                    id=f"tf-{key}",
+                    classes="code-input",
+                ),
+                classes="code-field",
+            )
         return Horizontal(
             Label(label),
             Input(
@@ -658,6 +676,8 @@ class AddAssetScreen(ModalScreen):
             key = spec["key"]
             if spec["kind"] == "bool":
                 values[key] = self.query_one(f"#tf-{key}", Checkbox).value
+            elif spec["kind"] == "code":
+                values[key] = self.query_one(f"#tf-{key}", TextArea).text
             else:
                 values[key] = self.query_one(f"#tf-{key}", Input).value
 
