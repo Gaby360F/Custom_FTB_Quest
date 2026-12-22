@@ -592,10 +592,9 @@ class AddAssetScreen(ModalScreen):
     def compose(self) -> ComposeResult:
         type_options = []
         for category in CATEGORY_ORDER:
-            label = ASSET_CATEGORIES[category]
-            for key, info in DEFAULT_TEMPLATES.items():
-                if TEMPLATE_CATEGORIES.get(key, "items") == category:
-                    type_options.append((f"{label} — {info['name']}", key))
+            for key in DEFAULT_TEMPLATES:
+                if TEMPLATE_CATEGORIES.get(key) == category:
+                    type_options.append((ASSET_CATEGORIES[category], key))
         with Vertical(id="add-asset-dialog"):
             yield Label("[bold]Add New Asset[/]")
             with VerticalScroll(id="add-asset-scroll"):

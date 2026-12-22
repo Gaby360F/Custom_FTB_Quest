@@ -65,7 +65,7 @@ L'interface est **entièrement utilisable à la souris** :
   - *Entité / Machine* : type d'entité, image dans le monde (optionnel), **taille en tuiles (largeur × hauteur)** — le studio dimensionne le collision box et redimensionne les placeholders icône/picture en conséquence (1 tuile = 32 px), **animation de fonctionnement automatique** (2 frames, ou image d'animation custom + nombre de frames), catégories de craft acceptées, vitesse, consommation d'énergie, minable, etc.
   - *Monstre* : prototype `unit` (like biter) — points de vie, vitesse, vision, dégâts/portée/rechargement d'attaque, animation de course automatique ou custom
 
-Le sélecteur de types **groupe les assets par catégorie** : 📦 Objets, ⚗️ Recettes & Tech, 🏭 Machines, 👹 Monstres.
+Le sélecteur de types **sépare chaque type** : 📦 Item, 🔧 Outil, 🗂️ Groupe d'items, ⚗️ Recette, 🔬 Technologie, 🏭 Entité / Machine, 👹 Monstre.
 
 **Voir le code d'un asset** : clic sur une ligne (ou touche `Entrée`), ou raccourci **`c`** sur une ligne focalisée. Le code Lua s'affiche dans une zone **sélectionnable à la souris**, avec un bouton **Copy code** pour le copier dans le presse-papiers.
 

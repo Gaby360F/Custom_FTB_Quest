@@ -526,11 +526,15 @@ def test_enemy_config_parsing():
     assert config["attack_cooldown"] == 60
 
 
-@test("templates: every asset type has a UI category")
+@test("templates: every asset type has its own UI category")
 def test_categories():
     for key in DEFAULT_TEMPLATES:
         assert key in TEMPLATE_CATEGORIES, f"missing category for {key}"
         assert TEMPLATE_CATEGORIES[key] in ASSET_CATEGORIES
+    categories = [TEMPLATE_CATEGORIES[key] for key in DEFAULT_TEMPLATES]
+    assert len(set(categories)) == len(categories), \
+        "each asset type must have its own category"
+    assert TEMPLATE_CATEGORIES["recipe"] != TEMPLATE_CATEGORIES["technology"]
 
 
 @test("fieldspec: invalid integer raises an explanatory error")

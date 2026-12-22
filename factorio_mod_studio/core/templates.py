@@ -458,22 +458,26 @@ DEFAULT_TEMPLATES = {
     },
 }
 
-# Categories used to group asset types in the UI type selector.
+# Each asset type gets its own category/label in the UI type selector,
+# so every type is listed separately (recipe and technology included).
 TEMPLATE_CATEGORIES = {
-    "item": "items",
-    "tool": "items",
-    "item_group": "items",
-    "recipe": "tech",
-    "technology": "tech",
-    "entity": "machines",
-    "enemy": "monsters",
+    "item": "item",
+    "tool": "tool",
+    "item_group": "item_group",
+    "recipe": "recipe",
+    "technology": "technology",
+    "entity": "entity",
+    "enemy": "enemy",
 }
 
 ASSET_CATEGORIES = {
-    "items": "📦 Objets",
-    "tech": "⚗️ Recettes & Tech",
-    "machines": "🏭 Machines",
-    "monsters": "👹 Monstres",
+    "item": "📦 Item",
+    "tool": "🔧 Outil",
+    "item_group": "🗂️ Groupe d'items",
+    "recipe": "⚗️ Recette",
+    "technology": "🔬 Technologie",
+    "entity": "🏭 Entité / Machine",
+    "enemy": "👹 Monstre",
 }
 
-CATEGORY_ORDER = ["items", "tech", "machines", "monsters"]
+CATEGORY_ORDER = ["item", "tool", "item_group", "recipe", "technology", "entity", "enemy"]
