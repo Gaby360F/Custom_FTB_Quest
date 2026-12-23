@@ -35,7 +35,12 @@ et l'image choisis. Les champs de recettes et technologies ont un **éditeur
 visuel** avec recherche d'assets, icônes, quantités et glisser-déposer. Les
 animations peuvent être prévisualisées frame par frame et extraites en PNG.
 Un bouton **Insérer un snippet Lua** propose des exemples pour les machines,
-les monstres, les recettes et le code général.
+les monstres, les recettes et le code général. Les menus de catégories de craft
+affichent d'abord les catégories du jeu de base, puis les options du projet.
+Le bouton **＋ Option** ajoute une catégorie personnalisée dans
+`.fms_project.json` et génère son prototype `recipe-category`. La case
+**Fabricable à la main** ajoute la catégorie aux contrôleurs du personnage dans
+le Lua généré (Factorio exige aussi l'absence d'ingrédients ou produits fluides).
 
 Les icônes, pictures et animations sont affichées avec `QPixmap`, ce qui permet
 de charger aussi les JPEG, WebP et autres formats pris en charge par Qt. Le
@@ -150,6 +155,7 @@ factorio_mod_studio/
 │   ├── guide.py        # Contenu du guide intégré
 │   ├── themes.py       # Palettes clair, sombre et haut contraste
 │   ├── visual.py       # Édition visuelle des listes recipe/technology
+│   ├── crafting.py     # Catégories de craft et craft manuel
 │   ├── snippets.py     # Bibliothèque de snippets Lua
 │   ├── factorio_assets.py # Index Factorio avec cache
 │   ├── base_templates.py  # Templates du jeu de base pour tous les types
@@ -163,6 +169,7 @@ factorio_mod_studio/
     ├── pyside_app.py   # Fenêtre principale Qt
     ├── pyside_dialogs.py # Projets, assets, préférences et navigateur Factorio
     ├── pyside_list_editor.py # Listes visuelles recipe/technology
+    ├── pyside_crafting.py # Menus des catégories de craft
     ├── pyside_animation_editor.py # Spritesheets et extraction des frames
     ├── pyside_snippets.py # Navigateur de snippets Lua
     ├── pyside_guide.py # Guide intégré Qt
@@ -211,8 +218,8 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-`test_all` réunit le moteur, l'interface legacy Textual et les **21 tests
-PySide6** (141 tests au total) :
+`test_all` réunit le moteur, l'interface legacy Textual et les **22 tests
+PySide6** (143 tests au total) :
 
 ```bash
 python -m factorio_mod_studio.test_all

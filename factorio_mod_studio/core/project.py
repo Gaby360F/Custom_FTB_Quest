@@ -132,6 +132,7 @@ class ModProject:
     assets: list[ModAsset] = field(default_factory=list)
     custom_code: bool = False
     custom_data_module: str = ""
+    crafting_categories: list[str] = field(default_factory=list)
 
     @property
     def info_json_path(self) -> Path:
@@ -192,6 +193,7 @@ class ModProject:
             "assets": [a.to_dict() for a in self.assets],
             "custom_code": self.custom_code,
             "custom_data_module": self.custom_data_module,
+            "crafting_categories": self.crafting_categories,
         }
         with open(self.meta_path, "w") as f:
             json.dump(meta, f, indent=2)
@@ -219,6 +221,10 @@ class ModProject:
                 assets=assets,
                 custom_code=meta.get("custom_code", False),
                 custom_data_module=meta.get("custom_data_module", ""),
+                crafting_categories=(
+                    list(meta.get("crafting_categories", []))
+                    if isinstance(meta.get("crafting_categories", []), list) else []
+                ),
             )
         elif info_path.exists():
             with open(info_path) as f:

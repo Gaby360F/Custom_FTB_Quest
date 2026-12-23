@@ -422,6 +422,66 @@ class PySideInterfaceTests(unittest.TestCase):
         self.assertIn("my-machine", editor.toPlainText())
         self.assertIn("data.raw", editor.toPlainText())
 
+    def test_crafting_category_menus_and_project_options(self):
+        from .core.project import ModProject
+        from .ui.pyside_crafting import CraftingCategoryDialog
+
+        factorio = self.root / "crafting-factorio"
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "recipe-category.lua").write_text(
+            "data:extend({\n"
+            "  { type = \"recipe-category\", name = \"crafting\" },\n"
+            "  { type = \"recipe-category\", name = \"advanced-crafting\" },\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        preferences = StudioPreferences(factorio_data_folder=str(factorio))
+        recipe_dialog = self.track(AddAssetDialog(self.project, preferences))
+        recipe_dialog.type_combo.setCurrentIndex(
+            recipe_dialog.type_combo.findData("recipe")
+        )
+        category = recipe_dialog.fields["category"]
+        self.assertGreaterEqual(category.findText("advanced-crafting"), 0)
+        self.assertIn("hand_crafting", recipe_dialog.fields)
+        options = self.track(CraftingCategoryDialog(self.project, preferences))
+        self.assertEqual(
+            options.options_list.item(0).data(Qt.ItemDataRole.UserRole + 1),
+            "jeu de base",
+        )
+        options.name_edit.setText("my-machine")
+        self.assertEqual(options.add_category(), "my-machine")
+        self.assertEqual(
+            ModProject.load(self.project.path).crafting_categories,
+            ["my-machine"],
+        )
+        recipe_dialog.refresh_crafting_category_options()
+        category.setText("my-machine")
+        recipe_dialog.fields["hand_crafting"].setChecked(True)
+        recipe_dialog.name_edit.setText("hand-recipe")
+        recipe_dialog.save()
+        lua = self.project.data_lua_path.read_text(encoding="utf-8")
+        self.assertIn('type = "recipe-category", name = "my-machine"', lua)
+        self.assertIn('table.insert(controller.crafting_categories, "my-machine")', lua)
+        self.assertNotIn("hand_crafting =", lua)
+        entity_dialog = self.track(AddAssetDialog(self.project, preferences))
+        entity_dialog.type_combo.setCurrentIndex(
+            entity_dialog.type_combo.findData("entity")
+        )
+        craft = entity_dialog.fields["craft_category"]
+        self.assertTrue(craft.multiple)
+        self.assertEqual(craft.text(), "crafting")
+        craft.setText("crafting, advanced-crafting")
+        craft.setCurrentIndex(craft.findText("my-machine"))
+        entity_dialog.append_crafting_category("craft_category")
+        self.assertEqual(craft.text(), "crafting, advanced-crafting, my-machine")
+        entity_dialog.name_edit.setText("factory")
+        entity_dialog.save()
+        self.assertEqual(
+            entity_dialog.created_asset.config["craft_category"],
+            ["crafting", "advanced-crafting", "my-machine"],
+        )
+
     def test_theme_selector_updates_interface_and_lua(self):
         preferences = StudioPreferences()
         settings = self.track(PreferencesDialog(preferences, self.settings_path))

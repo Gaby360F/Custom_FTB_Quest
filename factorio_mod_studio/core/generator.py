@@ -19,6 +19,7 @@ from .templates import (
     DEFAULT_TEMPLATES,
 )
 from .assets import AssetDetector
+from .crafting import custom_crafting_category_lua
 from .placeholders import (
     PIXELS_PER_TILE,
     ensure_entity_animation_placeholder,
@@ -50,7 +51,7 @@ TEMPLATE_FIELDS = {
     "item": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
     "tool": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
     "ammo": {"name", "locale_name", "description", "icon_path", "subgroup", "order", "stack_size", "item_type", "extra_fields"},
-    "recipe": {"name", "locale_name", "icon_path", "category", "energy", "enabled", "ingredients", "results", "extra_fields"},
+    "recipe": {"name", "locale_name", "icon_path", "category", "energy", "enabled", "hand_crafting", "ingredients", "results", "extra_fields"},
     "technology": {"name", "locale_name", "description", "icon_path", "icon_size", "prerequisites", "unit_count", "unit_time", "unit_ingredients", "effects", "order", "extra_fields"},
     "entity": {"name", "locale_name", "description", "icon_path", "icon_size", "picture_path", "picture_width", "picture_height", "direction_count", "width_tiles", "height_tiles", "animation_path", "animation_frame_count", "animation_width", "animation_height", "entity_type", "minable", "minable_time", "craft_category", "crafting_speed", "energy_usage", "ingredient_count", "result_inventory_size", "subgroup", "order", "custom_lua", "extra_fields"},
     "item_group": {"name", "locale_name", "icon_path", "order"},
@@ -80,6 +81,10 @@ class CodeGenerator:
             "-- Edit assets through the UI; manual changes may be overwritten.",
             "",
         ]
+        custom_categories = custom_crafting_category_lua(self.project)
+        if custom_categories:
+            lines.append(custom_categories.rstrip())
+            lines.append("")
         for asset in self.project.assets:
             lua = self._asset_to_lua(asset)
             if lua:

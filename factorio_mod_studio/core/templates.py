@@ -7,6 +7,8 @@ Each template produces valid Lua that works in-game without modification.
 from dataclasses import dataclass, field
 from typing import Optional
 
+from .crafting import hand_crafting_lua
+
 
 def _loc_key(kind: str, name: str) -> str:
     """Build a Factorio localised string reference."""
@@ -60,6 +62,7 @@ class RecipeTemplate:
     category: str = "crafting"
     energy: float = 0.5
     enabled: bool = False
+    hand_crafting: bool = False
     icon_path: str = ""
     extra_fields: dict = field(default_factory=dict)
 
@@ -93,7 +96,10 @@ class RecipeTemplate:
             lines.append(f"    {k} = {v},")
         lines.append("  }")
         lines.append("})")
-        return "\n".join(lines) + "\n"
+        result = "\n".join(lines) + "\n"
+        if self.hand_crafting:
+            result += "\n" + hand_crafting_lua(self.category)
+        return result
 
 
 @dataclass

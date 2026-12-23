@@ -12,6 +12,7 @@ _TYPE_NAMES = {
     "entity": "entity",
     "unit": "enemy",
     "item-group": "item_group",
+    "recipe-category": "crafting_category",
 }
 
 
@@ -328,6 +329,8 @@ def config_from_lua(text: str) -> dict | None:
         _common(config, data, ("order",))
         _put(config, "icon_path", _filename(data.get("icon")))
         _put(config, "locale_name", _localised_text(data, "localised_name"))
+    elif asset_type == "crafting_category":
+        config, known = {}, {"type", "name"}
     else:
         config, known = _entity_config(data, raw_type)
     extra = {}

@@ -35,10 +35,12 @@ from ..core.generator import CodeGenerator, create_asset, update_asset
 from ..core.i18n import LANGUAGE_NAMES, TranslationManager
 from ..core.preferences import StudioPreferences
 from ..core.project import ModAsset, create_project, sanitize_name
+from ..core.crafting import crafting_category_options
 from ..core.snippets import append_snippet
 from ..core.themes import THEME_ORDER
 from ..core.validator import validate_asset
 from .pyside_common import LuaHighlighter, PixmapLabel, apply_theme, asset_pixmap, issues_text
+from .pyside_crafting import CraftingCategoryComboBox, CraftingCategoryDialog
 
 
 ASSET_TYPE_LABELS = {
@@ -267,7 +269,10 @@ class AddAssetDialog(QDialog):
         for spec in FIELD_SPECS.get(asset_type, []):
             key = spec["key"]
             kind = spec["kind"]
-            if kind == "bool":
+            if key in {"category", "craft_category"}:
+                editor = CraftingCategoryComboBox(multiple=key == "craft_category")
+                editor.setText(str(spec.get("default", "")))
+            elif kind == "bool":
                 editor = QCheckBox()
                 editor.setChecked(bool(spec.get("default", False)))
             elif kind == "code":
@@ -280,6 +285,10 @@ class AddAssetDialog(QDialog):
                 if spec.get("placeholder"):
                     editor.setPlaceholderText(spec["placeholder"])
             editor.setObjectName(f"aa-{key}")
+            if key == "hand_crafting":
+                editor.setToolTip(
+                    "Factorio exige aussi l’absence d’ingrédients ou de produits fluides."
+                )
             self.fields[key] = editor
             self.dynamic_form.addRow(spec["label"], editor)
             if isinstance(editor, QCheckBox):
@@ -294,6 +303,20 @@ class AddAssetDialog(QDialog):
                 browse.setObjectName(f"aa-{key}-browse")
                 browse.clicked.connect(lambda checked=False, field=key: self.browse_field(field))
                 actions.append(browse)
+            if key in {"category", "craft_category"}:
+                add_option = QPushButton("＋ Option")
+                add_option.setObjectName(f"aa-{key}-add")
+                add_option.clicked.connect(
+                    lambda checked=False, field=key: self.open_crafting_category_editor(field)
+                )
+                actions.append(add_option)
+                if key == "craft_category":
+                    append_option = QPushButton("Ajouter à la liste")
+                    append_option.setObjectName("aa-craft_category-append")
+                    append_option.clicked.connect(
+                        lambda checked=False, field=key: self.append_crafting_category(field)
+                    )
+                    actions.append(append_option)
             if key in VISUAL_EDITOR_FIELDS:
                 visual = QPushButton("Éditeur visuel")
                 visual.setObjectName(f"aa-{key}-visual")
@@ -322,6 +345,7 @@ class AddAssetDialog(QDialog):
                 for action in actions:
                     action_layout.addWidget(action)
                 self.dynamic_form.addRow("", action_widget)
+        self.refresh_crafting_category_options()
         self.refresh_preview()
 
     def populate_asset(self, asset):
@@ -425,6 +449,27 @@ class AddAssetDialog(QDialog):
         )
         if selected:
             self.fields[key].setText(_relative_image(self.project, selected))
+
+    def refresh_crafting_category_options(self):
+        options = crafting_category_options(self.project, self.preferences)
+        for editor in self.fields.values():
+            if isinstance(editor, CraftingCategoryComboBox):
+                editor.set_categories(options, editor.text())
+
+    def open_crafting_category_editor(self, key):
+        dialog = CraftingCategoryDialog(self.project, self.preferences, parent=self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.result_category:
+            editor = self.fields[key]
+            if isinstance(editor, CraftingCategoryComboBox) and editor.multiple:
+                editor.append_text(dialog.result_category)
+            else:
+                editor.setText(dialog.result_category)
+            self.refresh_crafting_category_options()
+
+    def append_crafting_category(self, key):
+        editor = self.fields.get(key)
+        if isinstance(editor, CraftingCategoryComboBox):
+            editor.append_text(editor.selected_value())
 
     def open_visual_editor(self, key):
         from .pyside_list_editor import VisualEntriesDialog
@@ -870,6 +915,8 @@ class BaseAssetsDialog(QDialog):
         query = self.search_edit.text().strip().lower()
         asset_type = self.type_combo.currentData()
         for asset in self.assets:
+            if asset.asset_type == "crafting_category":
+                continue
             if asset_type != "all":
                 matches = base_asset_matches(asset, asset_type)
                 if asset_type == "entity" and asset.asset_type == "enemy":

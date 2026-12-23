@@ -54,6 +54,8 @@ FIELD_SPECS = {
          "default": 0.5},
         {"key": "enabled", "label": "Activée dès le début", "kind": "bool",
          "default": False},
+        {"key": "hand_crafting", "label": "Fabricable à la main", "kind": "bool",
+         "default": False},
         {"key": "ingredients", "label": "Ingrédients (nom:qté, ...)",
          "kind": "amounts", "default": "",
          "placeholder": "iron-plate:2, copper-plate:1"},

@@ -30,6 +30,7 @@ _TYPE_NAMES = {
     "item": "item", "tool": "item", "ammo": "item",
     "recipe": "recipe", "technology": "technology",
     "entity": "entity", "unit": "enemy", "item-group": "item_group",
+    "recipe-category": "crafting_category",
 }
 _ENTITY_PROTOTYPES = {
     "assembling-machine", "furnace", "rocket-silo", "lab", "mining-drill",
@@ -207,7 +208,7 @@ def default_cache_path() -> Path:
 
 
 class FactorioAssetIndex:
-    CACHE_VERSION = 2
+    CACHE_VERSION = 3
     _memory_cache: dict[tuple[str, str], list[FactorioAsset]] = {}
 
     def __init__(self, folder: Path, cache_path: str | Path | None = None,

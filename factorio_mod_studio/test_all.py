@@ -2241,6 +2241,64 @@ def test_factorio_asset_index():
             raise AssertionError("missing Factorio folder accepted")
 
 
+@test("crafting: base categories, project options and hand crafting")
+def test_crafting_categories_and_hand_crafting():
+    from .core.crafting import (
+        add_project_crafting_category,
+        crafting_category_options,
+        scan_base_crafting_categories,
+    )
+    from .core.project import ModProject
+
+    with workspace() as tmp:
+        factorio = tmp / "factorio"
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "recipe-category.lua").write_text(
+            "data:extend({\n"
+            "  { type = \"recipe-category\", name = \"crafting\" },\n"
+            "  { type = \"recipe-category\", name = \"advanced-crafting\" },\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        (prototypes / "recipes.lua").write_text(
+            "data:extend({ { type = \"recipe\", name = \"r\", category = \"advanced-crafting\" } })\n",
+            encoding="utf-8",
+        )
+        (prototypes / "entities.lua").write_text(
+            "data:extend({ { type = \"assembling-machine\", name = \"m\", "
+            "crafting_categories = { \"mining\" } } })\n",
+            encoding="utf-8",
+        )
+        base = scan_base_crafting_categories(factorio)
+        assert base[:2] == ["crafting", "advanced-crafting"]
+        assert "mining" in base
+        project = create_project(tmp / "projects", "demo")
+        preferences = StudioPreferences(factorio_data_folder=str(factorio))
+        options = crafting_category_options(project, preferences)
+        assert options[:len(base)] == base
+        add_project_crafting_category(project, "my-machine")
+        loaded = ModProject.load(project.path)
+        assert loaded.crafting_categories == ["my-machine"]
+        options = crafting_category_options(loaded, preferences)
+        assert options[:len(base)] == base
+        assert options[-1] == "my-machine"
+        create_asset(
+            project, "recipe", "hand-recipe",
+            config={"category": "my-machine", "hand_crafting": True},
+        )
+        create_asset(
+            project, "entity", "factory",
+            config={"craft_category": ["my-machine"]},
+        )
+        lua = project.data_lua_path.read_text(encoding="utf-8")
+        assert 'type = "recipe-category", name = "my-machine"' in lua
+        assert 'data.raw[controller_type]' in lua
+        assert 'table.insert(controller.crafting_categories, "my-machine")' in lua
+        assert 'crafting_categories = { "my-machine" }' in lua
+        assert "hand_crafting =" not in lua
+
+
 @test("factorio assets: base item templates and persistent cache")
 def test_base_item_template_and_cache():
     from .core.base_templates import create_base_item_template

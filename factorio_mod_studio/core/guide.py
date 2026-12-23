@@ -28,7 +28,9 @@ _GUIDE = {
                 "prototypes, copies their icon and fills the prototype fields. "
                 "Recipe and technology lists also have a visual editor with icons, "
                 "quantities and drag-and-drop. Lua snippet buttons provide beginner "
-                "examples for machines, enemies and recipes. "
+                "examples for machines, enemies and recipes. Crafting-category menus "
+                "show base-game options first and save project-specific categories; "
+                "hand-crafting recipes also update character crafting categories. "
                 "The index is cached and refreshed when Lua or PNG files change."
             ),
         },
@@ -96,6 +98,8 @@ _GUIDE = {
                 "champs du prototype. Les listes de recettes et technologies ont aussi "
                 "un éditeur visuel avec icônes, quantités et glisser-déposer. Les boutons "
                 "de snippets Lua fournissent des exemples pour les machines, monstres et recettes. "
+                "Les menus de catégories affichent d'abord le jeu de base et sauvegardent "
+                "les options du projet ; le craft manuel met aussi à jour les catégories du personnage. "
                 "L'index est mis en cache et actualisé si les fichiers Lua "
                 "ou PNG changent."
             ),
