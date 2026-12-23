@@ -35,8 +35,9 @@ from ..core.generator import CodeGenerator, create_asset, update_asset
 from ..core.i18n import LANGUAGE_NAMES, TranslationManager
 from ..core.preferences import StudioPreferences
 from ..core.project import ModAsset, create_project, sanitize_name
+from ..core.themes import THEME_ORDER
 from ..core.validator import validate_asset
-from .pyside_common import LuaHighlighter, PixmapLabel, asset_pixmap, issues_text
+from .pyside_common import LuaHighlighter, PixmapLabel, apply_theme, asset_pixmap, issues_text
 
 
 ASSET_TYPE_LABELS = {
@@ -595,8 +596,10 @@ class PreferencesDialog(QDialog):
         self.settings_path = Path(settings_path)
         self.translator = translator or TranslationManager(preferences.language)
         self._initial_language = preferences.language
+        self._initial_theme = preferences.theme
         self.saved = False
         self.language_changed = False
+        self.theme_changed = False
         self.setWindowTitle(self.tr("preferences.title"))
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -609,6 +612,14 @@ class PreferencesDialog(QDialog):
         if language_index >= 0:
             self.language_combo.setCurrentIndex(language_index)
         form.addRow(self.tr("preferences.language"), self.language_combo)
+        self.theme_combo = QComboBox()
+        self.theme_combo.setObjectName("preferences-theme")
+        for theme_id in THEME_ORDER:
+            self.theme_combo.addItem(self.tr(f"theme.{theme_id}"), theme_id)
+        theme_index = self.theme_combo.findData(preferences.theme)
+        if theme_index >= 0:
+            self.theme_combo.setCurrentIndex(theme_index)
+        form.addRow(self.tr("preferences.theme"), self.theme_combo)
         self.folder_edit = QLineEdit(preferences.factorio_data_folder)
         self.folder_edit.setObjectName("preferences-folder")
         row = QHBoxLayout()
@@ -663,12 +674,15 @@ class PreferencesDialog(QDialog):
     def save(self):
         self.preferences.factorio_data_folder = self.folder_edit.text().strip()
         self.preferences.language = self.language_combo.currentData() or self.preferences.language
+        self.preferences.theme = self.theme_combo.currentData() or self.preferences.theme
         self.language_changed = self.preferences.language != self._initial_language
+        self.theme_changed = self.preferences.theme != self._initial_theme
         try:
             self.preferences.save(self.settings_path)
         except OSError as error:
             _warning(self, error)
             return
+        apply_theme(self.preferences.theme)
         self.saved = True
         self.accept()
 

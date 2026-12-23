@@ -22,7 +22,8 @@ Par défaut, les projets sont créés dans `~/factorio-mods/`.
 
 ## Interface PySide6
 
-Le lanceur principal ouvre une fenêtre Qt avec un thème sombre. Le tableau de
+Le lanceur principal ouvre une fenêtre Qt avec quatre thèmes disponibles :
+sombre, clair, sombre haut contraste et clair haut contraste. Le tableau de
 bord liste les projets ; le double-clic ouvre un projet et sa liste d'assets.
 Les formulaires sont générés depuis les types d'assets, avec des champs
 spécifiques et des boutons de sélection de fichiers. La page projet propose
@@ -36,6 +37,13 @@ Les icônes, pictures et animations sont affichées avec `QPixmap`, ce qui perme
 de charger aussi les JPEG, WebP et autres formats pris en charge par Qt. Le
 bouton **Viewer** affiche les images natives à gauche et les tests en temps réel
 à droite. Le code Lua est sélectionnable, copiable et coloré.
+
+## Thèmes
+
+Ouvre **Paramètres → Thème** pour choisir **Sombre**, **Clair**, **Sombre —
+haut contraste** ou **Clair — haut contraste**. Le choix est enregistré dans les
+préférences et appliqué immédiatement à l'interface Qt, aux aperçus et à la
+coloration syntaxique Lua, y compris dans les fenêtres déjà ouvertes.
 
 ## Traduction JSON
 
@@ -108,7 +116,7 @@ Le sélecteur de types **sépare chaque type** : 📦 Item, 🔧 Outil, 🗂️ 
 
 **Voir le code d'un asset** : clique sur **Details / Code** ou fais un double-clic sur une ligne. Le code Lua s'affiche dans une zone **sélectionnable**, avec un bouton **Copy code** pour le copier dans le presse-papiers.
 
-**Coloration syntaxique Lua** : les zones de code Qt utilisent un colorateur Lua natif. L'ancienne coloration tree-sitter reste disponible dans l'interface legacy Textual.
+**Coloration syntaxique Lua** : les zones de code Qt utilisent un colorateur Lua natif dont les couleurs suivent le thème actif. L'ancienne coloration tree-sitter reste disponible dans l'interface legacy Textual.
 
 **Déploiement** : bouton **Deploy** dans l'éditeur de projet. Choisis le dossier mods de Factorio (pré-rempli avec `~/.factorio/mods` sous Linux, `%APPDATA%/Factorio/mods` sous Windows) : le dossier du mod y est copié, ou **mis à jour** s'il existe déjà. Les métadonnées du studio ne sont pas copiées.
 
@@ -136,6 +144,7 @@ factorio_mod_studio/
 ├── core/
 │   ├── i18n.py         # Chargeur JSON des langues
 │   ├── guide.py        # Contenu du guide intégré
+│   ├── themes.py       # Palettes clair, sombre et haut contraste
 │   ├── factorio_assets.py # Index Factorio avec cache
 │   ├── base_templates.py  # Templates du jeu de base pour tous les types
 │   ├── lua_lite.py     # Lecture des littéraux Lua des prototypes
@@ -193,8 +202,8 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-`test_all` réunit le moteur, l'interface legacy Textual et les **17 tests
-PySide6** (134 tests au total) :
+`test_all` réunit le moteur, l'interface legacy Textual et les **18 tests
+PySide6** (136 tests au total) :
 
 ```bash
 python -m factorio_mod_studio.test_all

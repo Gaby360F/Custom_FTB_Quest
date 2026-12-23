@@ -2,119 +2,153 @@
 
 from pathlib import Path
 import re
+from string import Template
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QPixmap, QSyntaxHighlighter, QTextCharFormat
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QTextEdit
 
 from ..core.generator import CodeGenerator
+from ..core.themes import DEFAULT_THEME, normalize_theme, theme_colors
 
 
-DARK_STYLESHEET = """
+_STYLESHEET_TEMPLATE = Template("""
 QWidget {
-    background-color: #11151c;
-    color: #e6edf3;
+    background-color: $background;
+    color: $text;
     font-family: Sans Serif;
     font-size: 14px;
 }
 QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QListWidget, QTreeWidget {
-    background-color: #1b2330;
-    border: 1px solid #33415c;
+    background-color: $surface;
+    border: 1px solid $border;
     border-radius: 4px;
     padding: 5px;
-    selection-background-color: #24324a;
-    selection-color: #f0a35e;
+    selection-background-color: $selection_background;
+    selection-color: $selection_text;
 }
 QPlainTextEdit, QTextEdit {
     font-family: Monospace;
 }
 QPushButton {
-    background-color: #24324a;
-    border: 1px solid #33415c;
+    background-color: $surface_alt;
+    border: 1px solid $border;
     border-radius: 4px;
     padding: 7px 12px;
 }
 QPushButton:hover {
-    background-color: #33415c;
-    border-color: #f0a35e;
+    background-color: $border;
+    border-color: $accent;
 }
 QPushButton:pressed {
-    background-color: #1b2330;
+    background-color: $surface;
 }
 QPushButton#primaryButton {
-    background-color: #9a5b2e;
-    color: #fff4e8;
-    border-color: #f0a35e;
+    background-color: $primary;
+    color: $accent_text;
+    border-color: $accent;
 }
 QPushButton#dangerButton {
-    background-color: #6e3038;
-    border-color: #b85c68;
+    background-color: $danger;
+    color: $danger_text;
+    border-color: $danger_border;
 }
 QTabWidget::pane {
-    border: 1px solid #33415c;
-    background-color: #11151c;
+    border: 1px solid $border;
+    background-color: $background;
 }
 QTabBar::tab {
-    background-color: #1b2330;
-    color: #9aa7b8;
+    background-color: $surface;
+    color: $muted;
     padding: 9px 16px;
-    border: 1px solid #33415c;
+    border: 1px solid $border;
 }
 QTabBar::tab:selected {
-    color: #f0a35e;
-    background-color: #24324a;
+    color: $accent;
+    background-color: $surface_alt;
 }
 QListWidget::item, QTreeWidget::item {
     padding: 7px;
-    border-bottom: 1px solid #24324a;
+    border-bottom: 1px solid $surface_alt;
 }
 QListWidget::item:selected, QTreeWidget::item:selected {
-    color: #f0a35e;
-    background-color: #24324a;
+    color: $accent;
+    background-color: $selection_background;
 }
 QLabel#titleLabel {
-    color: #f0a35e;
+    color: $accent;
     font-size: 22px;
     font-weight: bold;
 }
 QLabel#subtitleLabel, QLabel#mutedLabel {
-    color: #9aa7b8;
+    color: $muted;
 }
 QLabel#errorLabel {
-    color: #ff7b72;
+    color: $error;
 }
 QScrollArea {
     border: none;
 }
 QSplitter::handle {
-    background-color: #33415c;
+    background-color: $border;
     width: 3px;
 }
 QCheckBox {
     spacing: 8px;
 }
-"""
+""")
+
+
+def stylesheet_for_theme(theme_id=DEFAULT_THEME):
+    return _STYLESHEET_TEMPLATE.substitute(theme_colors(theme_id))
+
+
+DARK_STYLESHEET = stylesheet_for_theme()
+
+
+def current_theme():
+    application = QApplication.instance()
+    if application is not None:
+        value = application.property("fms_theme")
+        if value:
+            return normalize_theme(value)
+    return DEFAULT_THEME
 
 
 class LuaHighlighter(QSyntaxHighlighter):
-    def __init__(self, document):
+    def __init__(self, document, theme=None):
         super().__init__(document)
+        self.theme = normalize_theme(theme or current_theme())
+        self._configure_formats()
+
+    def _configure_formats(self):
+        colors = theme_colors(self.theme)
         keyword = QTextCharFormat()
-        keyword.setForeground(QColor("#ff7b72"))
+        keyword.setForeground(QColor(colors["syntax_keyword"]))
         keyword.setFontWeight(QFont.Weight.Bold)
         string = QTextCharFormat()
-        string.setForeground(QColor("#a5d6a7"))
+        string.setForeground(QColor(colors["syntax_string"]))
         comment = QTextCharFormat()
-        comment.setForeground(QColor("#7d8590"))
+        comment.setForeground(QColor(colors["syntax_comment"]))
         comment.setFontItalic(True)
         number = QTextCharFormat()
-        number.setForeground(QColor("#79c0ff"))
+        number.setForeground(QColor(colors["syntax_number"]))
+        self.keyword_format = keyword
+        self.number_format = number
         self.rules = [
             (re.compile(r"\b(?:and|break|do|else|elseif|end|false|for|function|if|in|local|nil|not|or|repeat|return|then|true|until|while|data|require)\b"), keyword),
             (re.compile(r"\b\d+(?:\.\d+)?\b"), number),
         ]
         self.string_format = string
         self.comment_format = comment
+
+    def set_theme(self, theme):
+        normalized = normalize_theme(theme)
+        if normalized == self.theme:
+            return
+        self.theme = normalized
+        self._configure_formats()
+        self.rehighlight()
 
     def highlightBlock(self, text):
         for pattern, text_format in self.rules:
@@ -195,13 +229,20 @@ def plain_report(text):
 
 
 class PixmapLabel(QLabel):
-    def __init__(self, text="Image indisponible"):
+    def __init__(self, text="Image indisponible", theme=None):
         super().__init__(text)
+        self.theme = normalize_theme(theme or current_theme())
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(180, 180)
+        self.set_theme(self.theme)
+
+    def set_theme(self, theme):
+        self.theme = normalize_theme(theme)
+        colors = theme_colors(self.theme)
         self.setStyleSheet(
-            "QLabel { background-color: #1b2330; border: 1px solid #33415c; "
-            "color: #9aa7b8; padding: 8px; }"
+            "QLabel { background-color: %s; border: 1px solid %s; "
+            "color: %s; padding: 8px; }"
+            % (colors["surface"], colors["border"], colors["muted"])
         )
 
     def show_pixmap(self, pixmap):
@@ -211,3 +252,19 @@ class PixmapLabel(QLabel):
             return
         self.setText("")
         self.setPixmap(pixmap)
+
+
+def apply_theme(theme_id=DEFAULT_THEME):
+    normalized = normalize_theme(theme_id)
+    application = QApplication.instance()
+    if application is None:
+        return normalized
+    application.setProperty("fms_theme", normalized)
+    application.setStyleSheet(stylesheet_for_theme(normalized))
+    for widget in application.allWidgets():
+        if isinstance(widget, PixmapLabel):
+            widget.set_theme(normalized)
+        if isinstance(widget, (QPlainTextEdit, QTextEdit)):
+            for highlighter in widget.document().findChildren(LuaHighlighter):
+                highlighter.set_theme(normalized)
+    return normalized

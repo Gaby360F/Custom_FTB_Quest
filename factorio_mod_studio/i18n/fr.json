@@ -27,6 +27,7 @@
   "project.add_first": "Clique sur '+ Ajouter un asset' pour commencer.",
   "preferences.title": "Paramètres de Factorio Mod Studio",
   "preferences.language": "Langue",
+  "preferences.theme": "Thème",
   "preferences.factorio_folder": "Dossier Factorio",
   "preferences.browse": "Parcourir",
   "preferences.examples": "Exemples : /opt/factorio/data, /usr/share/factorio/data ou data/base.",
@@ -57,5 +58,9 @@
   "base.select_first": "Sélectionne d'abord un asset.",
   "base.no_folder": "Aucun dossier Factorio configuré. Ouvre Paramètres puis indique son chemin.",
   "base.close": "Fermer",
+  "theme.dark": "Sombre",
+  "theme.light": "Clair",
+  "theme.dark-high-contrast": "Sombre — haut contraste",
+  "theme.light-high-contrast": "Clair — haut contraste",
   "common.close": "Fermer"
 }

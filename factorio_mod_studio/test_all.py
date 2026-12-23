@@ -2151,6 +2151,31 @@ def test_preferences_persistence():
         assert loaded.language == "fr"
 
 
+@test("themes: four palettes and theme preference persist")
+def test_theme_palettes_and_preferences():
+    from .core.themes import THEME_ORDER, THEMES, normalize_theme, theme_colors
+
+    assert set(THEME_ORDER) == {
+        "dark", "light", "dark-high-contrast", "light-high-contrast",
+    }
+    assert set(THEMES) == set(THEME_ORDER)
+    for theme_id in THEME_ORDER:
+        colors = theme_colors(theme_id)
+        assert colors["background"].startswith("#")
+        assert colors["syntax_keyword"].startswith("#")
+    assert normalize_theme("missing") == "dark"
+    with workspace() as tmp:
+        path = tmp / "settings.json"
+        preferences = StudioPreferences(theme="light-high-contrast")
+        preferences.save(path)
+        loaded = StudioPreferences.load(path)
+        assert loaded.theme == "light-high-contrast"
+        assert json.loads(path.read_text(encoding="utf-8"))["theme"] == "light-high-contrast"
+        loaded.theme = "not-a-theme"
+        loaded.save(path)
+        assert loaded.theme == "dark"
+
+
 @test("factorio assets: index finds prototypes and icons without nested products")
 def test_factorio_asset_index():
     with workspace() as tmp:

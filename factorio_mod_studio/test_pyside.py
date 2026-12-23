@@ -30,7 +30,7 @@ else:
     from .core.preferences import StudioPreferences
     from .core.project import create_project
     from .ui.pyside_app import MainWindow
-    from .ui.pyside_common import DARK_STYLESHEET
+    from .ui.pyside_common import DARK_STYLESHEET, PixmapLabel, apply_theme
     from .ui.pyside_guide import GuideDialog
     from .ui.pyside_dialogs import (
         ASSET_TYPE_LABELS,
@@ -64,6 +64,7 @@ class PySideInterfaceTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="fms-pyside-test-")
         self.root = Path(self.temporary.name)
         self.settings_path = self.root / "settings.json"
+        apply_theme("dark")
         self.project = create_project(self.root, "demo-mod", title="Demo Mod")
         create_asset(self.project, "item", "iron-gear", locale_name="Iron Gear")
         self.widgets = []
@@ -339,6 +340,40 @@ class PySideInterfaceTests(unittest.TestCase):
         self.assertIsNotNone(dialog.created_asset)
         self.assertIn("energy_required = 2.5", project.data_lua_path.read_text())
         self.assertIn("name=\"iron-plate\", amount=2", project.data_lua_path.read_text())
+
+    def test_theme_selector_updates_interface_and_lua(self):
+        preferences = StudioPreferences()
+        settings = self.track(PreferencesDialog(preferences, self.settings_path))
+        self.assertEqual(settings.theme_combo.count(), 4)
+        settings.theme_combo.setCurrentIndex(
+            settings.theme_combo.findData("light")
+        )
+        settings.save()
+        self.assertEqual(StudioPreferences.load(self.settings_path).theme, "light")
+        self.assertEqual(self.app.property("fms_theme"), "light")
+        detail = self.track(AssetDetailDialog(self.project, self.project.assets[0]))
+        preview = self.track(PixmapLabel())
+        highlighter = detail.highlighter
+        self.assertEqual(highlighter.theme, "light")
+        self.assertEqual(preview.theme, "light")
+        self.assertIn("#f5f5f5", preview.styleSheet())
+        self.assertEqual(
+            highlighter.keyword_format.foreground().color().name(), "#0000ff"
+        )
+        apply_theme("dark-high-contrast")
+        self.assertEqual(highlighter.theme, "dark-high-contrast")
+        self.assertEqual(preview.theme, "dark-high-contrast")
+        self.assertEqual(
+            highlighter.keyword_format.foreground().color().name(), "#ff79c6"
+        )
+        apply_theme("light-high-contrast")
+        self.assertEqual(highlighter.theme, "light-high-contrast")
+        self.assertEqual(preview.theme, "light-high-contrast")
+        self.assertEqual(
+            highlighter.keyword_format.foreground().color().name(), "#0000cc"
+        )
+        self.assertIn("background-color: #ffffff", self.app.styleSheet())
+        apply_theme("dark")
 
     def test_integrated_guide_dialog_navigation(self):
         dialog = self.track(GuideDialog("fr", title="Guide intégré", close_text="Fermer"))

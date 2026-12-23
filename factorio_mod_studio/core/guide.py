@@ -56,8 +56,9 @@ _GUIDE = {
             "id": "settings",
             "title": "Settings and language",
             "content": (
-                "Settings contains the Factorio data folder and the interface language "
-                "(French or English). Translations are stored in JSON files.\n\n"
+                "Settings contains the Factorio data folder, the interface language "
+                "(French or English) and the color theme. Choose light, dark or a "
+                "high-contrast variant; the theme also updates Lua syntax colors.\n\n"
                 "Use Verify next to the folder to check that base-game prototypes and "
                 "icons are readable before importing recipes or other asset templates."
             ),
@@ -120,9 +121,9 @@ _GUIDE = {
             "id": "settings",
             "title": "Paramètres et langue",
             "content": (
-                "Les Paramètres contiennent le dossier de données Factorio et la langue "
-                "de l'interface (français ou anglais). Les traductions sont stockées "
-                "dans des fichiers JSON.\n\n"
+                "Les Paramètres contiennent le dossier de données Factorio, la langue "
+                "de l'interface (français ou anglais) et le thème de couleurs. Choisis "
+                "clair, sombre ou une variante haut contraste ; le Lua change aussi de palette.\n\n"
                 "Clique sur Vérifier à côté du dossier pour contrôler que les prototypes "
                 "et les icônes du jeu de base sont lisibles avant d'importer des recettes "
                 "ou d'autres templates d'assets."

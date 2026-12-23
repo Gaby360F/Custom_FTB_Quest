@@ -25,7 +25,7 @@ from ..core.i18n import TranslationManager
 from ..core.preferences import StudioPreferences, default_preferences_path
 from ..core.project import ModProject, list_projects
 from ..core.validator import validate_asset
-from .pyside_common import DARK_STYLESHEET, PixmapLabel, asset_pixmap, issues_text
+from .pyside_common import PixmapLabel, apply_theme, asset_pixmap, issues_text
 from .pyside_dialogs import (
     AddAssetDialog,
     AssetDetailDialog,
@@ -48,6 +48,7 @@ class MainWindow(QMainWindow):
         self.projects_root.mkdir(parents=True, exist_ok=True)
         self.settings_path = Path(settings_path) if settings_path else default_preferences_path()
         self.preferences = StudioPreferences.load(self.settings_path)
+        apply_theme(self.preferences.theme)
         self.translator = TranslationManager(self.preferences.language)
         self.current_project = None
         self.setWindowTitle(self.tr("app.window_title"))
@@ -280,6 +281,7 @@ class MainWindow(QMainWindow):
         )
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.saved:
             self.translator.set_language(self.preferences.language)
+            apply_theme(self.preferences.theme)
             self.retranslate_ui()
 
     def retranslate_ui(self):
@@ -389,7 +391,7 @@ def main():
     owns_application = application is None
     if owns_application:
         application = QApplication(sys.argv)
-    application.setStyleSheet(DARK_STYLESHEET)
+    apply_theme("dark")
     window = MainWindow(projects_root=root)
     application._fms_window = window
     window.show()
