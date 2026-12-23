@@ -9,7 +9,7 @@ from .common import make_demo_icons
 
 
 async def capture_textual(output_path: Path, assets) -> str:
-    from .textual_demo import DarkTextualComparisonApp
+    from ..legacy.textual_demo import DarkTextualComparisonApp
 
     app = DarkTextualComparisonApp(assets)
     async with app.run_test(size=(100, 32)) as pilot:

@@ -18,9 +18,9 @@ from pathlib import Path
 try:
     from textual.widgets import Input, TabbedContent
 
-    from .legacy_textual_app import FactorioModStudioApp
-    from .ui.widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
-    from .ui.screens import (
+    from .legacy.app import FactorioModStudioApp
+    from .legacy.widgets import ProjectCard, AssetRow, DetectedAssetRow, EmptyState
+    from .legacy.screens import (
         DashboardScreen,
         ProjectScreen,
         NewProjectScreen,

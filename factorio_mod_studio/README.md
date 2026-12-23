@@ -40,6 +40,13 @@ Les traductions sont des fichiers JSON plats dans `factorio_mod_studio/i18n/` :
 `fr.json` et `en.json`. Le chargeur `core/i18n.py` vérifie leur format, utilise
 l'anglais comme fallback et conserve la clé si une traduction manque.
 
+## Guide intégré
+
+Le bouton **Guide** du tableau de bord (ou de la page projet) ouvre un guide
+hors ligne avec un sommaire et des sections en français ou en anglais : création
+d'un projet, assets et templates, images/animations, validation, export et
+paramètres. Il ne nécessite aucune connexion internet.
+
 Sous Debian, si Qt signale une bibliothèque graphique absente, installe les
 dépendances système habituelles de Qt (`libgl1`, `libegl1`, `libxkbcommon0`,
 `libglib2.0-0t64`, `libfreetype6`, `libfontconfig1` et `libdbus-1-3`).
@@ -112,12 +119,19 @@ La navigation principale se fait à la souris ; les anciens raccourcis Textual s
 ```
 factorio_mod_studio/
 ├── app.py              # Point d'entrée PySide6
-├── legacy_textual_app.py # Ancienne interface Textual (tests legacy)
+├── legacy/             # Ancienne interface Textual et viewer legacy
+│   ├── app.py
+│   ├── screens.py
+│   ├── viewer.py
+│   └── ...
 ├── i18n/
 │   ├── en.json         # Traduction anglaise
 │   └── fr.json         # Traduction française
 ├── core/
 │   ├── i18n.py         # Chargeur JSON des langues
+│   ├── guide.py        # Contenu du guide intégré
+│   ├── factorio_assets.py # Index Factorio avec cache
+│   ├── base_templates.py  # Templates d'items du jeu de base
 │   ├── project.py      # Gestion des projets (création, chargement)
 │   ├── assets.py       # Détection d'assets (images, sons)
 │   ├── generator.py    # Génération du code Lua
@@ -125,8 +139,8 @@ factorio_mod_studio/
 └── ui/
     ├── pyside_app.py   # Fenêtre principale Qt
     ├── pyside_dialogs.py # Projets, assets, préférences et navigateur Factorio
-    ├── pyside_tools.py # Outils projet et viewer d'images Qt
-    └── screens.py      # Écrans Textual legacy
+    ├── pyside_guide.py # Guide intégré Qt
+    └── pyside_tools.py # Outils projet et viewer d'images Qt
 ```
 
 ## Exemple de mod généré
@@ -171,8 +185,8 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-`test_all` réunit le moteur, l'interface legacy Textual et les **12 tests
-PySide6** (126 tests au total) :
+`test_all` réunit le moteur, l'interface legacy Textual et les **14 tests
+PySide6** (130 tests au total) :
 
 ```bash
 python -m factorio_mod_studio.test_all
@@ -303,8 +317,12 @@ Pour créer une recette avec les ressources du jeu de base :
    icône avec `QPixmap`, puis choisis **Ingrédients**, **Résultats** ou **Fioles**
    avant **Use selected**. Le nom est inséré au format `nom:1` dans le formulaire.
 
-Le scanner lit les prototypes Lua et les PNG du dossier choisi ; il ne lance
-pas Factorio et ne modifie pas l'installation.
+Pour un **item ou un outil**, le bouton **Template item du jeu de base** permet
+au contraire de créer un nouvel asset à partir d'un prototype : l'icône est
+copiée dans le projet et les champs utiles (`subgroup`, `order`, `stack_size`,
+flags/carburant...) sont préremplis. Le scanner met en cache les résultats dans
+le dossier cache utilisateur et ne reparse les Lua que lorsque les fichiers
+Lua/PNG changent. Il ne lance pas Factorio et ne modifie pas l'installation.
 
 ## Comparaison visuelle Textual / PySide6
 

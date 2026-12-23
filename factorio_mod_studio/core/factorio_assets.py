@@ -5,9 +5,12 @@ Factorio or modifies the installation.  Both literal prototypes and the
 common ``item("name", ...)``/``recipe("name", ...)`` helper style are supported.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+import json
+import os
 import re
+import tempfile
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,7 @@ class FactorioAsset:
     asset_type: str
     icon_path: Path | None
     source_path: Path
+    config: dict = field(default_factory=dict)
 
 
 _TYPE_NAMES = {
@@ -34,6 +38,67 @@ _ICON_RE = re.compile(
 _HELPER_RE = re.compile(
     r"\b(?P<kind>item|recipe|technology|entity|unit)\s*\(\s*[\"'](?P<name>[^\"']+)[\"']"
 )
+
+_EXTRA_TEMPLATE_KEYS = {
+    "flags", "fuel_value", "fuel_category", "burnt_result", "place_result",
+    "weight", "health", "damage_type", "ammo_category", "magazine_size",
+    "reload_time", "attack_speed", "pellets", "caliber",
+}
+_VALUE_RE = r"(\{[^{}]*\}|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?|true|false)"
+
+
+def _lua_value(raw: str):
+    raw = raw.strip()
+    if raw.startswith("{"):
+        return [
+            _lua_value(part)
+            for part in re.findall(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?|true|false", raw)
+        ]
+    if raw[:1] in {"\"", "'"}:
+        return raw[1:-1].replace("\\" + raw[0], raw[0]).replace("\\\\", "\\")
+    if raw == "true":
+        return True
+    if raw == "false":
+        return False
+    try:
+        return int(raw)
+    except ValueError:
+        try:
+            return float(raw)
+        except ValueError:
+            return raw
+
+
+def _prototype_value(text: str, key: str):
+    match = re.search(rf"\b{re.escape(key)}\s*=\s*{_VALUE_RE}", text)
+    return _lua_value(match.group(1)) if match else None
+
+
+def _lua_literal(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, list):
+        return "{ " + ", ".join(_lua_literal(entry) for entry in value) + " }"
+    escaped = str(value).replace("\\", "\\\\").replace("\"", "\\\"")
+    return f"\"{escaped}\""
+
+
+def _prototype_config(text: str) -> dict:
+    config = {}
+    for key in ("subgroup", "order", "stack_size"):
+        value = _prototype_value(text, key)
+        if value is not None:
+            config[key] = value
+    extra = {}
+    for key in _EXTRA_TEMPLATE_KEYS:
+        value = _prototype_value(text, key)
+        if value is not None:
+            extra[key] = _lua_literal(value)
+    if extra:
+        config["extra_fields"] = extra
+    return config
 
 
 def _lua_structure(text: str) -> tuple[list[int], list[tuple[int, int, int]]]:
@@ -110,11 +175,123 @@ def _lua_structure(text: str) -> tuple[list[int], list[tuple[int, int, int]]]:
     return depths, blocks
 
 
+def default_cache_path() -> Path:
+    cache_home = os.environ.get("XDG_CACHE_HOME")
+    base = Path(cache_home).expanduser() if cache_home else Path.home() / ".cache"
+    return base / "factorio-mod-studio" / "factorio-assets.json"
+
+
 class FactorioAssetIndex:
-    def __init__(self, folder: Path):
+    CACHE_VERSION = 1
+    _memory_cache: dict[tuple[str, str], list[FactorioAsset]] = {}
+
+    def __init__(self, folder: Path, cache_path: str | Path | None = None,
+                 use_cache: bool = True):
         self.folder = Path(folder).expanduser()
+        self.cache_path = (
+            Path(cache_path).expanduser() if cache_path is not None else default_cache_path()
+        )
+        self.use_cache = use_cache
         self.assets: list[FactorioAsset] = []
         self._icons: dict[str, list[Path]] = {}
+
+    @classmethod
+    def clear_memory_cache(cls) -> None:
+        cls._memory_cache.clear()
+
+    def _signature(self) -> dict[str, list[int]]:
+        signature = {}
+        files = self._lua_files() + list(self.folder.rglob("*.png"))
+        for path in files:
+            if any(part.startswith(".") for part in path.relative_to(self.folder).parts):
+                continue
+            try:
+                stat = path.stat()
+            except OSError:
+                continue
+            signature[path.relative_to(self.folder).as_posix()] = [stat.st_mtime_ns, stat.st_size]
+        return signature
+
+    def _cache_key(self, signature: dict) -> tuple[str, str]:
+        return str(self.folder.resolve()), json.dumps(signature, sort_keys=True)
+
+    def _read_cache(self, signature: dict) -> list[FactorioAsset] | None:
+        if not self.use_cache:
+            return None
+        key = self._cache_key(signature)
+        if key in self._memory_cache:
+            return list(self._memory_cache[key])
+        if not self.cache_path.is_file():
+            return None
+        try:
+            data = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        if (
+            data.get("version") != self.CACHE_VERSION
+            or data.get("folder") != str(self.folder.resolve())
+            or data.get("signature") != signature
+        ):
+            return None
+        entries = data.get("assets", [])
+        if not isinstance(entries, list):
+            return None
+        assets = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            try:
+                config = entry.get("config", {})
+                if not isinstance(config, dict):
+                    continue
+                assets.append(FactorioAsset(
+                    str(entry["name"]),
+                    str(entry["asset_type"]),
+                    Path(entry["icon_path"]) if entry.get("icon_path") else None,
+                    Path(entry["source_path"]),
+                    config,
+                ))
+            except (KeyError, TypeError, ValueError):
+                continue
+        self._memory_cache[key] = list(assets)
+        return assets
+
+    def _write_cache(self, signature: dict) -> None:
+        if not self.use_cache:
+            return
+        payload = {
+            "version": self.CACHE_VERSION,
+            "folder": str(self.folder.resolve()),
+            "signature": signature,
+            "assets": [
+                {
+                    "name": asset.name,
+                    "asset_type": asset.asset_type,
+                    "icon_path": str(asset.icon_path) if asset.icon_path else None,
+                    "source_path": str(asset.source_path),
+                    "config": asset.config,
+                }
+                for asset in self.assets
+            ],
+        }
+        temporary = None
+        try:
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.cache_path.parent,
+                prefix="factorio-assets-", suffix=".tmp", delete=False,
+            ) as output:
+                json.dump(payload, output, ensure_ascii=False)
+                temporary = Path(output.name)
+            os.replace(temporary, self.cache_path)
+        except (OSError, TypeError, ValueError):
+            if temporary is not None:
+                try:
+                    temporary.unlink()
+                except OSError:
+                    pass
 
     def _index_icons(self) -> None:
         self._icons = {}
@@ -166,7 +343,7 @@ class FactorioAssetIndex:
         if icon is None:
             matches = self._icons.get(name, [])
             icon = matches[0] if matches else None
-        return FactorioAsset(name, asset_type, icon, source)
+        return FactorioAsset(name, asset_type, icon, source, _prototype_config(text))
 
     def _parse_lua(self, path: Path) -> list[FactorioAsset]:
         try:
@@ -234,6 +411,12 @@ class FactorioAssetIndex:
     def scan(self) -> list[FactorioAsset]:
         if not self.folder.is_dir():
             raise ValueError(f"Dossier Factorio introuvable : {self.folder}")
+        signature = self._signature()
+        cached = self._read_cache(signature)
+        if cached is not None:
+            self.assets = cached
+            self._index_icons()
+            return self.assets
         self._index_icons()
         found: dict[tuple[str, str], FactorioAsset] = {}
         for path in self._lua_files():
@@ -244,6 +427,11 @@ class FactorioAssetIndex:
         self.assets = sorted(
             found.values(), key=lambda asset: (asset.asset_type, asset.name)
         )
+        key = self._cache_key(signature)
+        self._memory_cache[key] = list(self.assets)
+        if len(self._memory_cache) > 32:
+            self._memory_cache.pop(next(iter(self._memory_cache)))
+        self._write_cache(signature)
         return self.assets
 
 

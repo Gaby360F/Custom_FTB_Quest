@@ -5,7 +5,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Label, Static
 
 from ..core.render import load_png_text
-from .common import DEMO_PROJECT, DARK_COLORS
+from ..comparison.common import DEMO_PROJECT, DARK_COLORS
 
 
 class DarkTextualComparisonApp(App):

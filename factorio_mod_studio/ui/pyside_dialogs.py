@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.assets import AssetDetector
+from ..core.base_templates import create_base_item_template
 from ..core.factorio_assets import FactorioAssetIndex
 from ..core.fieldspec import DESCRIPTION_TYPES, FIELD_SPECS, build_config
 from ..core.generator import CodeGenerator, create_asset
@@ -134,6 +135,7 @@ class AddAssetDialog(QDialog):
         self.preferences = preferences or StudioPreferences()
         self.created_asset = None
         self.fields = {}
+        self._template_extra = {}
         self._retired_widgets = []
         self.highlighters = []
         self.setWindowTitle(f"Ajouter un asset — {project.name}")
@@ -181,6 +183,10 @@ class AddAssetDialog(QDialog):
         self.base_button.setObjectName("aa-base")
         self.base_button.clicked.connect(self.open_base_assets)
         layout.addWidget(self.base_button)
+        self.template_button = QPushButton("Template item du jeu de base")
+        self.template_button.setObjectName("aa-template-base")
+        self.template_button.clicked.connect(self.open_base_template)
+        layout.addWidget(self.template_button)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -204,8 +210,10 @@ class AddAssetDialog(QDialog):
                 widget.hide()
                 self._retired_widgets.append(widget)
         self.fields = {}
+        self._template_extra = {}
         asset_type = self.type_combo.currentData()
         self.base_button.setVisible(asset_type in {"recipe", "technology"})
+        self.template_button.setVisible(asset_type in {"item", "tool"})
         for spec in FIELD_SPECS.get(asset_type, []):
             key = spec["key"]
             kind = spec["kind"]
@@ -261,6 +269,33 @@ class AddAssetDialog(QDialog):
                 value = f"{dialog.selected_asset.name}:1"
                 editor.setText(f"{editor.text().strip()}, {value}" if editor.text().strip() else value)
 
+    def open_base_template(self):
+        dialog = BaseAssetsDialog(
+            self.preferences, parent=self, template_only=True
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_asset:
+            self.apply_base_template(dialog.selected_asset)
+
+    def apply_base_template(self, asset):
+        template = create_base_item_template(
+            self.project, asset, self.name_edit.text().strip() or asset.name
+        )
+        self.icon_edit.setText(template.icon_path)
+        self._template_extra = dict(template.config.get("extra_fields", {}))
+        for key, value in template.config.items():
+            if key == "extra_fields" or key not in self.fields:
+                continue
+            editor = self.fields[key]
+            if isinstance(editor, QCheckBox):
+                editor.setChecked(bool(value))
+            elif isinstance(editor, QPlainTextEdit):
+                editor.setPlainText(str(value))
+            else:
+                if isinstance(value, list):
+                    value = ", ".join(str(entry) for entry in value)
+                editor.setText(str(value))
+        return template
+
     def save(self):
         name = self.name_edit.text().strip()
         if not name:
@@ -281,6 +316,8 @@ class AddAssetDialog(QDialog):
                 values[key] = editor.text()
         try:
             config = build_config(asset_type, values)
+            if self._template_extra:
+                config.setdefault("extra_fields", {}).update(self._template_extra)
             if asset_type in DESCRIPTION_TYPES:
                 config["description"] = self.description_edit.text().strip()
             self.created_asset = create_asset(
@@ -448,16 +485,18 @@ class PreferencesDialog(QDialog):
 
 
 class BaseAssetsDialog(QDialog):
-    def __init__(self, preferences, target_fields=False, parent=None, translator=None):
+    def __init__(self, preferences, target_fields=False, parent=None, translator=None,
+                 template_only=False):
         super().__init__(parent)
         self.preferences = preferences
         self.translator = translator or TranslationManager(preferences.language)
         self.target_fields = target_fields
+        self.template_only = template_only
         self.assets = []
         self._visible = {}
         self.selected_asset = None
         self.selected_target = "ingredients"
-        self.setWindowTitle(self.tr("base.title"))
+        self.setWindowTitle(self.tr("base.template_title" if template_only else "base.title"))
         self.resize(900, 650)
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
@@ -512,7 +551,9 @@ class BaseAssetsDialog(QDialog):
         splitter.addWidget(right)
         splitter.setSizes([520, 340])
         layout.addWidget(splitter)
-        self.buttons = _button_box(self, self.tr("base.use_selected"))
+        self.buttons = _button_box(
+            self, self.tr("base.use_template" if template_only else "base.use_selected")
+        )
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setObjectName("base-use")
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(self.tr("base.close"))
         self.buttons.accepted.connect(self.use_asset)
@@ -534,6 +575,8 @@ class BaseAssetsDialog(QDialog):
                 self.assets = FactorioAssetIndex(Path(folder).expanduser()).scan()
             except (OSError, ValueError) as error:
                 self.error_label.setText(str(error))
+        if self.template_only:
+            self.assets = [asset for asset in self.assets if asset.asset_type == "item"]
         self.refresh_list()
 
     def refresh_list(self):

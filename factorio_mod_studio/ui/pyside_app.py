@@ -34,6 +34,7 @@ from .pyside_dialogs import (
     PreferencesDialog,
     ReportDialog,
 )
+from .pyside_guide import GuideDialog
 from .pyside_tools import AssetViewerDialog, DeployDialog, ImportDialog, ToolsDialog
 
 
@@ -77,6 +78,7 @@ class MainWindow(QMainWindow):
             ("dashboard.new_project", "new-project-btn", self.new_project),
             ("dashboard.import", "import-project-btn", self.import_project),
             ("dashboard.settings", "app-settings-btn", self.open_preferences),
+            ("dashboard.guide", "guide-btn", self.open_guide),
             ("dashboard.refresh", "refresh-btn", self.refresh_dashboard),
         ):
             button = QPushButton(self.tr(key))
@@ -124,6 +126,7 @@ class MainWindow(QMainWindow):
             ("project.browse_files", "browse-btn", self.browse_files),
             ("project.deploy", "deploy-btn", self.deploy),
             ("project.tools", "tools-btn", self.tools),
+            ("dashboard.guide", "project-guide-btn", self.open_guide),
             ("project.refresh", "project-refresh-btn", self.refresh_assets),
         ):
             button = QPushButton(self.tr(key))
@@ -261,6 +264,14 @@ class MainWindow(QMainWindow):
         dialog = ImportDialog(self.projects_root, self)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.imported_project:
             self.refresh_dashboard()
+
+    def open_guide(self):
+        GuideDialog(
+            self.translator.language,
+            self,
+            title=self.tr("guide.title"),
+            close_text=self.tr("guide.close"),
+        ).exec()
 
     def open_preferences(self):
         dialog = PreferencesDialog(

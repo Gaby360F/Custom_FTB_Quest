@@ -30,6 +30,7 @@ else:
     from .core.project import create_project
     from .ui.pyside_app import MainWindow
     from .ui.pyside_common import DARK_STYLESHEET
+    from .ui.pyside_guide import GuideDialog
     from .ui.pyside_dialogs import (
         ASSET_TYPE_LABELS,
         AddAssetDialog,
@@ -85,6 +86,7 @@ class PySideInterfaceTests(unittest.TestCase):
         window.show()
         self.app.processEvents()
         self.assertEqual(window.project_list.count(), 1)
+        self.assertIsNotNone(window.findChild(QPushButton, "guide-btn"))
         item = window.project_list.item(0)
         window.project_list.setCurrentItem(item)
         rectangle = window.project_list.visualItemRect(item)
@@ -223,6 +225,52 @@ class PySideInterfaceTests(unittest.TestCase):
         self.assertFalse(dialog.preview.pixmap().isNull())
         dialog.use_asset()
         self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+
+    def test_base_item_template_form_copies_icon_and_fields(self):
+        factorio = self.root / "template-factorio"
+        icons = factorio / "data" / "base" / "graphics" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "iron-plate.png").write_bytes(placeholder_png_bytes(32))
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "items.lua").write_text(
+            "data:extend({\n"
+            "  {\n"
+            "    type = \"item\", name = \"iron-plate\",\n"
+            "    icon = \"__base__/graphics/icons/iron-plate.png\",\n"
+            "    subgroup = \"raw-material\", order = \"a\", stack_size = 50,\n"
+            "    flags = { \"player-creation\" }\n"
+            "  }\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        preferences = StudioPreferences(factorio_data_folder=str(factorio))
+        browser = self.track(BaseAssetsDialog(preferences, template_only=True))
+        self.assertEqual(len(browser.assets), 1)
+        browser.list_widget.setCurrentRow(0)
+        self.app.processEvents()
+        project = create_project(self.root, "template-project")
+        dialog = self.track(AddAssetDialog(project, preferences))
+        dialog.name_edit.setText("copper-plate")
+        template = dialog.apply_base_template(browser.selected_asset)
+        self.assertTrue(dialog.icon_edit.text().endswith(".png"))
+        self.assertEqual(dialog.fields["subgroup"].text(), "raw-material")
+        self.assertEqual(dialog.fields["order"].text(), "a")
+        self.assertEqual(dialog.fields["stack_size"].text(), "50")
+        self.assertIn("player-creation", template.config["extra_fields"]["flags"])
+        dialog.save()
+        self.assertIsNotNone(dialog.created_asset)
+        self.assertTrue((project.path / dialog.created_asset.icon_path).is_file())
+        self.assertIn("player-creation", dialog.created_asset.config["extra_fields"]["flags"])
+
+    def test_integrated_guide_dialog_navigation(self):
+        dialog = self.track(GuideDialog("fr", title="Guide intégré", close_text="Fermer"))
+        self.assertGreaterEqual(dialog.section_list.count(), 5)
+        self.assertIn("Clique", dialog.content.toPlainText())
+        dialog.section_list.setCurrentRow(1)
+        self.assertIn("template", dialog.content.toPlainText().lower())
+        dialog.section_list.setCurrentRow(0)
+        self.assertIn("Clique", dialog.content.toPlainText())
 
     def test_import_dialog_preserves_legacy_lua(self):
         source_root = self.root / "source"

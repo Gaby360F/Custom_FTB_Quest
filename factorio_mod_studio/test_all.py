@@ -76,8 +76,8 @@ try:
     from textual.containers import VerticalScroll
     from textual.widgets import Input, OptionList, Select, Static, TabbedContent, TextArea, Tree
 
-    from .legacy_textual_app import FactorioModStudioApp
-    from .ui.screens import (
+    from .legacy.app import FactorioModStudioApp
+    from .legacy.screens import (
         AddAssetScreen,
         AssetDetailScreen,
         DashboardScreen,
@@ -86,7 +86,7 @@ try:
         ProjectScreen,
         lua_highlighting_available,
     )
-    from .ui.widgets import AssetRow, DetectedAssetRow, ProjectCard
+    from .legacy.widgets import AssetRow, DetectedAssetRow, ProjectCard
 
     UI_AVAILABLE = True
     LUA_HIGHLIGHT_AVAILABLE = lua_highlighting_available()
@@ -94,7 +94,7 @@ except ImportError:
     UI_AVAILABLE = False
     LUA_HIGHLIGHT_AVAILABLE = False
 
-from .ui.live_report import (
+from .legacy.live_report import (
     LiveResultsPanel,
     report_fail,
     report_pass,
@@ -787,7 +787,7 @@ def test_results_streaming_after_truncation():
 def test_results_file_append():
     from unittest import mock
 
-    from .ui import live_report
+    from .legacy import live_report
 
     with tempfile.NamedTemporaryFile(
         prefix="fms-test-report-", suffix=".jsonl", delete=False
@@ -990,7 +990,7 @@ def make_ui_app(tmp, with_asset=False, with_file=False):
 
 @test("ui: lua_text_area enables Lua syntax highlighting", ui=True, lua=True)
 def test_lua_text_area_highlighting():
-    from .ui.screens import lua_text_area
+    from .legacy.screens import lua_text_area
 
     area = lua_text_area("data:extend({ })")
     assert area.language == "lua"
@@ -1052,7 +1052,7 @@ async def ui_asset_detail_and_delete():
 
 @test("viewer: asset viewer shows asset on left and tests on right", ui=True)
 async def test_viewer_app():
-    from .ui.asset_viewer import AssetViewerApp
+    from .legacy.asset_viewer import AssetViewerApp
 
     with workspace() as tmp:
         proj = create_project(tmp, "test-mod")
@@ -1758,7 +1758,7 @@ async def click_tool(pilot, selector):
 
 
 async def open_project_tools(pilot):
-    from .ui.tools import ToolsScreen
+    from .legacy.tools import ToolsScreen
     await pilot.click(pilot.app.screen.query(ProjectCard).first(), offset=(2, 1))
     await pilot.pause()
     await click_tool(pilot, "#tools-btn")
@@ -1768,7 +1768,7 @@ async def open_project_tools(pilot):
 
 @test("ui: Tools menu opens the complete validation report", ui=True)
 async def ui_tools_validation():
-    from .ui.tools import ValidationScreen
+    from .legacy.tools import ValidationScreen
     with workspace() as tmp:
         app, _ = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
@@ -1781,7 +1781,7 @@ async def ui_tools_validation():
 
 @test("ui: preset tool creates assets and refreshes the project list", ui=True)
 async def ui_tools_preset():
-    from .ui.tools import PresetScreen, ToolsScreen
+    from .legacy.tools import PresetScreen, ToolsScreen
     with workspace() as tmp:
         app, _ = make_ui_app(tmp)
         async with run_app(app, size=(120, 45)) as pilot:
@@ -1801,7 +1801,7 @@ async def ui_tools_preset():
 
 @test("ui: settings and locale editor saves validated translations", ui=True)
 async def ui_tools_edit_files():
-    from .ui.tools import EditFilesScreen, ToolsScreen
+    from .legacy.tools import EditFilesScreen, ToolsScreen
     with workspace() as tmp:
         app, proj = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
@@ -1822,7 +1822,7 @@ async def ui_tools_edit_files():
 
 @test("ui: export tool creates a versioned ZIP with changelog", ui=True)
 async def ui_tools_export():
-    from .ui.tools import ExportScreen, ToolsScreen
+    from .legacy.tools import ExportScreen, ToolsScreen
     with workspace() as tmp:
         app, proj = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
@@ -1842,7 +1842,7 @@ async def ui_tools_export():
 
 @test("ui: balance and documentation tools show and write their reports", ui=True)
 async def ui_tools_balance_and_docs():
-    from .ui.tools import BalanceScreen, DocumentationScreen, ToolsScreen
+    from .legacy.tools import BalanceScreen, DocumentationScreen, ToolsScreen
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
         create_asset(proj, "recipe", "gear-recipe", locale_name="Gear Recipe",
@@ -2017,7 +2017,7 @@ def test_backup_rejects_zip_slip():
 
 @test("ui: dependency graph opens a visual tree with selectable nodes", ui=True)
 async def ui_dependency_graph():
-    from .ui.dependency_graph import DependencyGraphScreen
+    from .legacy.dependency_graph import DependencyGraphScreen
     with workspace() as tmp:
         app, proj = make_ui_app(tmp)
         create_asset(proj, "item", "gear", locale_name="Gear")
@@ -2044,7 +2044,7 @@ async def ui_dependency_graph():
 
 @test("ui: dashboard Import button imports a full-custom mod", ui=True)
 async def ui_import_legacy_mod():
-    from .ui.importer import ImportScreen
+    from .legacy.importer import ImportScreen
     with workspace() as tmp:
         source = make_legacy_mod(tmp)
         projects = tmp / "projects"
@@ -2064,8 +2064,8 @@ async def ui_import_legacy_mod():
 
 @test("ui: backup tool creates and restores a complete project", ui=True)
 async def ui_backup_tool():
-    from .ui.backup import BackupScreen
-    from .ui.tools import ToolsScreen
+    from .legacy.backup import BackupScreen
+    from .legacy.tools import ToolsScreen
     with workspace() as tmp:
         app, _ = make_ui_app(tmp, with_asset=True)
         async with run_app(app, size=(120, 45)) as pilot:
@@ -2098,7 +2098,7 @@ def make_factorio_data(root: Path) -> Path:
     prototypes.mkdir(parents=True)
     (prototypes / "items.lua").write_text(
         "data:extend({\n"
-        "  { type = \"item\", name = \"iron-plate\", icon = \"__base__/graphics/icons/iron-plate.png\" },\n"
+        "  { type = \"item\", name = \"iron-plate\", icon = \"__base__/graphics/icons/iron-plate.png\", subgroup = \"raw-material\", order = \"a\", stack_size = 50, flags = { \"player-creation\" } },\n"
         "  { type = \"item\", name = \"custom-ore\" },\n"
         "  item(\"helper-item\", { icon = \"__base__/graphics/icons/iron-plate.png\" }),\n"
         "})\n", encoding="utf-8"
@@ -2170,9 +2170,67 @@ def test_factorio_asset_index():
             raise AssertionError("missing Factorio folder accepted")
 
 
+@test("factorio assets: base item templates and persistent cache")
+def test_base_item_template_and_cache():
+    from .core.base_templates import create_base_item_template
+
+    with workspace() as tmp:
+        folder = make_factorio_data(tmp)
+        cache = tmp / "factorio-cache.json"
+        first = FactorioAssetIndex(folder, cache_path=cache)
+        assets = first.scan()
+        iron = next(asset for asset in assets if asset.name == "iron-plate")
+        assert iron.config["subgroup"] == "raw-material"
+        assert iron.config["stack_size"] == 50
+        assert cache.is_file()
+        project = create_project(tmp / "projects", "template-mod")
+        template = create_base_item_template(project, iron, "copper-plate")
+        assert template.config["order"] == "a"
+        assert (project.path / template.icon_path).is_file()
+        create_asset(
+            project, "item", "copper-plate", icon_path=template.icon_path,
+            config=template.config,
+        )
+        assert "flags = { \"player-creation\" }" in data_lua(project)
+
+        FactorioAssetIndex.clear_memory_cache()
+        second = FactorioAssetIndex(folder, cache_path=cache)
+        def unexpected_parse(path):
+            raise AssertionError(f"cache miss while parsing {path}")
+        second._parse_lua = unexpected_parse
+        cached = second.scan()
+        assert {asset.name for asset in cached} >= {"iron-plate", "custom-ore"}
+
+        (folder / "data" / "base" / "prototypes" / "extra.lua").write_text(
+            "data:extend({\n"
+            "  { type = \"item\", name = \"new-ore\" },\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        refreshed = FactorioAssetIndex(folder, cache_path=cache).scan()
+        assert "new-ore" in {asset.name for asset in refreshed}
+        cache.write_text("[]", encoding="utf-8")
+        FactorioAssetIndex.clear_memory_cache()
+        recovered = FactorioAssetIndex(folder, cache_path=cache).scan()
+        assert "new-ore" in {asset.name for asset in recovered}
+
+
+@test("guide: integrated guide is bilingual")
+def test_integrated_guide_content():
+    from .core.guide import guide_sections
+
+    french = guide_sections("fr")
+    english = guide_sections("en")
+    assert [section["id"] for section in french] == [section["id"] for section in english]
+    assert len(french) >= 5
+    assert french[0]["title"] == "Commencer"
+    assert "template" in french[1]["content"].lower()
+    assert "Getting started" == english[0]["title"]
+
+
 @test("ui: application Settings saves the Factorio data folder", ui=True)
 async def ui_application_preferences():
-    from .ui.preferences import PreferencesScreen
+    from .legacy.preferences import PreferencesScreen
     with workspace() as tmp:
         projects = tmp / "projects"
         create_project(projects, "test-mod")
@@ -2192,7 +2250,7 @@ async def ui_application_preferences():
 
 @test("ui: base asset browser shows an icon and fills recipe ingredients", ui=True)
 async def ui_base_asset_browser():
-    from .ui.base_assets import BaseAssetBrowserScreen
+    from .legacy.base_assets import BaseAssetBrowserScreen
     with workspace() as tmp:
         folder = make_factorio_data(tmp)
         projects = tmp / "projects"
