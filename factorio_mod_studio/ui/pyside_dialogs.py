@@ -35,6 +35,7 @@ from ..core.generator import CodeGenerator, create_asset, update_asset
 from ..core.i18n import LANGUAGE_NAMES, TranslationManager
 from ..core.preferences import StudioPreferences
 from ..core.project import ModAsset, create_project, sanitize_name
+from ..core.snippets import append_snippet
 from ..core.themes import THEME_ORDER
 from ..core.validator import validate_asset
 from .pyside_common import LuaHighlighter, PixmapLabel, apply_theme, asset_pixmap, issues_text
@@ -50,6 +51,10 @@ ASSET_TYPE_LABELS = {
     "entity": "🏭 Entité / Machine",
     "enemy": "👹 Monstre",
 }
+
+
+VISUAL_EDITOR_FIELDS = {"ingredients", "results", "unit_ingredients", "prerequisites", "effects"}
+ANIMATION_EDITOR_FIELDS = {"animation_path", "run_animation_path"}
 
 
 def _warning(parent, message):
@@ -283,11 +288,40 @@ class AddAssetDialog(QDialog):
                 editor.textChanged.connect(self.refresh_preview)
             else:
                 editor.textChanged.connect(self.refresh_preview)
+            actions = []
             if kind in {"text", "int", "float", "names", "amounts", "loot", "effects"} and key.endswith("path"):
                 browse = QPushButton("Parcourir")
                 browse.setObjectName(f"aa-{key}-browse")
                 browse.clicked.connect(lambda checked=False, field=key: self.browse_field(field))
-                self.dynamic_form.addRow("", browse)
+                actions.append(browse)
+            if key in VISUAL_EDITOR_FIELDS:
+                visual = QPushButton("Éditeur visuel")
+                visual.setObjectName(f"aa-{key}-visual")
+                visual.clicked.connect(
+                    lambda checked=False, field=key: self.open_visual_editor(field)
+                )
+                actions.append(visual)
+            if key in ANIMATION_EDITOR_FIELDS:
+                animation = QPushButton("Éditeur d’animation")
+                animation.setObjectName(f"aa-{key}-animation")
+                animation.clicked.connect(
+                    lambda checked=False, field=key: self.open_animation_editor(field)
+                )
+                actions.append(animation)
+            if kind == "code":
+                snippets = QPushButton("Insérer un snippet Lua")
+                snippets.setObjectName(f"aa-{key}-snippets")
+                snippets.clicked.connect(
+                    lambda checked=False, field=key: self.open_snippet_editor(field)
+                )
+                actions.append(snippets)
+            if actions:
+                action_widget = QWidget()
+                action_layout = QHBoxLayout(action_widget)
+                action_layout.setContentsMargins(0, 0, 0, 0)
+                for action in actions:
+                    action_layout.addWidget(action)
+                self.dynamic_form.addRow("", action_widget)
         self.refresh_preview()
 
     def populate_asset(self, asset):
@@ -391,6 +425,41 @@ class AddAssetDialog(QDialog):
         )
         if selected:
             self.fields[key].setText(_relative_image(self.project, selected))
+
+    def open_visual_editor(self, key):
+        from .pyside_list_editor import VisualEntriesDialog
+
+        dialog = VisualEntriesDialog(
+            self.preferences, key, self.fields[key].text(), parent=self
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.fields[key].setText(dialog.result_text)
+
+    def open_animation_editor(self, key):
+        from .pyside_animation_editor import AnimationEditorDialog
+
+        dialog = AnimationEditorDialog(self.project, key, self.fields, parent=self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            for field, value in dialog.result_values.items():
+                editor = self.fields.get(field)
+                if editor is not None:
+                    editor.setText(str(value))
+
+    def open_snippet_editor(self, key):
+        from .pyside_snippets import SnippetsDialog
+
+        editor = self.fields[key]
+        asset_name = (
+            self.editing_asset.name if self.editing_asset
+            else self.name_edit.text().strip().lower().replace(" ", "-").replace("_", "-")
+        )
+        dialog = SnippetsDialog(
+            asset_name=asset_name,
+            project_name=self.project.name,
+            parent=self,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_code:
+            editor.setPlainText(append_snippet(editor.toPlainText(), dialog.selected_code))
 
     def use_detected(self):
         path = self.detected_combo.currentData()

@@ -2151,6 +2151,52 @@ def test_preferences_persistence():
         assert loaded.language == "fr"
 
 
+@test("visual lists: recipe and technology entries round-trip")
+def test_visual_list_entries():
+    from .core.visual import (
+        add_visual_entry,
+        format_visual_entries,
+        move_visual_entry,
+        parse_visual_entries,
+    )
+
+    entries = parse_visual_entries("ingredients", "iron-plate:2")
+    assert entries == [{"name": "iron-plate", "amount": 2, "raw": ""}]
+    assert add_visual_entry(entries, "amounts", "copper-plate", 3)
+    assert not add_visual_entry(entries, "amounts", "iron-plate", 4)
+    assert format_visual_entries("ingredients", entries) == "iron-plate:4, copper-plate:3"
+    move_visual_entry(entries, 0, 1)
+    assert format_visual_entries("ingredients", entries) == "copper-plate:3, iron-plate:4"
+    assert parse_visual_entries("prerequisites", "engineering, logistics")[1]["name"] == "logistics"
+    effects = parse_visual_entries(
+        "effects",
+        'unlock-recipe:gear, { type = "unlock-quality", quality = "rare", amount = 1 }',
+    )
+    assert effects[0]["name"] == "gear"
+    assert "unlock-quality" in format_visual_entries("effects", effects)
+
+
+@test("snippets: Lua library renders and appends without data loss")
+def test_lua_snippet_library():
+    from .core.snippets import (
+        append_snippet,
+        get_snippet,
+        get_snippets,
+        render_snippet,
+        snippet_categories,
+    )
+
+    assert len(snippet_categories()) >= 4
+    assert get_snippets("Monstres")
+    snippet = get_snippet("enemy-loot")
+    rendered = render_snippet(snippet, "small-biter", "my-mod")
+    assert 'data.raw["unit"]["small-biter"]' in rendered
+    assert 'item = "my-mod-reward"' in rendered
+    combined = append_snippet("-- existing code", rendered)
+    assert combined.startswith("-- existing code\n\n")
+    assert "small-biter" in combined
+
+
 @test("themes: four palettes and theme preference persist")
 def test_theme_palettes_and_preferences():
     from .core.themes import THEME_ORDER, THEMES, normalize_theme, theme_colors

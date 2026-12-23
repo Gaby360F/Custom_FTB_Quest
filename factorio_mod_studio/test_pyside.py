@@ -341,6 +341,87 @@ class PySideInterfaceTests(unittest.TestCase):
         self.assertIn("energy_required = 2.5", project.data_lua_path.read_text())
         self.assertIn("name=\"iron-plate\", amount=2", project.data_lua_path.read_text())
 
+    def test_visual_entries_editor_adds_and_formats_assets(self):
+        from .ui.pyside_list_editor import VisualEntriesDialog
+
+        factorio = self.root / "visual-factorio"
+        icons = factorio / "data" / "base" / "graphics" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "iron-plate.png").write_bytes(placeholder_png_bytes(32))
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "items.lua").write_text(
+            "data:extend({ { type = \"item\", name = \"iron-plate\", "
+            "icon = \"__base__/graphics/icons/iron-plate.png\" } })\n",
+            encoding="utf-8",
+        )
+        preferences = StudioPreferences(factorio_data_folder=str(factorio))
+        dialog = self.track(VisualEntriesDialog(preferences, "ingredients", "iron-plate:2"))
+        self.assertEqual(dialog.asset_list.count(), 1)
+        dialog.asset_list.setCurrentRow(0)
+        self.app.processEvents()
+        self.assertFalse(dialog.preview.pixmap().isNull())
+        dialog.entry_list.setCurrentRow(0)
+        dialog.quantity.setValue(3)
+        dialog.manual_edit.setText("copper-plate")
+        dialog.add_manual()
+        dialog.entry_list.setCurrentRow(1)
+        dialog.quantity.setValue(4)
+        dialog.save()
+        self.assertEqual(dialog.result_text, "iron-plate:3, copper-plate:4")
+
+    def test_animation_editor_previews_and_extracts_frames(self):
+        from .ui.pyside_animation_editor import AnimationEditorDialog
+
+        add_dialog = self.track(AddAssetDialog(self.project))
+        add_dialog.type_combo.setCurrentIndex(add_dialog.type_combo.findData("entity"))
+        self.assertIsNotNone(add_dialog.findChild(QPushButton, "aa-animation_path-animation"))
+        sheet = self.project.path / "graphics" / "entities" / "machine-sheet.png"
+        sheet.parent.mkdir(parents=True, exist_ok=True)
+        pixmap = QPixmap(128, 64)
+        pixmap.fill(Qt.GlobalColor.red)
+        self.assertTrue(pixmap.save(str(sheet)))
+        add_dialog.fields["animation_path"].setText("graphics/entities/machine-sheet.png")
+        dialog = self.track(AnimationEditorDialog(
+            self.project, "animation_path", add_dialog.fields
+        ))
+        self.assertEqual(dialog.available_frames, 2)
+        dialog.next_frame()
+        self.assertEqual(dialog.frame_label.text(), "Frame 2/2")
+        extracted = dialog.extract_frames()
+        self.assertEqual(len(extracted), 2)
+        self.assertTrue(all(path.is_file() for path in extracted))
+        dialog.save()
+        self.assertEqual(dialog.result_values["animation_frame_count"], "2")
+        self.assertEqual(
+            dialog.result_values["animation_path"],
+            "graphics/entities/machine-sheet.png",
+        )
+
+    def test_snippets_dialog_inserts_without_losing_code(self):
+        from .ui.pyside_snippets import SnippetsDialog
+
+        add_dialog = self.track(AddAssetDialog(self.project))
+        add_dialog.type_combo.setCurrentIndex(add_dialog.type_combo.findData("entity"))
+        add_dialog.name_edit.setText("my-machine")
+        editor = add_dialog.fields["custom_lua"]
+        editor.setPlainText("-- keep this code")
+        original_exec = SnippetsDialog.exec
+
+        def fake_exec(dialog):
+            dialog.list_widget.setCurrentRow(0)
+            dialog.insert()
+            return QDialog.DialogCode.Accepted
+
+        SnippetsDialog.exec = fake_exec
+        try:
+            add_dialog.open_snippet_editor("custom_lua")
+        finally:
+            SnippetsDialog.exec = original_exec
+        self.assertIn("-- keep this code", editor.toPlainText())
+        self.assertIn("my-machine", editor.toPlainText())
+        self.assertIn("data.raw", editor.toPlainText())
+
     def test_theme_selector_updates_interface_and_lua(self):
         preferences = StudioPreferences()
         settings = self.track(PreferencesDialog(preferences, self.settings_path))

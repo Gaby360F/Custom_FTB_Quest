@@ -26,6 +26,9 @@ _GUIDE = {
                 "Choose 'Importer un template du jeu de base' for any asset type. Set the "
                 "Factorio data folder in Settings first. The browser finds matching "
                 "prototypes, copies their icon and fills the prototype fields. "
+                "Recipe and technology lists also have a visual editor with icons, "
+                "quantities and drag-and-drop. Lua snippet buttons provide beginner "
+                "examples for machines, enemies and recipes. "
                 "The index is cached and refreshed when Lua or PNG files change."
             ),
         },
@@ -37,7 +40,8 @@ _GUIDE = {
                 "preview JPEG and WebP images.\n\n"
                 "Machines can use a picture, a construction size and an animation "
                 "sprite sheet. If an image is missing, a placeholder is generated "
-                "so the mod can still load. Select an asset and click Viewer to "
+                "so the mod can still load. The animation editor previews frames and "
+                "can extract them as PNG files. Select an asset and click Viewer to "
                 "inspect its icon, picture and animation frames."
             ),
         },
@@ -89,7 +93,10 @@ _GUIDE = {
                 "Choisis 'Importer un template du jeu de base' pour tout type d'asset. "
                 "Configure d'abord le dossier Factorio dans Paramètres. Le navigateur "
                 "trouve les prototypes correspondants, copie leur icône et remplit les "
-                "champs du prototype. L'index est mis en cache et actualisé si les fichiers Lua "
+                "champs du prototype. Les listes de recettes et technologies ont aussi "
+                "un éditeur visuel avec icônes, quantités et glisser-déposer. Les boutons "
+                "de snippets Lua fournissent des exemples pour les machines, monstres et recettes. "
+                "L'index est mis en cache et actualisé si les fichiers Lua "
                 "ou PNG changent."
             ),
         },
@@ -101,7 +108,8 @@ _GUIDE = {
                 "afficher des images JPEG et WebP.\n\n"
                 "Les machines peuvent avoir une picture, une taille de construction "
                 "et une animation en sprite sheet. Si une image manque, un placeholder "
-                "est généré pour que le mod charge quand même. Sélectionne un asset "
+                "est généré pour que le mod charge quand même. L'éditeur d'animation "
+                "permet de voir les frames et de les extraire en PNG. Sélectionne un asset "
                 "et clique sur Viewer pour voir son icône, sa picture et ses frames."
             ),
         },
