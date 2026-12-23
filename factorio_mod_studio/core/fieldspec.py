@@ -2,7 +2,7 @@
 
 Each asset type has its own configuration page in the UI, built from
 FIELD_SPECS. This module is UI-independent: it declares the fields and
-parses raw form values into the config dicts expected by the templates.
+converts between raw form values and the config dicts expected by the templates.
 
 Field kinds:
   text     free text (subgroup, order, entity type...)
@@ -16,6 +16,8 @@ Field kinds:
 
 Empty text inputs are skipped so the template defaults apply.
 """
+
+import re
 
 # Types whose assets accept a description (others ignore it).
 DESCRIPTION_TYPES = {"item", "tool", "ammo", "technology", "entity", "enemy"}
@@ -146,6 +148,38 @@ def _entries(text: str) -> list[str]:
     return [entry.strip() for entry in text.split(",") if entry.strip()]
 
 
+def _effect_entries(text: str) -> list[str]:
+    entries = []
+    start = 0
+    depth = 0
+    quote = ""
+    escaped = False
+    for index, char in enumerate(text):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+            continue
+        if char in {"\"", "'"}:
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == "," and depth == 0:
+            entry = text[start:index].strip()
+            if entry:
+                entries.append(entry)
+            start = index + 1
+    entry = text[start:].strip()
+    if entry:
+        entries.append(entry)
+    return entries
+
+
 def parse_names(text: str) -> list[str]:
     """Parse 'engineering, logistics' into a list of names."""
     return _entries(text)
@@ -198,7 +232,12 @@ def parse_loot(text: str) -> list[dict]:
 def parse_effects(text: str) -> list[str]:
     """Parse 'unlock-recipe:ma-recette' into Lua effect strings."""
     effects = []
-    for entry in _entries(text):
+    for entry in _effect_entries(text):
+        if entry.startswith("{") and entry.endswith("}"):
+            if "type" not in entry or "=" not in entry:
+                raise ValueError(f"effet Lua invalide '{entry}'")
+            effects.append(entry)
+            continue
         parts = entry.split(":", 1)
         if len(parts) != 2 or parts[0].strip() != "unlock-recipe" \
                 or not parts[1].strip():
@@ -257,3 +296,114 @@ def build_config(asset_type: str, values: dict) -> dict:
         else:
             config[key] = value
     return config
+
+
+def _form_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    text = str(value).strip()
+    if len(text) >= 2 and text[0] in {"\"", "'"} and text[-1] == text[0]:
+        quote = text[0]
+        text = text[1:-1].replace("\\" + quote, quote).replace("\\\\", "\\")
+    return text
+
+
+def _names_text(value) -> str:
+    if isinstance(value, (list, tuple, set)):
+        return ", ".join(_form_text(entry) for entry in value)
+    return _form_text(value)
+
+
+def _amounts_text(value) -> str:
+    if not value:
+        return ""
+    entries = value if isinstance(value, (list, tuple)) else [value]
+    formatted = []
+    for entry in entries:
+        if isinstance(entry, dict):
+            name = entry.get("name", "")
+            amount = entry.get("amount", entry.get("quantity", 1))
+        elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+            name, amount = entry[0], entry[1]
+        else:
+            text = _form_text(entry)
+            if text:
+                formatted.append(text)
+            continue
+        if name:
+            formatted.append(f"{_form_text(name)}:{_form_text(amount)}")
+    return ", ".join(formatted)
+
+
+def _loot_text(value) -> str:
+    if not value:
+        return ""
+    entries = value if isinstance(value, (list, tuple)) else [value]
+    formatted = []
+    for entry in entries:
+        if isinstance(entry, dict):
+            name = entry.get("item") or entry.get("name") or ""
+            probability = entry.get("probability", 1)
+            if name:
+                formatted.append(f"{_form_text(name)}:{_form_text(probability)}")
+        else:
+            text = _form_text(entry)
+            if text:
+                formatted.append(text)
+    return ", ".join(formatted)
+
+
+def _effects_text(value) -> str:
+    if not value:
+        return ""
+    entries = value if isinstance(value, (list, tuple)) else [value]
+    formatted = []
+    for entry in entries:
+        if isinstance(entry, dict):
+            if entry.get("type") == "unlock-recipe" and entry.get("recipe"):
+                formatted.append(f"unlock-recipe:{entry['recipe']}")
+            continue
+        text = _form_text(entry)
+        match = re.search(r"recipe\s*=\s*[\"']([^\"']+)[\"']", text)
+        if match and "unlock-recipe" in text:
+            formatted.append(f"unlock-recipe:{match.group(1)}")
+        elif text.startswith("unlock-recipe:"):
+            formatted.append(text)
+        elif text.startswith("{") and text.endswith("}"):
+            formatted.append(text)
+    return ", ".join(formatted)
+
+
+def config_to_values(asset_type: str, config: dict) -> dict:
+    """Convert a stored asset config into values suitable for form editors."""
+    values = {}
+    extra = config.get("extra_fields", {}) if isinstance(config, dict) else {}
+    if not isinstance(extra, dict):
+        extra = {}
+    for spec in FIELD_SPECS.get(asset_type, []):
+        key, kind = spec["key"], spec["kind"]
+        if key in config:
+            value = config[key]
+        elif key in extra:
+            value = extra[key]
+        else:
+            continue
+        if kind == "bool":
+            if isinstance(value, str):
+                value = value.strip().lower() in {"true", "1", "yes", "oui"}
+            values[key] = bool(value)
+        elif kind == "names":
+            values[key] = _names_text(value)
+        elif kind == "amounts":
+            values[key] = _amounts_text(value)
+        elif kind == "loot":
+            values[key] = _loot_text(value)
+        elif kind == "effects":
+            values[key] = _effects_text(value)
+        else:
+            values[key] = _form_text(value)
+    return values

@@ -158,6 +158,7 @@ class MainWindow(QMainWindow):
         detail_actions = QHBoxLayout()
         self._asset_action_keys = {}
         for key, name, callback in (
+            ("project.edit_asset", "asset-edit-btn", self.edit_asset),
             ("project.details_code", "asset-details-btn", self.open_details),
             ("project.test", "asset-test-btn", self.test_asset),
             ("project.viewer", "asset-viewer-btn", self.open_viewer),
@@ -308,6 +309,24 @@ class MainWindow(QMainWindow):
             self.refresh_assets()
             self.asset_list.setCurrentRow(self.asset_list.count() - 1)
 
+    def edit_asset(self):
+        if self.current_project is None:
+            return
+        asset = self.selected_asset()
+        if asset is None:
+            return
+        dialog = AddAssetDialog(
+            self.current_project, self.preferences, self, asset=asset
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.updated_asset:
+            edited_id = dialog.updated_asset.id
+            self.refresh_assets()
+            for row in range(self.asset_list.count()):
+                item = self.asset_list.item(row)
+                if item.data(Qt.ItemDataRole.UserRole) == edited_id:
+                    self.asset_list.setCurrentRow(row)
+                    break
+
     def browse_files(self):
         if self.current_project is not None:
             DetectedFilesDialog(self.current_project, self).exec()
@@ -316,7 +335,9 @@ class MainWindow(QMainWindow):
         asset = self.selected_asset()
         if asset is None:
             return
-        dialog = AssetDetailDialog(self.current_project, asset, self)
+        dialog = AssetDetailDialog(
+            self.current_project, asset, self, preferences=self.preferences
+        )
         dialog.exec()
         self.refresh_assets()
 

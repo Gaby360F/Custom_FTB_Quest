@@ -1,5 +1,6 @@
 """PySide6 dialogs for projects, assets, preferences and base-game assets."""
 
+from copy import deepcopy
 from pathlib import Path
 import shutil
 
@@ -27,20 +28,21 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.assets import AssetDetector
-from ..core.base_templates import create_base_item_template
+from ..core.base_templates import base_asset_matches, create_base_asset_template
 from ..core.factorio_assets import FactorioAssetIndex
-from ..core.fieldspec import DESCRIPTION_TYPES, FIELD_SPECS, build_config
-from ..core.generator import CodeGenerator, create_asset
+from ..core.fieldspec import DESCRIPTION_TYPES, FIELD_SPECS, build_config, config_to_values
+from ..core.generator import CodeGenerator, create_asset, update_asset
 from ..core.i18n import LANGUAGE_NAMES, TranslationManager
 from ..core.preferences import StudioPreferences
-from ..core.project import create_project, sanitize_name
+from ..core.project import ModAsset, create_project, sanitize_name
 from ..core.validator import validate_asset
-from .pyside_common import LuaHighlighter, PixmapLabel, issues_text
+from .pyside_common import LuaHighlighter, PixmapLabel, asset_pixmap, issues_text
 
 
 ASSET_TYPE_LABELS = {
     "item": "📦 Item",
     "tool": "🔧 Outil",
+    "ammo": "💣 Munitions",
     "item_group": "🗂️ Groupe d'items",
     "recipe": "⚗️ Recette",
     "technology": "🔬 Technologie",
@@ -129,23 +131,34 @@ class NewProjectDialog(QDialog):
 
 
 class AddAssetDialog(QDialog):
-    def __init__(self, project, preferences=None, parent=None):
+    def __init__(self, project, preferences=None, parent=None, asset=None):
         super().__init__(parent)
         self.project = project
         self.preferences = preferences or StudioPreferences()
+        self.editing_asset = asset
         self.created_asset = None
+        self.updated_asset = None
+        self.saved_asset = None
         self.fields = {}
         self._template_extra = {}
+        self._preserved_config = {}
         self._retired_widgets = []
         self.highlighters = []
-        self.setWindowTitle(f"Ajouter un asset — {project.name}")
-        self.resize(760, 720)
+        self._preview_suspended = False
+        self.setWindowTitle(
+            f"{'Modifier' if asset else 'Ajouter'} un asset — {project.name}"
+        )
+        self.resize(980, 760)
         layout = QVBoxLayout(self)
         common = QFormLayout()
         self.type_combo = QComboBox()
         self.type_combo.setObjectName("aa-type")
         for key, label in ASSET_TYPE_LABELS.items():
             self.type_combo.addItem(label, key)
+        if asset is not None:
+            index = self.type_combo.findData(asset.asset_type)
+            if index >= 0:
+                self.type_combo.setCurrentIndex(index)
         self.name_edit = QLineEdit()
         self.name_edit.setObjectName("aa-name")
         self.locale_edit = QLineEdit()
@@ -154,6 +167,13 @@ class AddAssetDialog(QDialog):
         self.description_edit.setObjectName("aa-description")
         self.icon_edit = QLineEdit()
         self.icon_edit.setObjectName("aa-icon")
+        if asset is not None:
+            self.name_edit.setText(asset.name)
+            self.locale_edit.setText(asset.locale_name)
+            self.description_edit.setText(str(asset.config.get("description", "")))
+            self.icon_edit.setText(
+                asset.icon_path or str(asset.config.get("icon_path", ""))
+            )
         icon_row = QHBoxLayout()
         icon_row.addWidget(self.icon_edit)
         self.icon_browse = QPushButton("Parcourir")
@@ -183,7 +203,7 @@ class AddAssetDialog(QDialog):
         self.base_button.setObjectName("aa-base")
         self.base_button.clicked.connect(self.open_base_assets)
         layout.addWidget(self.base_button)
-        self.template_button = QPushButton("Template item du jeu de base")
+        self.template_button = QPushButton("Importer un template du jeu de base")
         self.template_button.setObjectName("aa-template-base")
         self.template_button.clicked.connect(self.open_base_template)
         layout.addWidget(self.template_button)
@@ -193,14 +213,37 @@ class AddAssetDialog(QDialog):
         self.dynamic_widget = QWidget()
         self.dynamic_form = QFormLayout(self.dynamic_widget)
         self.scroll.setWidget(self.dynamic_widget)
-        layout.addWidget(self.scroll)
-        self.buttons = _button_box(self, "Add asset")
+        content = QSplitter(Qt.Orientation.Horizontal)
+        content.addWidget(self.scroll)
+        preview_panel = QWidget()
+        preview_layout = QVBoxLayout(preview_panel)
+        preview_layout.addWidget(QLabel("Aperçu"))
+        self.preview = PixmapLabel("Aperçu de l'asset")
+        self.preview.setObjectName("aa-preview")
+        self.asset_preview = self.preview
+        preview_layout.addWidget(self.preview)
+        self.preview_name = QLabel()
+        self.preview_name.setObjectName("aa-preview-name")
+        self.preview_name.setWordWrap(True)
+        preview_layout.addWidget(self.preview_name)
+        preview_layout.addStretch()
+        content.addWidget(preview_panel)
+        content.setSizes([650, 280])
+        layout.addWidget(content, 1)
+        self.buttons = _button_box(self, "Save changes" if asset else "Add asset")
         self.buttons.setObjectName("aa-buttons")
         layout.addWidget(self.buttons)
         self.buttons.accepted.connect(self.save)
         self.buttons.rejected.connect(self.reject)
+        for editor in (
+            self.name_edit, self.locale_edit, self.description_edit, self.icon_edit,
+        ):
+            editor.textChanged.connect(self.refresh_preview)
         self.type_combo.currentIndexChanged.connect(self.rebuild_fields)
         self.rebuild_fields()
+        if asset is not None:
+            self.populate_asset(asset)
+        self.refresh_preview()
 
     def rebuild_fields(self):
         while self.dynamic_form.count():
@@ -211,9 +254,10 @@ class AddAssetDialog(QDialog):
                 self._retired_widgets.append(widget)
         self.fields = {}
         self._template_extra = {}
+        self._preserved_config = {}
         asset_type = self.type_combo.currentData()
         self.base_button.setVisible(asset_type in {"recipe", "technology"})
-        self.template_button.setVisible(asset_type in {"item", "tool"})
+        self.template_button.setVisible(asset_type in ASSET_TYPE_LABELS)
         for spec in FIELD_SPECS.get(asset_type, []):
             key = spec["key"]
             kind = spec["kind"]
@@ -232,11 +276,106 @@ class AddAssetDialog(QDialog):
             editor.setObjectName(f"aa-{key}")
             self.fields[key] = editor
             self.dynamic_form.addRow(spec["label"], editor)
+            if isinstance(editor, QCheckBox):
+                editor.toggled.connect(self.refresh_preview)
+            elif isinstance(editor, QPlainTextEdit):
+                editor.textChanged.connect(self.refresh_preview)
+            else:
+                editor.textChanged.connect(self.refresh_preview)
             if kind in {"text", "int", "float", "names", "amounts", "loot", "effects"} and key.endswith("path"):
                 browse = QPushButton("Parcourir")
                 browse.setObjectName(f"aa-{key}-browse")
                 browse.clicked.connect(lambda checked=False, field=key: self.browse_field(field))
                 self.dynamic_form.addRow("", browse)
+        self.refresh_preview()
+
+    def populate_asset(self, asset):
+        index = self.type_combo.findData(asset.asset_type)
+        if index >= 0 and self.type_combo.currentData() != asset.asset_type:
+            self.type_combo.setCurrentIndex(index)
+        self._preview_suspended = True
+        try:
+            self.name_edit.setText(asset.name)
+            self.locale_edit.setText(asset.locale_name)
+            self.description_edit.setText(str(asset.config.get("description", "")))
+            self.icon_edit.setText(
+                asset.icon_path or str(asset.config.get("icon_path", ""))
+            )
+            values = config_to_values(asset.asset_type, asset.config)
+            for key, editor in self.fields.items():
+                if key in values:
+                    self._set_editor_value(editor, values[key])
+            self._template_extra = deepcopy(asset.config.get("extra_fields", {}))
+            field_keys = set(self.fields)
+            self._preserved_config = {
+                key: deepcopy(value)
+                for key, value in asset.config.items()
+                if key not in field_keys
+                and key not in {"extra_fields", "description", "icon_path", "name", "locale_name"}
+            }
+        finally:
+            self._preview_suspended = False
+        self.refresh_preview()
+
+    @staticmethod
+    def _set_editor_value(editor, value):
+        if isinstance(editor, QCheckBox):
+            editor.setChecked(bool(value))
+        elif isinstance(editor, QPlainTextEdit):
+            editor.setPlainText("" if value is None else str(value))
+        else:
+            editor.setText("" if value is None else str(value))
+
+    def _read_values(self):
+        values = {}
+        for key, editor in self.fields.items():
+            if isinstance(editor, QCheckBox):
+                values[key] = editor.isChecked()
+            elif isinstance(editor, QPlainTextEdit):
+                values[key] = editor.toPlainText()
+            else:
+                values[key] = editor.text()
+        return values
+
+    def _current_config(self):
+        asset_type = self.type_combo.currentData()
+        config = build_config(asset_type, self._read_values())
+        for key, value in self._preserved_config.items():
+            if key not in config:
+                config[key] = deepcopy(value)
+        extra = deepcopy(self._template_extra)
+        extra.update(config.get("extra_fields", {}))
+        if extra:
+            config["extra_fields"] = extra
+        if asset_type in DESCRIPTION_TYPES:
+            config["description"] = self.description_edit.text().strip()
+        return config
+
+    def refresh_preview(self, *args):
+        if self._preview_suspended:
+            return
+        asset_type = self.type_combo.currentData()
+        name = self.name_edit.text().strip()
+        safe_name = name.lower().replace(" ", "-").replace("_", "-") or "asset"
+        try:
+            config = self._current_config()
+        except (OSError, ValueError, TypeError):
+            config = deepcopy(self._preserved_config)
+        preview_asset = ModAsset(
+            id=self.editing_asset.id if self.editing_asset else "preview",
+            asset_type=asset_type,
+            name=safe_name,
+            locale_name=self.locale_edit.text().strip() or name,
+            config=config,
+            icon_path=self.icon_edit.text().strip(),
+        )
+        try:
+            pixmap = asset_pixmap(self.project, preview_asset, max_size=256)
+        except Exception:
+            pixmap = None
+        self.preview.show_pixmap(pixmap)
+        label = ASSET_TYPE_LABELS.get(asset_type, asset_type)
+        self.preview_name.setText(f"{name or 'Asset'}  [{label}]")
 
     def browse_icon(self):
         selected, _ = QFileDialog.getOpenFileName(
@@ -271,29 +410,56 @@ class AddAssetDialog(QDialog):
 
     def open_base_template(self):
         dialog = BaseAssetsDialog(
-            self.preferences, parent=self, template_only=True
+            self.preferences,
+            parent=self,
+            template_only=True,
+            asset_type=self.type_combo.currentData(),
         )
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_asset:
             self.apply_base_template(dialog.selected_asset)
 
     def apply_base_template(self, asset):
-        template = create_base_item_template(
-            self.project, asset, self.name_edit.text().strip() or asset.name
+        asset_type = self.type_combo.currentData()
+        template = create_base_asset_template(
+            self.project,
+            asset,
+            self.name_edit.text().strip() or asset.name,
+            asset_type=asset_type,
+            overwrite=self.editing_asset is not None,
         )
-        self.icon_edit.setText(template.icon_path)
-        self._template_extra = dict(template.config.get("extra_fields", {}))
-        for key, value in template.config.items():
-            if key == "extra_fields" or key not in self.fields:
-                continue
-            editor = self.fields[key]
-            if isinstance(editor, QCheckBox):
-                editor.setChecked(bool(value))
-            elif isinstance(editor, QPlainTextEdit):
-                editor.setPlainText(str(value))
-            else:
-                if isinstance(value, list):
-                    value = ", ".join(str(entry) for entry in value)
-                editor.setText(str(value))
+        self._preview_suspended = True
+        try:
+            for spec in FIELD_SPECS.get(asset_type, []):
+                editor = self.fields.get(spec["key"])
+                if editor is not None:
+                    self._set_editor_value(editor, spec.get("default", ""))
+            config = template.config
+            values = config_to_values(asset_type, config)
+            for key, editor in self.fields.items():
+                if key in values:
+                    self._set_editor_value(editor, values[key])
+            if not self.name_edit.text().strip():
+                self.name_edit.setText(asset.name)
+            if not self.locale_edit.text().strip():
+                self.locale_edit.setText(
+                    str(config.get("locale_name") or asset.name.replace("-", " ").title())
+                )
+            if not self.description_edit.text().strip() and config.get("description"):
+                self.description_edit.setText(str(config["description"]))
+            self.icon_edit.setText(
+                template.icon_path or str(config.get("icon_path", ""))
+            )
+            self._template_extra = deepcopy(config.get("extra_fields", {}))
+            field_keys = set(self.fields)
+            self._preserved_config = {
+                key: deepcopy(value)
+                for key, value in config.items()
+                if key not in field_keys
+                and key not in {"extra_fields", "description", "icon_path", "name", "locale_name"}
+            }
+        finally:
+            self._preview_suspended = False
+        self.refresh_preview()
         return template
 
     def save(self):
@@ -302,32 +468,37 @@ class AddAssetDialog(QDialog):
             _warning(self, "Renseigne un nom d'asset.")
             return
         safe_name = name.lower().replace(" ", "-").replace("_", "-")
-        if any(asset.name == safe_name for asset in self.project.assets):
+        editing_id = self.editing_asset.id if self.editing_asset else None
+        if any(
+            asset.id != editing_id and asset.name == safe_name
+            for asset in self.project.assets
+        ):
             _warning(self, f"L'asset '{safe_name}' existe déjà.")
             return
         asset_type = self.type_combo.currentData()
-        values = {}
-        for key, editor in self.fields.items():
-            if isinstance(editor, QCheckBox):
-                values[key] = editor.isChecked()
-            elif isinstance(editor, QPlainTextEdit):
-                values[key] = editor.toPlainText()
-            else:
-                values[key] = editor.text()
         try:
-            config = build_config(asset_type, values)
-            if self._template_extra:
-                config.setdefault("extra_fields", {}).update(self._template_extra)
-            if asset_type in DESCRIPTION_TYPES:
-                config["description"] = self.description_edit.text().strip()
-            self.created_asset = create_asset(
-                self.project,
-                asset_type,
-                name,
-                locale_name=self.locale_edit.text().strip(),
-                icon_path=self.icon_edit.text().strip(),
-                config=config,
-            )
+            config = self._current_config()
+            if self.editing_asset is not None:
+                self.updated_asset = update_asset(
+                    self.project,
+                    self.editing_asset.id,
+                    asset_type,
+                    name,
+                    locale_name=self.locale_edit.text().strip(),
+                    icon_path=self.icon_edit.text().strip(),
+                    config=config,
+                )
+                self.saved_asset = self.updated_asset
+            else:
+                self.created_asset = create_asset(
+                    self.project,
+                    asset_type,
+                    name,
+                    locale_name=self.locale_edit.text().strip(),
+                    icon_path=self.icon_edit.text().strip(),
+                    config=config,
+                )
+                self.saved_asset = self.created_asset
         except (OSError, ValueError, TypeError) as error:
             _warning(self, error)
             return
@@ -335,10 +506,11 @@ class AddAssetDialog(QDialog):
 
 
 class AssetDetailDialog(QDialog):
-    def __init__(self, project, asset, parent=None):
+    def __init__(self, project, asset, parent=None, preferences=None):
         super().__init__(parent)
         self.project = project
         self.asset = asset
+        self.preferences = preferences or StudioPreferences()
         self.deleted = False
         self.setWindowTitle(f"{asset.locale_name or asset.name} — code Lua")
         self.resize(850, 650)
@@ -360,15 +532,32 @@ class AssetDetailDialog(QDialog):
         self.viewer_button = QPushButton("Viewer")
         self.viewer_button.setObjectName("ad-viewer")
         self.viewer_button.clicked.connect(self.open_viewer)
+        self.edit_button = QPushButton("Modifier")
+        self.edit_button.setObjectName("ad-edit")
+        self.edit_button.clicked.connect(self.edit_asset)
         self.delete_button = QPushButton("Delete")
         self.delete_button.setObjectName("ad-delete")
         self.delete_button.setProperty("class", "dangerButton")
         self.delete_button.clicked.connect(self.delete_asset)
         close_button = QPushButton("Close")
         close_button.clicked.connect(self.reject)
-        for button in (self.copy_button, self.test_button, self.viewer_button, self.delete_button, close_button):
+        for button in (
+            self.copy_button, self.test_button, self.viewer_button,
+            self.edit_button, self.delete_button, close_button,
+        ):
             row.addWidget(button)
         layout.addLayout(row)
+
+    def edit_asset(self):
+        dialog = AddAssetDialog(
+            self.project, self.preferences, self, asset=self.asset
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.updated_asset:
+            self.asset = dialog.updated_asset
+            self.code_edit.setPlainText(
+                CodeGenerator(self.project).preview_asset_lua(self.asset)
+            )
+            self.accept()
 
     def copy_code(self):
         QGuiApplication.clipboard().setText(self.code_edit.toPlainText())
@@ -486,12 +675,13 @@ class PreferencesDialog(QDialog):
 
 class BaseAssetsDialog(QDialog):
     def __init__(self, preferences, target_fields=False, parent=None, translator=None,
-                 template_only=False):
+                 template_only=False, asset_type=None):
         super().__init__(parent)
         self.preferences = preferences
         self.translator = translator or TranslationManager(preferences.language)
         self.target_fields = target_fields
         self.template_only = template_only
+        self.asset_type = asset_type
         self.assets = []
         self._visible = {}
         self.selected_asset = None
@@ -509,12 +699,21 @@ class BaseAssetsDialog(QDialog):
         self.type_combo.setObjectName("base-type")
         for label_key, key in (
             ("base.type_items", "item"),
+            ("base.type_tools", "tool"),
+            ("base.type_ammo", "ammo"),
             ("base.type_recipes", "recipe"),
             ("base.type_technologies", "technology"),
             ("base.type_entities", "entity"),
+            ("base.type_enemies", "enemy"),
+            ("base.type_item_groups", "item_group"),
             ("base.type_all", "all"),
         ):
             self.type_combo.addItem(self.tr(label_key), key)
+        if template_only:
+            wanted_type = asset_type or "all"
+            index = self.type_combo.findData(wanted_type)
+            if index >= 0:
+                self.type_combo.setCurrentIndex(index)
         self.type_combo.currentIndexChanged.connect(self.refresh_list)
         controls.addWidget(self.type_combo)
         self.target_combo = QComboBox()
@@ -575,8 +774,11 @@ class BaseAssetsDialog(QDialog):
                 self.assets = FactorioAssetIndex(Path(folder).expanduser()).scan()
             except (OSError, ValueError) as error:
                 self.error_label.setText(str(error))
-        if self.template_only:
-            self.assets = [asset for asset in self.assets if asset.asset_type == "item"]
+        if self.template_only and self.asset_type:
+            self.assets = [
+                asset for asset in self.assets
+                if base_asset_matches(asset, self.asset_type)
+            ]
         self.refresh_list()
 
     def refresh_list(self):
@@ -586,8 +788,10 @@ class BaseAssetsDialog(QDialog):
         asset_type = self.type_combo.currentData()
         for asset in self.assets:
             if asset_type != "all":
-                wanted = "entity" if asset_type == "entity" else asset_type
-                if asset.asset_type != wanted and not (asset_type == "entity" and asset.asset_type == "enemy"):
+                matches = base_asset_matches(asset, asset_type)
+                if asset_type == "entity" and asset.asset_type == "enemy":
+                    matches = True
+                if not matches:
                     continue
             if query and query not in asset.name.lower():
                 continue

@@ -17,6 +17,7 @@ if not LIVE_QT or not _QT_DISPLAY:
 
 try:
     from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor, QPixmap
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QDialog, QPushButton
 except ImportError as error:
@@ -95,6 +96,7 @@ class PySideInterfaceTests(unittest.TestCase):
         self.app.processEvents()
         self.assertIs(window.stack.currentWidget(), window.project_page)
         self.assertEqual(window.asset_list.count(), 1)
+        self.assertIsNotNone(window.findChild(QPushButton, "asset-edit-btn"))
         back = window.findChild(QPushButton, "back-dashboard-btn")
         QTest.mouseClick(back, Qt.MouseButton.LeftButton)
         self.app.processEvents()
@@ -125,6 +127,7 @@ class PySideInterfaceTests(unittest.TestCase):
         dialog = self.track(AssetDetailDialog(self.project, self.project.assets[0]))
         self.assertIn("data:extend", dialog.code_edit.toPlainText())
         self.assertTrue(dialog.code_edit.isReadOnly())
+        self.assertIsNotNone(dialog.findChild(QPushButton, "ad-edit"))
         dialog.copy_code()
         self.assertEqual(self.app.clipboard().text(), dialog.code_edit.toPlainText())
 
@@ -262,6 +265,80 @@ class PySideInterfaceTests(unittest.TestCase):
         self.assertIsNotNone(dialog.created_asset)
         self.assertTrue((project.path / dialog.created_asset.icon_path).is_file())
         self.assertIn("player-creation", dialog.created_asset.config["extra_fields"]["flags"])
+
+    def test_edit_asset_dialog_updates_existing_asset(self):
+        asset = self.project.assets[0]
+        original_id = asset.id
+        dialog = self.track(AddAssetDialog(self.project, asset=asset))
+        self.assertEqual(dialog.name_edit.text(), asset.name)
+        self.assertEqual(dialog.fields["stack_size"].text(), "50")
+        dialog.locale_edit.setText("Updated gear")
+        dialog.fields["stack_size"].setText("75")
+        dialog.save()
+        self.assertIsNotNone(dialog.updated_asset)
+        self.assertEqual(dialog.updated_asset.id, original_id)
+        self.assertEqual(len(self.project.assets), 1)
+        self.assertEqual(self.project.assets[0].config["stack_size"], 75)
+        self.assertIn("stack_size = 75", self.project.data_lua_path.read_text())
+
+    def test_add_asset_dialog_preview_tracks_icon_and_type(self):
+        icon = self.project.path / "graphics" / "icons" / "preview.png"
+        pixmap = QPixmap(64, 64)
+        pixmap.fill(Qt.GlobalColor.red)
+        self.assertTrue(pixmap.save(str(icon)))
+        dialog = self.track(AddAssetDialog(self.project))
+        dialog.name_edit.setText("preview-item")
+        dialog.icon_edit.setText("graphics/icons/preview.png")
+        self.app.processEvents()
+        self.assertFalse(dialog.preview.pixmap().isNull())
+        image = dialog.preview.pixmap().toImage()
+        self.assertEqual(
+            image.pixelColor(image.width() // 2, image.height() // 2),
+            QColor(Qt.GlobalColor.red),
+        )
+        self.assertIn("preview-item", dialog.preview_name.text())
+        dialog.type_combo.setCurrentIndex(dialog.type_combo.findData("entity"))
+        self.app.processEvents()
+        self.assertIn("Entité", dialog.preview_name.text())
+
+    def test_base_recipe_template_fills_all_fields(self):
+        factorio = self.root / "recipe-factorio"
+        icons = factorio / "data" / "base" / "graphics" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "iron-plate.png").write_bytes(placeholder_png_bytes(32))
+        prototypes = factorio / "data" / "base" / "prototypes"
+        prototypes.mkdir(parents=True)
+        (prototypes / "recipes.lua").write_text(
+            "data:extend({\n"
+            "  { type = \"recipe\", name = \"iron-gear-recipe\",\n"
+            "    icon = \"__base__/graphics/icons/iron-plate.png\",\n"
+            "    category = \"advanced-crafting\", energy_required = 2.5, enabled = true,\n"
+            "    ingredients = { { type = \"item\", name = \"iron-plate\", amount = 2 } },\n"
+            "    results = { { type = \"item\", name = \"iron-gear\", amount = 1 } } }\n"
+            "})\n",
+            encoding="utf-8",
+        )
+        preferences = StudioPreferences(factorio_data_folder=str(factorio))
+        browser = self.track(BaseAssetsDialog(
+            preferences, template_only=True, asset_type="recipe"
+        ))
+        self.assertEqual(len(browser.assets), 1)
+        browser.list_widget.setCurrentRow(0)
+        self.app.processEvents()
+        project = create_project(self.root, "recipe-project")
+        dialog = self.track(AddAssetDialog(project, preferences))
+        dialog.type_combo.setCurrentIndex(dialog.type_combo.findData("recipe"))
+        dialog.name_edit.setText("custom-recipe")
+        dialog.apply_base_template(browser.selected_asset)
+        self.assertEqual(dialog.fields["category"].text(), "advanced-crafting")
+        self.assertEqual(dialog.fields["energy"].text(), "2.5")
+        self.assertTrue(dialog.fields["enabled"].isChecked())
+        self.assertEqual(dialog.fields["ingredients"].text(), "iron-plate:2")
+        self.assertEqual(dialog.fields["results"].text(), "iron-gear:1")
+        dialog.save()
+        self.assertIsNotNone(dialog.created_asset)
+        self.assertIn("energy_required = 2.5", project.data_lua_path.read_text())
+        self.assertIn("name=\"iron-plate\", amount=2", project.data_lua_path.read_text())
 
     def test_integrated_guide_dialog_navigation(self):
         dialog = self.track(GuideDialog("fr", title="Guide intégré", close_text="Fermer"))

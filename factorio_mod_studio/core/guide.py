@@ -20,11 +20,12 @@ _GUIDE = {
             "title": "Assets and base-game templates",
             "content": (
                 "Open a project and click '+ Add Asset'. Each asset type has its own "
-                "configuration page: items, tools, recipes, technologies, machines "
-                "and enemies.\n\n"
-                "For an item or tool, choose 'Template item du jeu de base'. Set the "
-                "Factorio data folder in Settings first. The browser finds base-game "
-                "items, copies their icon and fills the useful prototype fields. "
+                "configuration page: items, tools, ammo, recipes, technologies, machines "
+                "and enemies. The preview updates while you edit the form. Select an "
+                "existing asset and click Edit to change it without creating a duplicate.\n\n"
+                "Choose 'Importer un template du jeu de base' for any asset type. Set the "
+                "Factorio data folder in Settings first. The browser finds matching "
+                "prototypes, copies their icon and fills the prototype fields. "
                 "The index is cached and refreshed when Lua or PNG files change."
             ),
         },
@@ -58,7 +59,7 @@ _GUIDE = {
                 "Settings contains the Factorio data folder and the interface language "
                 "(French or English). Translations are stored in JSON files.\n\n"
                 "Use Verify next to the folder to check that base-game prototypes and "
-                "icons are readable before creating recipes or item templates."
+                "icons are readable before importing recipes or other asset templates."
             ),
         },
     ],
@@ -80,12 +81,14 @@ _GUIDE = {
             "title": "Assets et templates du jeu de base",
             "content": (
                 "Ouvre un projet et clique sur '+ Ajouter un asset'. Chaque type possède "
-                "sa page de configuration : items, outils, recettes, technologies, "
-                "machines et ennemis.\n\n"
-                "Pour un item ou un outil, choisis 'Template item du jeu de base'. "
+                "sa page de configuration : items, outils, munitions, recettes, "
+                "technologies, machines et ennemis. L'aperçu se met à jour pendant "
+                "la saisie. Sélectionne un asset existant et clique sur Modifier pour "
+                "le changer sans créer de doublon.\n\n"
+                "Choisis 'Importer un template du jeu de base' pour tout type d'asset. "
                 "Configure d'abord le dossier Factorio dans Paramètres. Le navigateur "
-                "trouve les items, copie leur icône et remplit les champs utiles du "
-                "prototype. L'index est mis en cache et actualisé si les fichiers Lua "
+                "trouve les prototypes correspondants, copie leur icône et remplit les "
+                "champs du prototype. L'index est mis en cache et actualisé si les fichiers Lua "
                 "ou PNG changent."
             ),
         },
@@ -121,8 +124,8 @@ _GUIDE = {
                 "de l'interface (français ou anglais). Les traductions sont stockées "
                 "dans des fichiers JSON.\n\n"
                 "Clique sur Vérifier à côté du dossier pour contrôler que les prototypes "
-                "et les icônes du jeu de base sont lisibles avant de créer des recettes "
-                "ou des templates d'items."
+                "et les icônes du jeu de base sont lisibles avant d'importer des recettes "
+                "ou d'autres templates d'assets."
             ),
         },
     ],

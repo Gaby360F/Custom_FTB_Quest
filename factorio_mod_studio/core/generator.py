@@ -269,6 +269,8 @@ class CodeGenerator:
     def _factorio_path(self, rel_path: str) -> str:
         """Convert a relative path to __mod-name__/path format."""
         clean = rel_path.replace("\\", "/").lstrip("/")
+        if clean.startswith("__"):
+            return clean
         return f"__{self.project.name}/{clean}"
 
     def png_size(self, path: str) -> Optional[tuple[int, int]]:
@@ -300,4 +302,34 @@ def create_asset(
         icon_path=icon_path,
     )
     project.add_asset(asset)
+    return asset
+
+
+def update_asset(
+    project: ModProject,
+    asset_id: str,
+    asset_type: str,
+    name: str,
+    locale_name: str = "",
+    icon_path: str = "",
+    config: Optional[dict] = None,
+) -> ModAsset:
+    """Update an existing asset while preserving its identifier."""
+    asset = next((item for item in project.assets if item.id == asset_id), None)
+    if asset is None:
+        raise ValueError(f"Asset introuvable : {asset_id}")
+    safe_name = name.lower().replace(" ", "-").replace("_", "-")
+    if any(
+        item.id != asset_id and item.name == safe_name
+        for item in project.assets
+    ):
+        raise ValueError(f"L'asset '{safe_name}' existe déjà.")
+    asset.asset_type = asset_type
+    asset.name = safe_name
+    asset.locale_name = locale_name or name
+    asset.icon_path = icon_path
+    if config is not None:
+        asset.config = config
+    project.save_meta()
+    project.regenerate_code()
     return asset

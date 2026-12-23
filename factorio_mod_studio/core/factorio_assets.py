@@ -12,6 +12,9 @@ import os
 import re
 import tempfile
 
+from .lua_lite import parse_lua_table
+from .prototype_config import config_from_lua
+
 
 @dataclass(frozen=True)
 class FactorioAsset:
@@ -20,6 +23,7 @@ class FactorioAsset:
     icon_path: Path | None
     source_path: Path
     config: dict = field(default_factory=dict)
+    prototype_type: str = ""
 
 
 _TYPE_NAMES = {
@@ -27,8 +31,26 @@ _TYPE_NAMES = {
     "recipe": "recipe", "technology": "technology",
     "entity": "entity", "unit": "enemy", "item-group": "item_group",
 }
+_ENTITY_PROTOTYPES = {
+    "assembling-machine", "furnace", "rocket-silo", "lab", "mining-drill",
+    "boiler", "solar-panel", "accumulator", "beacon", "radar", "reactor",
+    "heat-interface", "heat-pipe", "transformer", "electric-pole", "container",
+    "logistic-container", "transport-belt", "underground-belt", "splitter",
+    "loader", "character", "tree", "rock", "simple-entity",
+}
+
+
+def _prototype_asset_type(raw_type: str) -> str | None:
+    raw_type = raw_type.lower()
+    mapped = _TYPE_NAMES.get(raw_type)
+    if mapped:
+        return mapped
+    return "entity" if raw_type in _ENTITY_PROTOTYPES else None
+
+
 _TYPE_RE = re.compile(
-    r"type\s*=\s*[\"'](?P<type>item|tool|ammo|recipe|technology|entity|unit|item-group)[\"']"
+    r"type\s*=\s*[\"'](?P<type>[a-z][a-z0-9-]*)[\"']",
+    re.IGNORECASE,
 )
 _NAME_RE = re.compile(r"name\s*=\s*[\"'](?P<name>[^\"']+)[\"']")
 _ICON_RE = re.compile(
@@ -86,6 +108,9 @@ def _lua_literal(value) -> str:
 
 
 def _prototype_config(text: str) -> dict:
+    parsed = config_from_lua(text)
+    if parsed is not None:
+        return parsed
     config = {}
     for key in ("subgroup", "order", "stack_size"):
         value = _prototype_value(text, key)
@@ -182,7 +207,7 @@ def default_cache_path() -> Path:
 
 
 class FactorioAssetIndex:
-    CACHE_VERSION = 1
+    CACHE_VERSION = 2
     _memory_cache: dict[tuple[str, str], list[FactorioAsset]] = {}
 
     def __init__(self, folder: Path, cache_path: str | Path | None = None,
@@ -252,6 +277,7 @@ class FactorioAssetIndex:
                     Path(entry["icon_path"]) if entry.get("icon_path") else None,
                     Path(entry["source_path"]),
                     config,
+                    str(entry.get("prototype_type", "")),
                 ))
             except (KeyError, TypeError, ValueError):
                 continue
@@ -272,6 +298,7 @@ class FactorioAssetIndex:
                     "icon_path": str(asset.icon_path) if asset.icon_path else None,
                     "source_path": str(asset.source_path),
                     "config": asset.config,
+                    "prototype_type": asset.prototype_type,
                 }
                 for asset in self.assets
             ],
@@ -330,6 +357,16 @@ class FactorioAssetIndex:
         return matches[0] if matches else None
 
     def _icon_in_text(self, text: str) -> Path | None:
+        data = parse_lua_table(text)
+        if isinstance(data, dict):
+            reference = data.get("icon")
+            if isinstance(reference, dict):
+                reference = reference.get("filename")
+            if isinstance(reference, str) and reference.lower().endswith(".png"):
+                icon = self._resolve_icon(reference)
+                if icon:
+                    return icon
+            return None
         match = _ICON_RE.search(text)
         if match:
             icon = self._resolve_icon(match.group("icon"))
@@ -338,12 +375,14 @@ class FactorioAssetIndex:
         return None
 
     def _asset_from_match(self, asset_type: str, name: str, text: str,
-                          source: Path) -> FactorioAsset:
+                          source: Path, prototype_type: str = "") -> FactorioAsset:
         icon = self._icon_in_text(text)
         if icon is None:
             matches = self._icons.get(name, [])
             icon = matches[0] if matches else None
-        return FactorioAsset(name, asset_type, icon, source, _prototype_config(text))
+        return FactorioAsset(
+            name, asset_type, icon, source, _prototype_config(text), prototype_type
+        )
 
     def _parse_lua(self, path: Path) -> list[FactorioAsset]:
         try:
@@ -390,9 +429,14 @@ class FactorioAssetIndex:
             name_match = name_matches[0] if name_matches else _NAME_RE.search(block_text)
             if not name_match:
                 continue
-            asset_type = _TYPE_NAMES[match.group("type")]
+            raw_type = match.group("type").lower()
+            asset_type = _prototype_asset_type(raw_type)
+            if asset_type is None:
+                continue
             name = name_match.group("name")
-            asset = self._asset_from_match(asset_type, name, block_text, path)
+            asset = self._asset_from_match(
+                asset_type, name, block_text, path, prototype_type=raw_type
+            )
             found[(asset_type, name)] = asset
         helper_matches = list(_HELPER_RE.finditer(text))
         for index, match in enumerate(helper_matches):
@@ -402,7 +446,9 @@ class FactorioAssetIndex:
             closing = text.find(")", match.end(), next_start)
             end = closing + 1 if closing != -1 else min(next_start, match.start() + 1800)
             window = text[match.start():end]
-            asset = self._asset_from_match(asset_type, name, window, path)
+            asset = self._asset_from_match(
+                asset_type, name, window, path, prototype_type=match.group("kind")
+            )
             key = (asset_type, name)
             if key not in found or (found[key].icon_path is None and asset.icon_path):
                 found[key] = asset

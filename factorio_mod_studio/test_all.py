@@ -2215,6 +2215,85 @@ def test_base_item_template_and_cache():
         assert "new-ore" in {asset.name for asset in recovered}
 
 
+@test("factorio assets: base templates convert every form field kind")
+def test_base_asset_template_form_conversion():
+    from .core.base_templates import create_base_asset_template
+    from .core.fieldspec import build_config, config_to_values
+    from .core.prototype_config import config_from_lua
+
+    recipe = config_from_lua(
+        '{ type = "recipe", name = "gear", category = "advanced-crafting", '
+        'energy_required = 2.5, enabled = true, '
+        'ingredients = { { type = "item", name = "iron-plate", amount = 2 } }, '
+        'results = { { type = "item", name = "gear", amount = 1 } } }'
+    )
+    assert recipe["ingredients"] == [("iron-plate", 2)]
+    recipe_values = config_to_values("recipe", recipe)
+    assert recipe_values["ingredients"] == "iron-plate:2"
+    assert recipe_values["results"] == "gear:1"
+    assert build_config("recipe", recipe_values)["energy"] == 2.5
+
+    technology = config_from_lua(
+        '{ type = "technology", name = "tech", prerequisites = { "engineering" }, '
+        'unit = { count = 120, time = 45, ingredients = { '
+        '{ type = "item", name = "science-pack-0", amount = 2 } } }, '
+        'effects = { { type = "unlock-recipe", recipe = "gear" } } }'
+    )
+    technology_values = config_to_values("technology", technology)
+    assert technology_values["prerequisites"] == "engineering"
+    assert technology_values["unit_ingredients"] == "science-pack-0:2"
+    assert technology_values["effects"] == "unlock-recipe:gear"
+    assert build_config("technology", technology_values)["unit_count"] == 120
+
+    localized = config_from_lua(
+        '{ type = "item", name = "localized", localised_name = "Localized item", '
+        'localised_description = "A useful description" }'
+    )
+    assert localized["locale_name"] == "Localized item"
+    assert localized["description"] == "A useful description"
+    raw_effects = config_from_lua(
+        '{ type = "technology", name = "raw-effects", effects = { '
+        '{ type = "unlock-quality", quality = "rare", amount = 1 } } }'
+    )
+    raw_values = config_to_values("technology", raw_effects)
+    assert "unlock-quality" in raw_values["effects"]
+    assert len(build_config("technology", raw_values)["effects"]) == 1
+
+    entity = config_from_lua(
+        '{ type = "assembling-machine", name = "assembler", '
+        'crafting_categories = { "crafting", "advanced-crafting" }, '
+        'crafting_speed = 1.5, energy_usage = "90kW", '
+        'collision_box = { { -1, -2 }, { 1, 2 } } }'
+    )
+    assert entity["entity_type"] == "assembling-machine"
+    assert entity["width_tiles"] == 2.0
+    assert entity["height_tiles"] == 4.0
+    entity_values = config_to_values("entity", entity)
+    assert entity_values["craft_category"] == "crafting, advanced-crafting"
+
+    enemy = config_from_lua(
+        '{ type = "unit", name = "biter", max_health = 80, '
+        'attack_parameters = { range = 0.7, cooldown = 40, ammo_type = { action = { '
+        'action_delivery = { target_effects = { { type = "damage", '
+        'damage = { type = "physical", amount = 9 } } } } } } } }'
+    )
+    assert enemy["attack_damage"] == 9
+    assert enemy["attack_range"] == 0.7
+
+    with workspace() as tmp:
+        folder = make_factorio_data(tmp)
+        recipe_asset = next(
+            asset for asset in FactorioAssetIndex(folder, use_cache=False).scan()
+            if asset.asset_type == "recipe"
+        )
+        project = create_project(tmp / "projects", "template-project")
+        template = create_base_asset_template(
+            project, recipe_asset, "custom-recipe", asset_type="recipe"
+        )
+        assert template.config["ingredients"] == [("iron-plate", 1)]
+        assert (project.path / template.icon_path).is_file()
+
+
 @test("guide: integrated guide is bilingual")
 def test_integrated_guide_content():
     from .core.guide import guide_sections

@@ -25,7 +25,12 @@ Par défaut, les projets sont créés dans `~/factorio-mods/`.
 Le lanceur principal ouvre une fenêtre Qt avec un thème sombre. Le tableau de
 bord liste les projets ; le double-clic ouvre un projet et sa liste d'assets.
 Les formulaires sont générés depuis les types d'assets, avec des champs
-spécifiques et des boutons de sélection de fichiers.
+spécifiques et des boutons de sélection de fichiers. La page projet propose
+**Modifier** pour rouvrir un asset avec ses valeurs actuelles et mettre à jour
+le Lua sans changer son identifiant. Le bouton **Importer un template du jeu de
+base** remplit les champs du type courant à partir d'un prototype Factorio.
+La boîte de création affiche aussi un **Aperçu** actualisé avec le nom, le type
+et l'image choisis.
 
 Les icônes, pictures et animations sont affichées avec `QPixmap`, ce qui permet
 de charger aussi les JPEG, WebP et autres formats pris en charge par Qt. Le
@@ -67,6 +72,7 @@ dépendances système habituelles de Qt (`libgl1`, `libegl1`, `libxkbcommon0`,
 |------|-------------|
 | `item` | Objet simple (ressource, munition...) |
 | `tool` | Outil avec durabilité |
+| `ammo` | Munition avec catégorie et propriétés Factorio |
 | `recipe` | Recette de craft |
 | `technology` | Technologie de recherche |
 | `entity` | Machine / bâtiment |
@@ -131,7 +137,9 @@ factorio_mod_studio/
 │   ├── i18n.py         # Chargeur JSON des langues
 │   ├── guide.py        # Contenu du guide intégré
 │   ├── factorio_assets.py # Index Factorio avec cache
-│   ├── base_templates.py  # Templates d'items du jeu de base
+│   ├── base_templates.py  # Templates du jeu de base pour tous les types
+│   ├── lua_lite.py     # Lecture des littéraux Lua des prototypes
+│   ├── prototype_config.py # Conversion des prototypes en champs du studio
 │   ├── project.py      # Gestion des projets (création, chargement)
 │   ├── assets.py       # Détection d'assets (images, sons)
 │   ├── generator.py    # Génération du code Lua
@@ -185,8 +193,8 @@ le code, supprimez le fichier `.fms_project.json` du projet.
 
 ## Tests
 
-`test_all` réunit le moteur, l'interface legacy Textual et les **14 tests
-PySide6** (130 tests au total) :
+`test_all` réunit le moteur, l'interface legacy Textual et les **17 tests
+PySide6** (134 tests au total) :
 
 ```bash
 python -m factorio_mod_studio.test_all
