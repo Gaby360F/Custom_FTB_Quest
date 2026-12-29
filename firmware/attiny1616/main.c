@@ -286,14 +286,17 @@ static ErrorCode startup_sequence(void) {
     ErrorCode error;
 
     main_reg_enable();
+    led_set(0, 0, 24, APA102_BRIGHTNESS_NORMAL);
     error = wait_power_good();
     if (error != ERROR_NONE) {
         return error;
     }
 
+    led_set(24, 12, 0, APA102_BRIGHTNESS_NORMAL);
     power_button_assert();
     delay_ms(SHORT_PULSE_MS);
     power_button_release();
+    led_set(24, 24, 0, APA102_BRIGHTNESS_NORMAL);
 
     return wait_boot_signals();
 }
@@ -313,6 +316,7 @@ static ErrorCode shutdown_sequence(void) {
     uint8_t forced = 0;
     ErrorCode error;
 
+    led_set(24, 12, 0, APA102_BRIGHTNESS_NORMAL);
     power_button_assert();
 
     for (;;) {
@@ -334,13 +338,16 @@ static ErrorCode shutdown_sequence(void) {
 
     if (!forced) {
         power_button_release();
+        led_set(24, 0, 24, APA102_BRIGHTNESS_NORMAL);
         error = wait_shutdown_signals(CLEAN_SHUTDOWN_TIMEOUT_MS);
     } else {
+        led_set(24, 0, 0, APA102_BRIGHTNESS_NORMAL);
         error = wait_shutdown_signals(FORCED_SHUTDOWN_TIMEOUT_MS);
         power_button_release();
     }
 
     main_reg_disable();
+    led_off();
     return error;
 }
 

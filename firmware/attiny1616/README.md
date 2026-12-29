@@ -45,6 +45,21 @@ L’APA102 est pilotée en bit-banging : sur l’ATtiny1616, PC0 est SCK en SPI 
 - L’extinction est validée lorsque `PLTRST#` et `SLS_S3` sont tous deux bas. `MAIN_REG_EN` est ensuite coupé avant le retour en sleep.
 - En cas d’erreur, PA1 est relâché, `MAIN_REG_EN` est coupé et la LED affiche en boucle la couleur et le nombre de clignotements de l’erreur. Une nouvelle pression sur PA6 éteint la LED et retourne en sleep.
 
+### Couleurs des étapes
+
+| Étape | Couleur |
+| --- | --- |
+| Impulsion de confirmation au reset | Blanche |
+| Activation des régulateurs et attente de `PG_5V`/`PG_3V3` | Bleue |
+| Impulsion de `PWR_BTN#` sur PA1 | Orange |
+| Attente de `PLTRST#` et `SLS_S3` au démarrage | Jaune |
+| LattePanda démarré et fonctionnement normal | Verte |
+| Extinction propre en cours | Magenta |
+| Extinction forcée en cours | Rouge |
+| Sleep ou extinction terminée | Éteinte |
+
+Les couleurs d’erreur priment sur les couleurs des étapes pendant l’affichage d’un code d’erreur.
+
 ## Codes d’erreur
 
 Le nombre de clignotements correspond au numéro du code.
