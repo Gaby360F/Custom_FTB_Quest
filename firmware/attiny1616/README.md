@@ -51,7 +51,7 @@ L’APA102 est pilotée en bit-banging : sur l’ATtiny1616, PC0 est SCK en SPI 
 | --- | --- |
 | Impulsion de confirmation au reset | Blanche |
 | Activation des régulateurs et attente de `PG_5V`/`PG_3V3` | Bleue |
-| Impulsion de `PWR_BTN#` sur PA1 | Orange |
+| Impulsion de `PWR_BTN#` sur PA1 ou demande d’extinction | Orange |
 | Attente de `PLTRST#` et `SLS_S3` au démarrage | Jaune |
 | LattePanda démarré et fonctionnement normal | Verte |
 | Extinction propre en cours | Magenta |
