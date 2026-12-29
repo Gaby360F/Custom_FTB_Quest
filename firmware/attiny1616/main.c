@@ -1,5 +1,5 @@
 #ifndef F_CPU
-#define F_CPU 20000000UL
+#define F_CPU 10000000UL
 #endif
 
 #include <avr/interrupt.h>
@@ -88,7 +88,7 @@ static void clock_init(void) {
     CPU_CCP = CCP_IOREG_gc;
     CLKCTRL.MCLKCTRLA = CLKCTRL_CLKSEL_OSC20M_gc;
     CPU_CCP = CCP_IOREG_gc;
-    CLKCTRL.MCLKCTRLB = 0;
+    CLKCTRL.MCLKCTRLB = CLKCTRL_PEN_bm | CLKCTRL_PDIV_2X_gc;
 }
 
 static void pins_init(void) {

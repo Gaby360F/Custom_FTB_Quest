@@ -1,6 +1,6 @@
 # Firmware ATtiny1616
 
-Contrôleur d’alimentation pour LattePanda Mu, écrit pour l’ATtiny1616 cadencé sur son oscillateur interne 20 MHz.
+Contrôleur d’alimentation pour LattePanda Mu, écrit pour l’ATtiny1616 alimenté en 3,3 V. L’oscillateur interne 20 MHz est divisé par 2 pour obtenir une horloge CPU de 10 MHz, compatible avec cette tension.
 
 ## Compilation
 

@@ -1,5 +1,5 @@
 MCU = attiny1616
-F_CPU = 20000000UL
+F_CPU = 10000000UL
 TARGET = attiny1616_controller
 CC = avr-gcc
 OBJCOPY = avr-objcopy
