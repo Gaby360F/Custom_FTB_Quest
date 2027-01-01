@@ -9,6 +9,8 @@
 constexpr uint8_t I2C_SDA_PIN = 1;
 constexpr uint8_t I2C_SCL_PIN = 3;
 constexpr uint8_t MEASURE_PIN = 4;
+constexpr uint8_t ESR_PULSE_PIN = 5;
+constexpr uint8_t ESR_DISCHARGE_PIN = 6;
 constexpr uint32_t REFERENCE_RESISTOR_OHMS = 100000;
 constexpr uint32_t SUPPLY_MILLIVOLTS = 3300;
 constexpr uint32_t MIN_CHARGE_TIME_MICROS = 100;
@@ -17,6 +19,10 @@ constexpr uint32_t DISCHARGE_TIME_MILLIS = 3;
 constexpr float MIN_VOLTAGE_RATIO = 0.15f;
 constexpr float MAX_VOLTAGE_RATIO = 0.85f;
 constexpr uint8_t MEASUREMENT_COUNT = 3;
+constexpr float ESR_TEST_CURRENT_AMPS = 0.09f;
+constexpr float ESR_LEAD_RESISTANCE_OHMS = 0.05f;
+constexpr uint16_t ESR_SAMPLE_COUNT = 128;
+constexpr float ESR_MIN_CAPACITANCE_FARADS = 0.00001f;
 
 struct Sample {
   uint16_t millivolts;
@@ -118,6 +124,54 @@ float nearestStandardValue(float farads) {
   return nearest;
 }
 
+float measureEsr(float capacitanceFarads) {
+  int64_t deltaMillivoltSum = 0;
+  uint32_t pulseMicrosSum = 0;
+
+  for (uint16_t i = 0; i < ESR_SAMPLE_COUNT; i++) {
+    digitalWrite(ESR_DISCHARGE_PIN, HIGH);
+    delay(1);
+    digitalWrite(ESR_DISCHARGE_PIN, LOW);
+    delayMicroseconds(10);
+
+    uint16_t baselineMillivolts = analogReadMilliVolts(MEASURE_PIN);
+
+    int64_t start = esp_timer_get_time();
+    digitalWrite(ESR_PULSE_PIN, LOW);
+    delayMicroseconds(1);
+    int64_t readStart = esp_timer_get_time();
+    uint16_t pulseMillivolts = analogReadMilliVolts(MEASURE_PIN);
+    int64_t readEnd = esp_timer_get_time();
+    digitalWrite(ESR_PULSE_PIN, HIGH);
+    uint32_t pulseMicros = static_cast<uint32_t>((readStart + readEnd) / 2 - start);
+
+    deltaMillivoltSum += static_cast<int32_t>(pulseMillivolts) - baselineMillivolts;
+    pulseMicrosSum += pulseMicros;
+  }
+
+  float deltaVolts = static_cast<float>(deltaMillivoltSum) /
+                     (static_cast<float>(ESR_SAMPLE_COUNT) * 1000.0f);
+  float pulseSeconds = pulseMicrosSum /
+                       (static_cast<float>(ESR_SAMPLE_COUNT) * 1000000.0f);
+  float esrOhms = deltaVolts / ESR_TEST_CURRENT_AMPS -
+                  pulseSeconds / capacitanceFarads -
+                  ESR_LEAD_RESISTANCE_OHMS;
+  return esrOhms > 0.0f ? esrOhms : 0.0f;
+}
+
+const char *estimateDielectric(float esrOhms) {
+  if (esrOhms <= 0.0f) {
+    return "Type : inconnu";
+  }
+  if (esrOhms < 0.1f) {
+    return "Film/cer. prob.";
+  }
+  if (esrOhms < 5.0f) {
+    return "Electrolytique prob.";
+  }
+  return "Electrolytique use";
+}
+
 uint8_t detectDisplayAddress() {
   const uint8_t addresses[] = {0x3C, 0x3D};
   for (uint8_t address : addresses) {
@@ -141,10 +195,12 @@ void showMessage(const char *line1, const char *line2) {
   display.display();
 }
 
-void showCapacitance(float farads) {
+void showResults(float farads, float esrOhms) {
   char value[24];
   char standardValue[24];
+  char esrValue[24];
   float standardFarads = nearestStandardValue(farads);
+  const char *dielectric = estimateDielectric(esrOhms);
 
   if (farads >= 0.000001f) {
     snprintf(value, sizeof(value), "%.2f uF", farads * 1000000.0f);
@@ -157,6 +213,12 @@ void showCapacitance(float farads) {
     snprintf(standardValue, sizeof(standardValue), "%.4g pF", standardFarads * 1000000000000.0f);
   }
 
+  if (esrOhms >= 0.0f) {
+    snprintf(esrValue, sizeof(esrValue), "ESR : %.2f ohm", esrOhms);
+  } else {
+    snprintf(esrValue, sizeof(esrValue), "ESR : C < 10 uF");
+  }
+
   display.clearDisplay();
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
@@ -164,23 +226,32 @@ void showCapacitance(float farads) {
   display.println("Capacimetre");
   display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
   display.setTextSize(2);
-  display.setCursor(0, 18);
+  display.setCursor(0, 16);
   display.println(value);
   display.setTextSize(1);
-  display.setCursor(0, 40);
+  display.setCursor(0, 34);
   display.print("Standard : ");
   display.println(standardValue);
-  display.setCursor(0, 52);
-  display.println("R = 100 kohm");
+  display.setCursor(0, 44);
+  display.println(esrValue);
+  display.setCursor(0, 54);
+  display.println(dielectric);
   display.display();
+
   Serial.print("Moyenne : ");
   Serial.println(value);
   Serial.print("Standard : ");
   Serial.println(standardValue);
+  Serial.println(esrValue);
+  Serial.println(dielectric);
 }
 
 void setup() {
   Serial.begin(115200);
+  digitalWrite(ESR_PULSE_PIN, HIGH);
+  pinMode(ESR_PULSE_PIN, OUTPUT);
+  digitalWrite(ESR_DISCHARGE_PIN, LOW);
+  pinMode(ESR_DISCHARGE_PIN, OUTPUT);
   analogReadResolution(12);
   analogSetPinAttenuation(MEASURE_PIN, ADC_11db);
   pinMode(MEASURE_PIN, INPUT);
@@ -202,7 +273,12 @@ void loop() {
   Measurement measurement = measureCapacitance();
 
   if (measurement.status == MEASUREMENT_OK) {
-    showCapacitance(measurement.farads);
+    float esrOhms = -1.0f;
+    if (measurement.farads >= ESR_MIN_CAPACITANCE_FARADS) {
+      showMessage("Mesure ESR", "Patientez...");
+      esrOhms = measureEsr(measurement.farads);
+    }
+    showResults(measurement.farads, esrOhms);
   } else if (measurement.status == CAPACITANCE_TOO_SMALL) {
     showMessage("Trop petit", "Moins de ~1 nF");
     Serial.println("Capacite trop petite");
