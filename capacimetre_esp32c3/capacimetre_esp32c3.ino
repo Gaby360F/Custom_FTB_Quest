@@ -1,0 +1,170 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <esp_timer.h>
+#include <math.h>
+#include <stdio.h>
+
+constexpr uint8_t I2C_SDA_PIN = 1;
+constexpr uint8_t I2C_SCL_PIN = 3;
+constexpr uint8_t MEASURE_PIN = 4;
+constexpr uint32_t REFERENCE_RESISTOR_OHMS = 100000;
+constexpr uint32_t SUPPLY_MILLIVOLTS = 3300;
+constexpr uint32_t MIN_CHARGE_TIME_MICROS = 100;
+constexpr uint32_t MAX_CHARGE_TIME_MICROS = 15000000;
+constexpr uint32_t DISCHARGE_TIME_MILLIS = 3;
+constexpr float MIN_VOLTAGE_RATIO = 0.15f;
+constexpr float MAX_VOLTAGE_RATIO = 0.85f;
+
+struct Sample {
+  uint16_t millivolts;
+  uint32_t elapsedMicros;
+};
+
+enum MeasurementStatus {
+  MEASUREMENT_OK,
+  CAPACITANCE_TOO_SMALL,
+  CAPACITANCE_TOO_LARGE
+};
+
+struct Measurement {
+  MeasurementStatus status;
+  float farads;
+};
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+
+void waitMicros(uint32_t durationMicros) {
+  int64_t start = esp_timer_get_time();
+  int64_t target = static_cast<int64_t>(durationMicros);
+  while (esp_timer_get_time() - start < target) {
+    int64_t remaining = target - (esp_timer_get_time() - start);
+    if (remaining > 5000) {
+      delay(1);
+    }
+  }
+}
+
+Sample sampleAfter(uint32_t requestedMicros) {
+  digitalWrite(MEASURE_PIN, LOW);
+  pinMode(MEASURE_PIN, OUTPUT);
+  delay(DISCHARGE_TIME_MILLIS);
+  pinMode(MEASURE_PIN, INPUT);
+
+  int64_t start = esp_timer_get_time();
+  waitMicros(requestedMicros);
+  uint16_t millivolts = analogReadMilliVolts(MEASURE_PIN);
+  uint32_t elapsedMicros = static_cast<uint32_t>(esp_timer_get_time() - start);
+  return {millivolts, elapsedMicros};
+}
+
+Measurement measureCapacitance() {
+  uint32_t chargeTime = MIN_CHARGE_TIME_MICROS;
+
+  while (true) {
+    Sample sample = sampleAfter(chargeTime);
+    float ratio = sample.millivolts / static_cast<float>(SUPPLY_MILLIVOLTS);
+
+    if (ratio >= MIN_VOLTAGE_RATIO && ratio <= MAX_VOLTAGE_RATIO) {
+      float elapsedSeconds = sample.elapsedMicros / 1000000.0f;
+      float farads = -elapsedSeconds /
+                     (static_cast<float>(REFERENCE_RESISTOR_OHMS) * logf(1.0f - ratio));
+      return {MEASUREMENT_OK, farads};
+    }
+
+    if (ratio > MAX_VOLTAGE_RATIO) {
+      return {CAPACITANCE_TOO_SMALL, 0.0f};
+    }
+
+    if (chargeTime >= MAX_CHARGE_TIME_MICROS) {
+      return {CAPACITANCE_TOO_LARGE, 0.0f};
+    }
+
+    chargeTime = min(chargeTime * 4, MAX_CHARGE_TIME_MICROS);
+  }
+}
+
+uint8_t detectDisplayAddress() {
+  const uint8_t addresses[] = {0x3C, 0x3D};
+  for (uint8_t address : addresses) {
+    Wire.beginTransmission(address);
+    if (Wire.endTransmission() == 0) {
+      return address;
+    }
+  }
+  return 0;
+}
+
+void showMessage(const char *line1, const char *line2) {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println(line1);
+  display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
+  display.setCursor(0, 24);
+  display.println(line2);
+  display.display();
+}
+
+void showCapacitance(float farads) {
+  char value[24];
+  if (farads >= 0.000001f) {
+    snprintf(value, sizeof(value), "%.2f uF", farads * 1000000.0f);
+  } else if (farads >= 0.000000001f) {
+    snprintf(value, sizeof(value), "%.2f nF", farads * 1000000000.0f);
+  } else {
+    snprintf(value, sizeof(value), "%.0f pF", farads * 1000000000000.0f);
+  }
+
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println("Capacimetre");
+  display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
+  display.setTextSize(2);
+  display.setCursor(0, 22);
+  display.println(value);
+  display.setTextSize(1);
+  display.setCursor(0, 48);
+  display.println("R = 100 kohm");
+  display.display();
+  Serial.println(value);
+}
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  analogSetPinAttenuation(MEASURE_PIN, ADC_11db);
+  pinMode(MEASURE_PIN, INPUT);
+  Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
+
+  uint8_t address = detectDisplayAddress();
+  if (address == 0 || !display.begin(SSD1306_SWITCHCAPVCC, address)) {
+    Serial.println("SSD1306 introuvable");
+    while (true) {
+      delay(1000);
+    }
+  }
+
+  showMessage("Capacimetre", "Initialisation...");
+}
+
+void loop() {
+  showMessage("Mesure en cours", "Patientez...");
+  Measurement measurement = measureCapacitance();
+
+  if (measurement.status == MEASUREMENT_OK) {
+    showCapacitance(measurement.farads);
+  } else if (measurement.status == CAPACITANCE_TOO_SMALL) {
+    showMessage("Trop petit", "Moins de ~1 nF");
+    Serial.println("Capacite trop petite");
+  } else {
+    showMessage("Trop grand", "Plus de ~900 uF");
+    Serial.println("Capacite trop grande");
+  }
+
+  delay(5000);
+}
