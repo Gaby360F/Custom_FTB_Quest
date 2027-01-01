@@ -1,6 +1,6 @@
 # Capacimètre ESP32-C3 avec SSD1306
 
-Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR avec deux FET N canal.
+Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR.
 
 ## Bibliothèques
 
@@ -16,46 +16,38 @@ Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR av
 
 Le sketch fait trois mesures de capacité, calcule leur moyenne et affiche la valeur E12 la plus proche sous la valeur réelle.
 
-## Circuit ESR avec FET N
+## Circuit ESR sans FET
 
-Composants supplémentaires :
+Aucun FET n’est nécessaire pour la version actuelle.
 
-- Q1 et Q2 : FET N canal de type logic-level, avec une tension de seuil suffisamment faible pour fonctionner avec une grille à 3,3 V.
-- R32 : 33 Ω entre la source de Q1 et le nœud de test.
-- R22 : 1 Ω entre le nœud de test et le drain de Q2.
-- R1 et R2 : 470 Ω entre les grilles et GPIO5/GPIO6.
-- R3 et R4 : 10 kΩ grille-source de Q1 et Q2.
+Composant supplémentaire :
+
+- R_ESR : 180 Ω entre GPIO6 et le nœud de test.
 
 Câblage :
 
-- Q1 drain sur 3,3 V.
-- Q1 source sur le nœud S, puis R32 vers le nœud de test.
-- Q1 grille sur R1 vers GPIO5.
-- Q2 drain sur R22, puis nœud de test.
-- Q2 source sur GND.
-- Q2 grille sur R2 vers GPIO6.
-- Nœud de test sur GPIO4 et sur la résistance de 100 kΩ vers 3,3 V.
-- Nœud S sur GPIO0, deuxième entrée ADC.
+- GPIO6 relié au nœud de test via R_ESR de 180 Ω.
+- GPIO4 reste relié au nœud de test pour la mesure ADC.
+- Borne positive du condensateur sur le nœud de test.
 - Borne négative du condensateur sur GND.
-
-GPIO0 est une entrée ADC1 de l’ESP32-C3. Ne pas brancher d’horloge 32 kHz sur cette broche.
+- Résistance de 100 kΩ toujours présente entre 3,3 V et le nœud de test.
 
 ## Fonctionnement
 
-En mode capacité, GPIO5 et GPIO6 sont à l’état bas : Q1 et Q2 sont bloqués et le montage de capacité fonctionne normalement.
+En mode capacité, GPIO6 est une entrée à haute impédance et ne perturbe pas la mesure.
 
-Pour une impulsion ESR :
+Pour chaque impulsion ESR :
 
-1. GPIO6 passe à l’état haut pour décharger le condensateur avec Q2.
-2. GPIO6 repasse à l’état bas et la tension de référence est lue sur GPIO4.
-3. GPIO5 passe à l’état haut. Q1 conduit en source suiveur et alimente le condensateur via R32.
-4. Pendant que Q1 conduit, GPIO0 lit la tension S et GPIO4 lit la tension du condensateur.
-5. GPIO5 repasse à l’état bas pour terminer l’impulsion.
+1. GPIO6 passe en sortie à l’état bas pendant 10 ms pour décharger le condensateur via R_ESR.
+2. GPIO6 repasse en entrée à haute impédance et la tension de référence est lue sur GPIO4.
+3. GPIO6 passe en sortie à l’état haut. Un courant d’environ 18 mA circule via R_ESR dans le condensateur.
+4. Pendant que GPIO6 est à l’état haut, GPIO4 lit la tension du condensateur.
+5. GPIO6 repasse à l’état bas pour commencer la décharge.
 
-Le courant est calculé à partir de la tension aux bornes de R32 :
+Le courant est estimé avec :
 
 ```text
-I = (V_S - V_test) / 33
+I = (3,3 - V_test) / 180
 ```
 
 L’ESR est ensuite estimée avec :
@@ -68,8 +60,8 @@ La mesure utilise 128 impulsions et est effectuée uniquement pour une capacité
 
 ## Limites
 
-- Les FET doivent être de type logic-level ; un FET N standard avec un seuil trop élevé peut ne pas conduire correctement avec une grille à 3,3 V.
-- Q1 fonctionne en source suiveur : le courant disponible dépend du FET et peut être limité. Si le courant mesuré est trop faible, l’affichage indique `ESR : non dispo`.
+- Le courant est limité par la capacité de sortie d’un GPIO à environ 18 mA.
+- Les très faibles ESR sont difficiles à mesurer avec ce courant.
 - Mesure ESR indicative, destinée aux électrolytiques de faible tension.
 - Non adaptée aux condensateurs céramiques ou film à très faible ESR.
 - La résistance des pointes `ESR_LEAD_RESISTANCE_OHMS` doit être ajustée après calibration.
