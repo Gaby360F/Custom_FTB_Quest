@@ -1,103 +1,193 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <rect width="1600" height="1000" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+  <rect width="1800" height="1200" fill="white"/>
   <style>
-    .wire { stroke: #222; stroke-width: 4; fill: none; }
-    .component { stroke: #222; stroke-width: 3; fill: #fafafa; }
-    .label { font-family: Arial, Helvetica, sans-serif; font-size: 22px; fill: #111; }
-    .small { font-family: Arial, Helvetica, sans-serif; font-size: 19px; fill: #111; }
-    .title { font-family: Arial, Helvetica, sans-serif; font-size: 34px; font-weight: bold; fill: #111; }
-    .dot { fill: #222; }
+    .wire { stroke: #263238; stroke-width: 4; fill: none; }
+    .component { stroke: #263238; stroke-width: 3; fill: #fafafa; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 24px; fill: #172026; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #172026; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 38px; font-weight: bold; fill: #172026; }
+    .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 24px; fill: #455a64; }
+    .dot { fill: #263238; }
+    .netA rect { fill: #e3f2fd; stroke: #1976d2; stroke-width: 3; }
+    .netA text { fill: #1976d2; }
+    .netE rect { fill: #e8f5e9; stroke: #388e3c; stroke-width: 3; }
+    .netE text { fill: #388e3c; }
+    .netGPIO rect { fill: #fff3e0; stroke: #ef6c00; stroke-width: 3; }
+    .netGPIO text { fill: #ef6c00; }
+    .netIO rect { fill: #f3e5f5; stroke: #8e24aa; stroke-width: 3; }
+    .netIO text { fill: #8e24aa; }
+    .netPower rect { fill: #ffebee; stroke: #c62828; stroke-width: 3; }
+    .netPower text { fill: #c62828; }
+    .netText { font-family: Arial, Helvetica, sans-serif; font-size: 22px; font-weight: bold; text-anchor: middle; }
   </style>
 
-  <text x="100" y="55" class="title">Capacimetre ESP32-C3 - auto-plage</text>
-  <text x="100" y="90" class="label">ESR desactive - mesure de capacite</text>
+  <text x="80" y="65" class="title">Capacimètre ESP32-C3 — auto-plage</text>
+  <text x="80" y="105" class="subtitle">ESR désactivé — mesure de capacité et écart E12</text>
 
-  <rect x="100" y="250" width="350" height="400" class="component"/>
-  <text x="120" y="290" class="label">ESP32-C3</text>
-  <text x="440" y="405" text-anchor="end" class="label">GPIO5</text>
-  <text x="440" y="505" text-anchor="end" class="label">GPIO0</text>
-  <text x="440" y="555" text-anchor="end" class="label">GPIO4</text>
-  <text x="440" y="625" text-anchor="end" class="label">GPIO6</text>
-  <text x="110" y="555" class="small">GPIO1 SDA</text>
-  <text x="110" y="605" class="small">GPIO3 SCL</text>
+  <rect x="80" y="180" width="500" height="500" class="component"/>
+  <text x="330" y="225" text-anchor="middle" class="label" font-weight="bold">ESP32-C3</text>
 
-  <rect x="100" y="750" width="350" height="120" class="component"/>
-  <text x="120" y="790" class="label">SSD1306</text>
-  <text x="110" y="795" class="small">SDA</text>
-  <text x="110" y="835" class="small">SCL</text>
-  <text x="170" y="745" class="small">VCC</text>
-  <text x="170" y="865" class="small">GND</text>
+  <text x="110" y="285" class="label">GPIO4</text>
+  <circle cx="580" cy="280" r="7" class="dot"/>
+  <path d="M 580 280 L 620 280" class="wire"/>
+  <g class="netA">
+    <rect x="620" y="260" width="80" height="40" rx="8"/>
+    <text x="660" y="287" class="netText">A</text>
+  </g>
 
-  <path d="M 100 550 L 50 550 L 50 790 L 100 790" class="wire"/>
-  <path d="M 100 600 L 70 600 L 70 830 L 100 830" class="wire"/>
+  <text x="110" y="355" class="label">GPIO0</text>
+  <circle cx="580" cy="350" r="7" class="dot"/>
+  <path d="M 580 350 L 620 350" class="wire"/>
+  <g class="netE">
+    <rect x="620" y="330" width="80" height="40" rx="8"/>
+    <text x="660" y="357" class="netText">E</text>
+  </g>
 
-  <circle cx="150" cy="700" r="8" class="component"/>
-  <path d="M 150 708 L 150 750" class="wire"/>
-  <text x="170" y="705" class="label">3V3</text>
-  <path d="M 150 870 L 150 920" class="wire"/>
-  <path d="M 120 920 L 180 920 M 130 935 L 170 935 M 140 950 L 160 950" class="wire"/>
-  <text x="190" y="940" class="small">GND</text>
+  <text x="110" y="425" class="label">GPIO5</text>
+  <circle cx="580" cy="420" r="7" class="dot"/>
+  <path d="M 580 420 L 620 420" class="wire"/>
+  <g class="netGPIO">
+    <rect x="620" y="400" width="120" height="40" rx="8"/>
+    <text x="680" y="427" class="netText">GPIO5</text>
+  </g>
 
-  <path d="M 450 400 L 520 400" class="wire"/>
-  <rect x="520" y="380" width="80" height="40" class="component"/>
-  <path d="M 600 400 L 650 400" class="wire"/>
-  <text x="520" y="360" class="label">R_BASE 470 Ohm</text>
+  <text x="110" y="495" class="label">GPIO6</text>
+  <circle cx="580" cy="490" r="7" class="dot"/>
+  <path d="M 580 490 L 620 490" class="wire"/>
+  <g class="netIO">
+    <rect x="620" y="470" width="120" height="40" rx="8"/>
+    <text x="680" y="497" class="netText">GPIO6</text>
+  </g>
 
-  <path d="M 650 400 L 620 400 L 620 360" class="wire"/>
-  <rect x="600" y="300" width="40" height="60" class="component"/>
-  <path d="M 620 300 L 620 280" class="wire"/>
-  <path d="M 600 280 L 640 280 M 606 270 L 634 270 M 612 260 L 628 260" class="wire"/>
-  <text x="450" y="330" class="label">R_BG 10 kOhm</text>
-  <text x="570" y="250" class="small">GND</text>
-  <circle cx="620" cy="400" r="6" class="dot"/>
+  <text x="110" y="565" class="label">GPIO1 SDA</text>
+  <circle cx="580" cy="560" r="7" class="dot"/>
+  <path d="M 580 560 L 620 560" class="wire"/>
+  <g class="netIO">
+    <rect x="620" y="540" width="100" height="40" rx="8"/>
+    <text x="670" y="567" class="netText">SDA</text>
+  </g>
 
-  <rect x="650" y="300" width="160" height="200" class="component"/>
-  <text x="670" y="350" class="label">2N2222</text>
-  <text x="670" y="380" class="small">NPN</text>
-  <text x="740" y="290" class="small">C</text>
-  <text x="630" y="390" class="small">B</text>
-  <text x="740" y="510" class="small">E</text>
+  <text x="110" y="635" class="label">GPIO3 SCL</text>
+  <circle cx="580" cy="630" r="7" class="dot"/>
+  <path d="M 580 630 L 620 630" class="wire"/>
+  <g class="netIO">
+    <rect x="620" y="610" width="100" height="40" rx="8"/>
+    <text x="670" y="637" class="netText">SCL</text>
+  </g>
 
-  <circle cx="730" cy="200" r="8" class="component"/>
-  <path d="M 730 208 L 730 300" class="wire"/>
-  <text x="750" y="205" class="label">3V3</text>
+  <circle cx="200" cy="740" r="9" class="component"/>
+  <path d="M 200 680 L 200 731" class="wire"/>
+  <text x="225" y="748" class="label">3V3</text>
+  <path d="M 400 680 L 400 740" class="wire"/>
+  <path d="M 370 740 L 430 740 M 380 755 L 420 755 M 390 770 L 410 770" class="wire"/>
+  <text x="440" y="760" class="label">GND</text>
 
-  <path d="M 450 500 L 730 500" class="wire"/>
-  <circle cx="730" cy="500" r="6" class="dot"/>
-  <path d="M 730 500 L 850 500" class="wire"/>
-  <rect x="850" y="480" width="100" height="40" class="component"/>
-  <path d="M 950 500 L 1100 500" class="wire"/>
-  <text x="820" y="450" class="label">R_SMALL 100 kOhm</text>
-  <text x="750" y="535" class="small">E</text>
+  <text x="800" y="180" class="label" font-weight="bold">Circuit externe</text>
 
-  <path d="M 450 550 L 1100 550" class="wire"/>
-  <circle cx="1100" cy="550" r="6" class="dot"/>
+  <g class="netA">
+    <rect x="1450" y="250" width="100" height="40" rx="8"/>
+    <text x="1500" y="277" class="netText">A</text>
+  </g>
+  <path d="M 1350 250 L 1350 800" class="wire"/>
+  <path d="M 1350 270 L 1450 270" class="wire"/>
 
-  <path d="M 450 620 L 800 620" class="wire"/>
-  <rect x="800" y="600" width="100" height="40" class="component"/>
-  <path d="M 900 620 L 1100 620" class="wire"/>
-  <text x="780" y="570" class="label">R_DIS 220 Ohm</text>
-  <circle cx="1100" cy="620" r="6" class="dot"/>
+  <circle cx="1350" cy="130" r="9" class="component"/>
+  <path d="M 1350 139 L 1350 170" class="wire"/>
+  <rect x="1330" y="170" width="40" height="60" class="component"/>
+  <path d="M 1350 230 L 1350 250" class="wire"/>
+  <text x="1380" y="205" class="label">R_BIG 10 MΩ</text>
+  <text x="1380" y="135" class="label">3V3</text>
 
-  <circle cx="1100" cy="100" r="8" class="component"/>
-  <path d="M 1100 108 L 1100 180" class="wire"/>
-  <rect x="1080" y="180" width="40" height="80" class="component"/>
-  <path d="M 1100 260 L 1100 350" class="wire"/>
-  <text x="1130" y="210" class="label">R_BIG 10 MOhm</text>
-  <text x="1120" y="105" class="label">3V3</text>
+  <g class="netE">
+    <rect x="950" y="320" width="80" height="40" rx="8"/>
+    <text x="990" y="347" class="netText">E</text>
+  </g>
+  <path d="M 990 360 L 990 700" class="wire"/>
 
-  <path d="M 1100 350 L 1100 650" class="wire"/>
-  <circle cx="1100" cy="500" r="6" class="dot"/>
-  <text x="1120" y="340" class="label">A</text>
+  <circle cx="1150" cy="250" r="9" class="component"/>
+  <path d="M 1150 259 L 1150 320" class="wire"/>
+  <text x="1180" y="255" class="label">3V3</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 8 3 L 0 6 Z" fill="#263238"/>
+    </marker>
+  </defs>
+  <circle cx="1150" cy="450" r="90" class="component"/>
+  <path d="M 1070 400 L 1070 500" class="wire" stroke-width="6"/>
+  <path d="M 1070 420 L 1150 390 L 1150 320" class="wire"/>
+  <path d="M 1070 480 L 1150 510" class="wire" marker-end="url(#arrow)"/>
+  <path d="M 1150 510 L 1150 580" class="wire"/>
+  <text x="1180" y="315" class="small">C</text>
+  <text x="1040" y="440" class="small">B</text>
+  <text x="1180" y="590" class="small">E</text>
+  <text x="1150" y="445" text-anchor="middle" class="label" style="paint-order:stroke;stroke:white;stroke-width:5">2N2222</text>
+  <text x="1150" y="475" text-anchor="middle" class="small" style="paint-order:stroke;stroke:white;stroke-width:5">NPN</text>
 
-  <path d="M 1050 650 L 1150 650 M 1050 680 L 1150 680" class="wire"/>
-  <path d="M 1100 680 L 1100 800" class="wire"/>
-  <path d="M 1100 800 L 1100 820" class="wire"/>
-  <path d="M 1070 820 L 1130 820 M 1080 835 L 1120 835 M 1090 850 L 1110 850" class="wire"/>
-  <text x="1170" y="665" class="label">Cx</text>
-  <text x="1130" y="840" class="small">GND</text>
+  <g class="netGPIO">
+    <rect x="800" y="430" width="120" height="40" rx="8"/>
+    <text x="860" y="457" class="netText">GPIO5</text>
+  </g>
+  <path d="M 920 450 L 950 450" class="wire"/>
+  <rect x="950" y="430" width="80" height="40" class="component"/>
+  <path d="M 1030 450 L 1070 450" class="wire"/>
+  <text x="950" y="410" class="label">R_BASE 470 Ω</text>
+  <circle cx="1030" cy="450" r="6" class="dot"/>
 
-  <text x="1200" y="900" class="small">A : noeud de test</text>
-  <text x="1200" y="930" class="small">E : emetteur</text>
-  <text x="1200" y="960" class="small">ESR : desactive</text>
+  <path d="M 1030 450 L 1030 390" class="wire"/>
+  <rect x="1010" y="330" width="40" height="60" class="component"/>
+  <path d="M 1030 330 L 1030 300" class="wire"/>
+  <path d="M 1000 300 L 1060 300 M 1006 290 L 1054 290 M 1012 280 L 1048 280" class="wire"/>
+  <text x="850" y="340" class="label">R_BG 10 kΩ</text>
+  <text x="1070" y="285" class="small">GND</text>
+
+  <path d="M 1150 580 L 990 580" class="wire"/>
+  <circle cx="990" cy="580" r="6" class="dot"/>
+
+  <path d="M 990 650 L 1120 650" class="wire"/>
+  <rect x="1120" y="630" width="100" height="40" class="component"/>
+  <path d="M 1220 650 L 1350 650" class="wire"/>
+  <text x="1100" y="615" class="label">R_SMALL 100 kΩ</text>
+  <circle cx="990" cy="650" r="6" class="dot"/>
+  <circle cx="1350" cy="650" r="6" class="dot"/>
+
+  <g class="netIO">
+    <rect x="800" y="730" width="120" height="40" rx="8"/>
+    <text x="860" y="757" class="netText">GPIO6</text>
+  </g>
+  <path d="M 920 750 L 1000 750" class="wire"/>
+  <rect x="1000" y="730" width="100" height="40" class="component"/>
+  <path d="M 1100 750 L 1350 750" class="wire"/>
+  <text x="1000" y="710" class="label">R_DIS 220 Ω</text>
+  <circle cx="1350" cy="750" r="6" class="dot"/>
+
+  <path d="M 1350 800 L 1350 850" class="wire"/>
+  <path d="M 1300 850 L 1400 850 M 1300 880 L 1400 880" class="wire"/>
+  <path d="M 1350 880 L 1350 950" class="wire"/>
+  <path d="M 1310 950 L 1390 950 M 1320 965 L 1380 965 M 1335 980 L 1365 980" class="wire"/>
+  <text x="1420" y="865" class="label">Cx</text>
+  <text x="1410" y="970" class="small">GND</text>
+
+  <rect x="80" y="800" width="500" height="180" class="component"/>
+  <text x="330" y="845" text-anchor="middle" class="label" font-weight="bold">SSD1306</text>
+  <circle cx="180" cy="760" r="9" class="component"/>
+  <path d="M 180 769 L 180 800" class="wire"/>
+  <text x="205" y="765" class="label">3V3</text>
+  <text x="190" y="790" class="small">VCC</text>
+  <path d="M 180 980 L 180 1040" class="wire"/>
+  <path d="M 150 1040 L 210 1040 M 160 1055 L 200 1055 M 170 1070 L 190 1070" class="wire"/>
+  <text x="220" y="1060" class="label">GND</text>
+
+  <path d="M 580 880 L 620 880" class="wire"/>
+  <g class="netIO">
+    <rect x="620" y="860" width="100" height="40" rx="8"/>
+    <text x="670" y="887" class="netText">SDA</text>
+  </g>
+  <path d="M 580 930 L 620 930" class="wire"/>
+  <g class="netIO">
+    <rect x="620" y="910" width="100" height="40" rx="8"/>
+    <text x="670" y="937" class="netText">SCL</text>
+  </g>
+
+  <text x="800" y="1050" class="small">Les étiquettes de même nom sont connectées entre elles.</text>
+  <text x="800" y="1080" class="small">A : nœud de test — E : émetteur — ESR : désactivé</text>
 </svg>
