@@ -53,7 +53,7 @@ Q1 est utilisé en émetteur-suiveur pour amplifier le courant de base en un cou
 Pour chaque impulsion :
 
 1. Q1 est bloqué avec GPIO5 à l’état bas.
-2. GPIO6 passe à l’état bas pendant 50 ms pour décharger via R_E et R_DIS.
+2. GPIO6 passe à l’état bas pendant 10 ms pour décharger via R_E et R_DIS.
 3. GPIO6 repasse en entrée et la tension de référence est lue sur GPIO4.
 4. GPIO5 passe à l’état haut. Q1 conduit et alimente A via R_E.
 5. Pendant que Q1 conduit, GPIO0 lit VE et GPIO4 lit Vtest.
@@ -71,7 +71,7 @@ L’ESR est ensuite estimée avec :
 ESR = (Vtest - V_reference) / I - temps_impulsion / capacité - R_pointes
 ```
 
-La mesure utilise 128 impulsions et est effectuée uniquement pour une capacité supérieure ou égale à 10 µF.
+Le mode rapide utilise 16 impulsions et est effectué uniquement pour une capacité supérieure ou égale à 10 µF.
 
 ## Limites
 
@@ -81,3 +81,41 @@ La mesure utilise 128 impulsions et est effectuée uniquement pour une capacité
 - La résistance des pointes `ESR_LEAD_RESISTANCE_OHMS` doit être ajustée après calibration.
 - L’estimation du diélectrique est seulement heuristique. Les plages d’ESR se chevauchent et ne permettent pas une identification fiable du diélectrique.
 - Le sketch n’a pas été compilé ni validé sur montage réel dans le sandbox.
+
+## Théorie AC pour les petites capacités
+
+À haute fréquence, l’impédance d’un condensateur peut être modélisée par :
+
+```text
+Z_C = ESR - j X_C
+X_C = 1 / (2 π f C)
+```
+
+Le module de l’impédance est :
+
+```text
+|Z| = sqrt(ESR² + X_C²)
+```
+
+Si la réactance capacitive est très inférieure à l’ESR, alors `|Z| ≈ ESR` et la tension AC mesurée vérifie :
+
+```text
+V_C ≈ I × ESR
+```
+
+Dans le cas général, on peut écrire :
+
+```text
+|Z| = V_C / I
+ESR = sqrt(|Z|² - X_C²)
+```
+
+Pour que l’ESR domine, il faut approximativement :
+
+```text
+f >> 1 / (2 π C ESR)
+```
+
+Par exemple, avec `C = 100 nF` et `ESR = 0,1 Ω`, il faut une fréquence nettement supérieure à environ 15,9 kHz. Avec `C = 1 nF`, il faut une fréquence nettement supérieure à environ 1,59 MHz.
+
+Un détecteur de crête ou RMS peut convertir cette tension AC en tension continue pour une lecture lente par l’ADC de l’ESP32. Le courant peut être mesuré aux bornes d’une résistance série. Cette partie est seulement théorique : aucun circuit AC n’est implémenté dans le sketch. Pour les céramiques à très faible ESR, l’inductance parasite et les autres parasitages deviennent souvent dominants et nécessitent un appareil LCR dédié.

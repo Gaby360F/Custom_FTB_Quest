@@ -23,9 +23,9 @@ constexpr float ESR_EMITTER_RESISTOR_OHMS = 33.0f;
 constexpr float DISCHARGE_RESISTOR_OHMS = 253.0f;
 constexpr float ESR_LEAD_RESISTANCE_OHMS = 0.05f;
 constexpr float ESR_MIN_CURRENT_AMPS = 0.001f;
-constexpr uint16_t ESR_SAMPLE_COUNT = 128;
+constexpr uint16_t ESR_SAMPLE_COUNT = 16;
 constexpr float ESR_MIN_CAPACITANCE_FARADS = 0.00001f;
-constexpr uint32_t ESR_DISCHARGE_TIME_MILLIS = 50;
+constexpr uint32_t ESR_DISCHARGE_TIME_MILLIS = 10;
 constexpr float MAX_ESTIMATED_FARADS = 0.001f;
 
 struct Sample {
