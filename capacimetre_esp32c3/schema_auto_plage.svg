@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <rect width="1600" height="1000" fill="white"/>
+  <style>
+    .wire { stroke: #222; stroke-width: 4; fill: none; }
+    .component { stroke: #222; stroke-width: 3; fill: #fafafa; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 22px; fill: #111; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 19px; fill: #111; }
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 34px; font-weight: bold; fill: #111; }
+    .dot { fill: #222; }
+  </style>
+
+  <text x="100" y="55" class="title">Capacimetre ESP32-C3 - auto-plage</text>
+  <text x="100" y="90" class="label">ESR desactive - mesure de capacite</text>
+
+  <rect x="100" y="250" width="350" height="400" class="component"/>
+  <text x="120" y="290" class="label">ESP32-C3</text>
+  <text x="440" y="405" text-anchor="end" class="label">GPIO5</text>
+  <text x="440" y="505" text-anchor="end" class="label">GPIO0</text>
+  <text x="440" y="555" text-anchor="end" class="label">GPIO4</text>
+  <text x="440" y="625" text-anchor="end" class="label">GPIO6</text>
+  <text x="110" y="555" class="small">GPIO1 SDA</text>
+  <text x="110" y="605" class="small">GPIO3 SCL</text>
+
+  <rect x="100" y="750" width="350" height="120" class="component"/>
+  <text x="120" y="790" class="label">SSD1306</text>
+  <text x="110" y="795" class="small">SDA</text>
+  <text x="110" y="835" class="small">SCL</text>
+  <text x="170" y="745" class="small">VCC</text>
+  <text x="170" y="865" class="small">GND</text>
+
+  <path d="M 100 550 L 50 550 L 50 790 L 100 790" class="wire"/>
+  <path d="M 100 600 L 70 600 L 70 830 L 100 830" class="wire"/>
+
+  <circle cx="150" cy="700" r="8" class="component"/>
+  <path d="M 150 708 L 150 750" class="wire"/>
+  <text x="170" y="705" class="label">3V3</text>
+  <path d="M 150 870 L 150 920" class="wire"/>
+  <path d="M 120 920 L 180 920 M 130 935 L 170 935 M 140 950 L 160 950" class="wire"/>
+  <text x="190" y="940" class="small">GND</text>
+
+  <path d="M 450 400 L 520 400" class="wire"/>
+  <rect x="520" y="380" width="80" height="40" class="component"/>
+  <path d="M 600 400 L 650 400" class="wire"/>
+  <text x="520" y="360" class="label">R_BASE 470 Ohm</text>
+
+  <path d="M 650 400 L 620 400 L 620 360" class="wire"/>
+  <rect x="600" y="300" width="40" height="60" class="component"/>
+  <path d="M 620 300 L 620 280" class="wire"/>
+  <path d="M 600 280 L 640 280 M 606 270 L 634 270 M 612 260 L 628 260" class="wire"/>
+  <text x="450" y="330" class="label">R_BG 10 kOhm</text>
+  <text x="570" y="250" class="small">GND</text>
+  <circle cx="620" cy="400" r="6" class="dot"/>
+
+  <rect x="650" y="300" width="160" height="200" class="component"/>
+  <text x="670" y="350" class="label">2N2222</text>
+  <text x="670" y="380" class="small">NPN</text>
+  <text x="740" y="290" class="small">C</text>
+  <text x="630" y="390" class="small">B</text>
+  <text x="740" y="510" class="small">E</text>
+
+  <circle cx="730" cy="200" r="8" class="component"/>
+  <path d="M 730 208 L 730 300" class="wire"/>
+  <text x="750" y="205" class="label">3V3</text>
+
+  <path d="M 450 500 L 730 500" class="wire"/>
+  <circle cx="730" cy="500" r="6" class="dot"/>
+  <path d="M 730 500 L 850 500" class="wire"/>
+  <rect x="850" y="480" width="100" height="40" class="component"/>
+  <path d="M 950 500 L 1100 500" class="wire"/>
+  <text x="820" y="450" class="label">R_SMALL 100 kOhm</text>
+  <text x="750" y="535" class="small">E</text>
+
+  <path d="M 450 550 L 1100 550" class="wire"/>
+  <circle cx="1100" cy="550" r="6" class="dot"/>
+
+  <path d="M 450 620 L 800 620" class="wire"/>
+  <rect x="800" y="600" width="100" height="40" class="component"/>
+  <path d="M 900 620 L 1100 620" class="wire"/>
+  <text x="780" y="570" class="label">R_DIS 220 Ohm</text>
+  <circle cx="1100" cy="620" r="6" class="dot"/>
+
+  <circle cx="1100" cy="100" r="8" class="component"/>
+  <path d="M 1100 108 L 1100 180" class="wire"/>
+  <rect x="1080" y="180" width="40" height="80" class="component"/>
+  <path d="M 1100 260 L 1100 350" class="wire"/>
+  <text x="1130" y="210" class="label">R_BIG 10 MOhm</text>
+  <text x="1120" y="105" class="label">3V3</text>
+
+  <path d="M 1100 350 L 1100 650" class="wire"/>
+  <circle cx="1100" cy="500" r="6" class="dot"/>
+  <text x="1120" y="340" class="label">A</text>
+
+  <path d="M 1050 650 L 1150 650 M 1050 680 L 1150 680" class="wire"/>
+  <path d="M 1100 680 L 1100 800" class="wire"/>
+  <path d="M 1100 800 L 1100 820" class="wire"/>
+  <path d="M 1070 820 L 1130 820 M 1080 835 L 1120 835 M 1090 850 L 1110 850" class="wire"/>
+  <text x="1170" y="665" class="label">Cx</text>
+  <text x="1130" y="840" class="small">GND</text>
+
+  <text x="1200" y="900" class="small">A : noeud de test</text>
+  <text x="1200" y="930" class="small">E : emetteur</text>
+  <text x="1200" y="960" class="small">ESR : desactive</text>
+</svg>

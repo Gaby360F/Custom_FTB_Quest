@@ -1,5 +1,9 @@
 # Capacimètre ESP32-C3 avec SSD1306 et 2N2222
 
+![Schéma du montage auto-plage](schema_auto_plage.svg)
+
+[Schéma du montage auto-plage](schema_auto_plage.svg)
+
 Sketch Arduino pour mesurer de très faibles capacités avec une auto-plage et calculer l’écart par rapport à la valeur E12 la plus proche.
 
 ## Bibliothèques
