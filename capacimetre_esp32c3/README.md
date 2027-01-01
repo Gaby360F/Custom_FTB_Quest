@@ -1,67 +1,81 @@
-# Capacimètre ESP32-C3 avec SSD1306
+# Capacimètre ESP32-C3 avec SSD1306 et 2N2222
 
-Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR.
+Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR avec un transistor 2N2222.
 
 ## Bibliothèques
 
 - Adafruit SSD1306
 - Adafruit GFX
 
+## Broches
+
+- GPIO4 : nœud de test A et entrée ADC.
+- GPIO0 : nœud d’émetteur E et entrée ADC.
+- GPIO5 : base du 2N2222.
+- GPIO6 : décharge via une résistance.
+- GPIO1 et GPIO3 : SDA et SCL de l’écran SSD1306.
+
 ## Mesure de capacité
 
-- GPIO4 : nœud de mesure et entrée ADC.
-- Résistance de 100 kΩ entre 3,3 V et GPIO4.
-- Condensateur entre GPIO4 et GND, borne positive vers GPIO4 pour un électrolytique.
-- SSD1306 I2C : SDA sur GPIO1, SCL sur GPIO3, VCC sur 3,3 V et GND sur GND.
+- Condensateur entre A et GND, borne positive sur A pour un électrolytique.
+- Résistance de 100 kΩ entre 3,3 V et A pour la charge RC.
+- GPIO4 reste en entrée ADC.
+- La décharge se fait par GPIO6 à l’état bas à travers R_E de 33 Ω et R_DIS de 220 Ω, soit 253 Ω au total.
+- Le temps de décharge vaut environ quatre constantes de temps RC et est adapté à la capacité estimée pour limiter le courant du GPIO et décharger suffisamment le condensateur.
 
 Le sketch fait trois mesures de capacité, calcule leur moyenne et affiche la valeur E12 la plus proche sous la valeur réelle.
 
-## Circuit ESR sans FET
+## Circuit ESR avec un 2N2222
 
-Aucun FET n’est nécessaire pour la version actuelle.
+Composants :
 
-Composant supplémentaire :
-
-- R_ESR : 180 Ω entre GPIO6 et le nœud de test.
+- Q1 : 2N2222 NPN.
+- R_E : 33 Ω, idéalement 0,5 W, entre l’émetteur E et le nœud de test A.
+- R_DIS : 220 Ω entre E et GPIO6.
+- R_BASE : 470 Ω entre GPIO5 et la base.
+- R_BG : 10 kΩ entre la base et GND.
 
 Câblage :
 
-- GPIO6 relié au nœud de test via R_ESR de 180 Ω.
-- GPIO4 reste relié au nœud de test pour la mesure ADC.
-- Borne positive du condensateur sur le nœud de test.
+- Collecteur de Q1 sur 3,3 V.
+- Émetteur de Q1 sur E.
+- E relié à A via R_E de 33 Ω.
+- E relié à GPIO6 via R_DIS de 220 Ω.
+- Base de Q1 reliée à GPIO5 via R_BASE de 470 Ω.
+- Base reliée à GND via R_BG de 10 kΩ.
+- A relié à GPIO4 et à la résistance de 100 kΩ vers 3,3 V.
 - Borne négative du condensateur sur GND.
-- Résistance de 100 kΩ toujours présente entre 3,3 V et le nœud de test.
 
-## Fonctionnement
+## Fonctionnement ESR
 
-En mode capacité, GPIO6 est une entrée à haute impédance et ne perturbe pas la mesure.
+Q1 est utilisé en émetteur-suiveur pour amplifier le courant de base en un courant de quelques dizaines de mA depuis 3,3 V.
 
-Pour chaque impulsion ESR :
+Pour chaque impulsion :
 
-1. GPIO6 passe en sortie à l’état bas pendant 10 ms pour décharger le condensateur via R_ESR.
-2. GPIO6 repasse en entrée à haute impédance et la tension de référence est lue sur GPIO4.
-3. GPIO6 passe en sortie à l’état haut. Un courant d’environ 18 mA circule via R_ESR dans le condensateur.
-4. Pendant que GPIO6 est à l’état haut, GPIO4 lit la tension du condensateur.
-5. GPIO6 repasse à l’état bas pour commencer la décharge.
+1. Q1 est bloqué avec GPIO5 à l’état bas.
+2. GPIO6 passe à l’état bas pendant 50 ms pour décharger via R_E et R_DIS.
+3. GPIO6 repasse en entrée et la tension de référence est lue sur GPIO4.
+4. GPIO5 passe à l’état haut. Q1 conduit et alimente A via R_E.
+5. Pendant que Q1 conduit, GPIO0 lit VE et GPIO4 lit Vtest.
+6. GPIO5 repasse à l’état bas.
 
-Le courant est estimé avec :
+Le courant est mesuré aux bornes de R_E :
 
 ```text
-I = (3,3 - V_test) / 180
+I = (VE - Vtest) / 33
 ```
 
 L’ESR est ensuite estimée avec :
 
 ```text
-ESR = (V_test - V_reference) / I - temps_impulsion / capacité - R_pointes
+ESR = (Vtest - V_reference) / I - temps_impulsion / capacité - R_pointes
 ```
 
 La mesure utilise 128 impulsions et est effectuée uniquement pour une capacité supérieure ou égale à 10 µF.
 
 ## Limites
 
-- Le courant est limité par la capacité de sortie d’un GPIO à environ 18 mA.
-- Les très faibles ESR sont difficiles à mesurer avec ce courant.
+- La mesure ESR n’est pas adaptée aux capacités de l’ordre du nF : la charge pendant l’impulsion devient trop importante et les parasitages dominent.
 - Mesure ESR indicative, destinée aux électrolytiques de faible tension.
 - Non adaptée aux condensateurs céramiques ou film à très faible ESR.
 - La résistance des pointes `ESR_LEAD_RESISTANCE_OHMS` doit être ajustée après calibration.

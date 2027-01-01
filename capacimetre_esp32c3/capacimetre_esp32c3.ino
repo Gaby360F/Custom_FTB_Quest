@@ -9,21 +9,24 @@
 constexpr uint8_t I2C_SDA_PIN = 1;
 constexpr uint8_t I2C_SCL_PIN = 3;
 constexpr uint8_t MEASURE_PIN = 4;
-constexpr uint8_t ESR_DRIVE_PIN = 6;
+constexpr uint8_t ESR_EMITTER_PIN = 0;
+constexpr uint8_t ESR_BASE_PIN = 5;
+constexpr uint8_t ESR_DISCHARGE_PIN = 6;
 constexpr uint32_t REFERENCE_RESISTOR_OHMS = 100000;
 constexpr uint32_t SUPPLY_MILLIVOLTS = 3300;
 constexpr uint32_t MIN_CHARGE_TIME_MICROS = 100;
 constexpr uint32_t MAX_CHARGE_TIME_MICROS = 15000000;
-constexpr uint32_t DISCHARGE_TIME_MILLIS = 3;
 constexpr float MIN_VOLTAGE_RATIO = 0.15f;
 constexpr float MAX_VOLTAGE_RATIO = 0.85f;
 constexpr uint8_t MEASUREMENT_COUNT = 3;
-constexpr float ESR_DRIVE_VOLTS = 3.3f;
-constexpr float ESR_SERIES_RESISTOR_OHMS = 180.0f;
+constexpr float ESR_EMITTER_RESISTOR_OHMS = 33.0f;
+constexpr float DISCHARGE_RESISTOR_OHMS = 253.0f;
 constexpr float ESR_LEAD_RESISTANCE_OHMS = 0.05f;
 constexpr float ESR_MIN_CURRENT_AMPS = 0.001f;
 constexpr uint16_t ESR_SAMPLE_COUNT = 128;
 constexpr float ESR_MIN_CAPACITANCE_FARADS = 0.00001f;
+constexpr uint32_t ESR_DISCHARGE_TIME_MILLIS = 50;
+constexpr float MAX_ESTIMATED_FARADS = 0.001f;
 
 struct Sample {
   uint16_t millivolts;
@@ -54,10 +57,22 @@ void waitMicros(uint32_t durationMicros) {
   }
 }
 
-Sample sampleAfter(uint32_t requestedMicros) {
-  digitalWrite(MEASURE_PIN, LOW);
-  pinMode(MEASURE_PIN, OUTPUT);
-  delay(DISCHARGE_TIME_MILLIS);
+uint32_t dischargeTimeMillis(float capacitanceFarads) {
+  float milliseconds = 4000.0f * DISCHARGE_RESISTOR_OHMS * capacitanceFarads;
+  if (milliseconds < 3.0f) {
+    return 3;
+  }
+  if (milliseconds > 1500.0f) {
+    return 1500;
+  }
+  return static_cast<uint32_t>(milliseconds);
+}
+
+Sample sampleAfter(uint32_t requestedMicros, uint32_t dischargeMillis) {
+  digitalWrite(ESR_DISCHARGE_PIN, LOW);
+  pinMode(ESR_DISCHARGE_PIN, OUTPUT);
+  delay(dischargeMillis);
+  pinMode(ESR_DISCHARGE_PIN, INPUT);
   pinMode(MEASURE_PIN, INPUT);
 
   int64_t start = esp_timer_get_time();
@@ -67,17 +82,19 @@ Sample sampleAfter(uint32_t requestedMicros) {
   return {millivolts, elapsedMicros};
 }
 
-Measurement measureSingleCapacitance() {
+Measurement measureSingleCapacitance(float &estimatedFarads) {
   uint32_t chargeTime = MIN_CHARGE_TIME_MICROS;
+  digitalWrite(ESR_BASE_PIN, LOW);
 
   while (true) {
-    Sample sample = sampleAfter(chargeTime);
+    Sample sample = sampleAfter(chargeTime, dischargeTimeMillis(estimatedFarads));
     float ratio = sample.millivolts / static_cast<float>(SUPPLY_MILLIVOLTS);
+    float elapsedSeconds = sample.elapsedMicros / 1000000.0f;
 
     if (ratio >= MIN_VOLTAGE_RATIO && ratio <= MAX_VOLTAGE_RATIO) {
-      float elapsedSeconds = sample.elapsedMicros / 1000000.0f;
       float farads = -elapsedSeconds /
                      (static_cast<float>(REFERENCE_RESISTOR_OHMS) * logf(1.0f - ratio));
+      estimatedFarads = farads;
       return {MEASUREMENT_OK, farads};
     }
 
@@ -94,14 +111,18 @@ Measurement measureSingleCapacitance() {
 }
 
 Measurement measureCapacitance() {
+  float estimatedFarads = MAX_ESTIMATED_FARADS;
   float totalFarads = 0.0f;
+
   for (uint8_t i = 0; i < MEASUREMENT_COUNT; i++) {
-    Measurement measurement = measureSingleCapacitance();
+    Measurement measurement = measureSingleCapacitance(estimatedFarads);
     if (measurement.status != MEASUREMENT_OK) {
       return measurement;
     }
     totalFarads += measurement.farads;
+    estimatedFarads = measurement.farads;
   }
+
   return {MEASUREMENT_OK, totalFarads / MEASUREMENT_COUNT};
 }
 
@@ -126,41 +147,59 @@ float nearestStandardValue(float farads) {
 }
 
 float measureEsr(float capacitanceFarads) {
-  uint32_t baselineMillivoltSum = 0;
-  uint32_t pulseMillivoltSum = 0;
+  digitalWrite(ESR_BASE_PIN, LOW);
+  digitalWrite(ESR_DISCHARGE_PIN, LOW);
+  pinMode(ESR_DISCHARGE_PIN, OUTPUT);
+  delay(dischargeTimeMillis(capacitanceFarads));
+  pinMode(ESR_DISCHARGE_PIN, INPUT);
+
+  int64_t deltaMillivoltSum = 0;
+  int64_t emitterResistorMillivoltSum = 0;
   uint32_t pulseMicrosSum = 0;
+  uint16_t validSamples = 0;
 
   for (uint16_t i = 0; i < ESR_SAMPLE_COUNT; i++) {
-    digitalWrite(ESR_DRIVE_PIN, LOW);
-    pinMode(ESR_DRIVE_PIN, OUTPUT);
-    delay(10);
-
-    pinMode(ESR_DRIVE_PIN, INPUT);
+    digitalWrite(ESR_BASE_PIN, LOW);
+    digitalWrite(ESR_DISCHARGE_PIN, LOW);
+    pinMode(ESR_DISCHARGE_PIN, OUTPUT);
+    delay(ESR_DISCHARGE_TIME_MILLIS);
+    pinMode(ESR_DISCHARGE_PIN, INPUT);
     delayMicroseconds(10);
+
     uint16_t baselineMillivolts = analogReadMilliVolts(MEASURE_PIN);
 
     int64_t start = esp_timer_get_time();
-    digitalWrite(ESR_DRIVE_PIN, HIGH);
-    pinMode(ESR_DRIVE_PIN, OUTPUT);
+    digitalWrite(ESR_BASE_PIN, HIGH);
     delayMicroseconds(1);
     int64_t readStart = esp_timer_get_time();
+    uint16_t emitterMillivolts = analogReadMilliVolts(ESR_EMITTER_PIN);
     uint16_t pulseMillivolts = analogReadMilliVolts(MEASURE_PIN);
     int64_t readEnd = esp_timer_get_time();
-    digitalWrite(ESR_DRIVE_PIN, LOW);
-    uint32_t pulseMicros = static_cast<uint32_t>((readStart + readEnd) / 2 - start);
+    digitalWrite(ESR_BASE_PIN, LOW);
 
-    baselineMillivoltSum += baselineMillivolts;
-    pulseMillivoltSum += pulseMillivolts;
-    pulseMicrosSum += pulseMicros;
+    int32_t resistorMillivolts = static_cast<int32_t>(emitterMillivolts) - pulseMillivolts;
+    if (resistorMillivolts > 0) {
+      deltaMillivoltSum += static_cast<int32_t>(pulseMillivolts) - baselineMillivolts;
+      emitterResistorMillivoltSum += resistorMillivolts;
+      pulseMicrosSum += static_cast<uint32_t>((readStart + readEnd) / 2 - start);
+      validSamples++;
+    }
   }
 
-  pinMode(ESR_DRIVE_PIN, INPUT);
+  digitalWrite(ESR_BASE_PIN, LOW);
+  pinMode(ESR_DISCHARGE_PIN, INPUT);
 
-  float baselineVolts = baselineMillivoltSum / (ESR_SAMPLE_COUNT * 1000.0f);
-  float pulseVolts = pulseMillivoltSum / (ESR_SAMPLE_COUNT * 1000.0f);
-  float pulseSeconds = pulseMicrosSum / (ESR_SAMPLE_COUNT * 1000000.0f);
-  float deltaVolts = pulseVolts - baselineVolts;
-  float currentAmps = (ESR_DRIVE_VOLTS - pulseVolts) / ESR_SERIES_RESISTOR_OHMS;
+  if (validSamples == 0) {
+    return -2.0f;
+  }
+
+  float deltaVolts = static_cast<float>(deltaMillivoltSum) /
+                     (static_cast<float>(validSamples) * 1000.0f);
+  float resistorVolts = static_cast<float>(emitterResistorMillivoltSum) /
+                        (static_cast<float>(validSamples) * 1000.0f);
+  float pulseSeconds = pulseMicrosSum /
+                       (static_cast<float>(validSamples) * 1000000.0f);
+  float currentAmps = resistorVolts / ESR_EMITTER_RESISTOR_OHMS;
 
   if (currentAmps < ESR_MIN_CURRENT_AMPS) {
     return -2.0f;
@@ -263,11 +302,15 @@ void showResults(float farads, float esrOhms) {
 
 void setup() {
   Serial.begin(115200);
-  digitalWrite(ESR_DRIVE_PIN, LOW);
-  pinMode(ESR_DRIVE_PIN, INPUT);
+  digitalWrite(ESR_BASE_PIN, LOW);
+  pinMode(ESR_BASE_PIN, OUTPUT);
+  digitalWrite(ESR_DISCHARGE_PIN, LOW);
+  pinMode(ESR_DISCHARGE_PIN, INPUT);
   analogReadResolution(12);
   analogSetPinAttenuation(MEASURE_PIN, ADC_11db);
+  analogSetPinAttenuation(ESR_EMITTER_PIN, ADC_11db);
   pinMode(MEASURE_PIN, INPUT);
+  pinMode(ESR_EMITTER_PIN, INPUT);
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   uint8_t address = detectDisplayAddress();
