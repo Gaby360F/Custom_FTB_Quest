@@ -9,34 +9,32 @@
 constexpr uint8_t I2C_SDA_PIN = 1;
 constexpr uint8_t I2C_SCL_PIN = 3;
 constexpr uint8_t MEASURE_PIN = 4;
-constexpr uint8_t ESR_EMITTER_PIN = 0;
-constexpr uint8_t ESR_BASE_PIN = 5;
-constexpr uint8_t ESR_DISCHARGE_PIN = 6;
-constexpr uint32_t REFERENCE_RESISTOR_OHMS = 100000;
-constexpr uint32_t SUPPLY_MILLIVOLTS = 3300;
+constexpr uint8_t EMITTER_PIN = 0;
+constexpr uint8_t BASE_PIN = 5;
+constexpr uint8_t DISCHARGE_PIN = 6;
+constexpr float SUPPLY_VOLTS = 3.3f;
+constexpr float REFERENCE_BIG_OHMS = 10000000.0f;
+constexpr float REFERENCE_SMALL_OHMS = 100000.0f;
+constexpr float DISCHARGE_RESISTOR_OHMS = 220.0f;
 constexpr uint32_t MIN_CHARGE_TIME_MICROS = 100;
 constexpr uint32_t MAX_CHARGE_TIME_MICROS = 15000000;
 constexpr float MIN_VOLTAGE_RATIO = 0.15f;
 constexpr float MAX_VOLTAGE_RATIO = 0.85f;
 constexpr uint8_t MEASUREMENT_COUNT = 3;
-constexpr float ESR_EMITTER_RESISTOR_OHMS = 33.0f;
-constexpr float DISCHARGE_RESISTOR_OHMS = 253.0f;
-constexpr float ESR_LEAD_RESISTANCE_OHMS = 0.05f;
-constexpr float ESR_MIN_CURRENT_AMPS = 0.001f;
-constexpr uint16_t ESR_SAMPLE_COUNT = 16;
-constexpr float ESR_MIN_CAPACITANCE_FARADS = 0.00001f;
-constexpr uint32_t ESR_DISCHARGE_TIME_MILLIS = 10;
 constexpr float MAX_ESTIMATED_FARADS = 0.001f;
 
 struct Sample {
+  uint16_t baselineMillivolts;
   uint16_t millivolts;
+  uint16_t emitterMillivolts;
   uint32_t elapsedMicros;
 };
 
 enum MeasurementStatus {
   MEASUREMENT_OK,
   CAPACITANCE_TOO_SMALL,
-  CAPACITANCE_TOO_LARGE
+  CAPACITANCE_TOO_LARGE,
+  MEASUREMENT_ERROR
 };
 
 struct Measurement {
@@ -68,46 +66,87 @@ uint32_t dischargeTimeMillis(float capacitanceFarads) {
   return static_cast<uint32_t>(milliseconds);
 }
 
-Sample sampleAfter(uint32_t requestedMicros, uint32_t dischargeMillis) {
-  digitalWrite(ESR_DISCHARGE_PIN, LOW);
-  pinMode(ESR_DISCHARGE_PIN, OUTPUT);
+Sample sampleAfter(uint32_t requestedMicros, uint32_t dischargeMillis, bool fastRange) {
+  digitalWrite(BASE_PIN, LOW);
+  digitalWrite(DISCHARGE_PIN, LOW);
+  pinMode(DISCHARGE_PIN, OUTPUT);
   delay(dischargeMillis);
-  pinMode(ESR_DISCHARGE_PIN, INPUT);
+  pinMode(DISCHARGE_PIN, INPUT);
   pinMode(MEASURE_PIN, INPUT);
+
+  uint16_t baselineMillivolts = analogReadMilliVolts(MEASURE_PIN);
+
+  if (fastRange) {
+    digitalWrite(BASE_PIN, HIGH);
+  }
 
   int64_t start = esp_timer_get_time();
   waitMicros(requestedMicros);
   uint16_t millivolts = analogReadMilliVolts(MEASURE_PIN);
+  uint16_t emitterMillivolts = fastRange ? analogReadMilliVolts(EMITTER_PIN) : 0;
   uint32_t elapsedMicros = static_cast<uint32_t>(esp_timer_get_time() - start);
-  return {millivolts, elapsedMicros};
+  digitalWrite(BASE_PIN, LOW);
+
+  return {baselineMillivolts, millivolts, emitterMillivolts, elapsedMicros};
 }
 
 Measurement measureSingleCapacitance(float &estimatedFarads) {
-  uint32_t chargeTime = MIN_CHARGE_TIME_MICROS;
-  digitalWrite(ESR_BASE_PIN, LOW);
+  for (uint8_t range = 0; range < 2; range++) {
+    bool fastRange = range == 1;
+    uint32_t chargeTime = MIN_CHARGE_TIME_MICROS;
 
-  while (true) {
-    Sample sample = sampleAfter(chargeTime, dischargeTimeMillis(estimatedFarads));
-    float ratio = sample.millivolts / static_cast<float>(SUPPLY_MILLIVOLTS);
-    float elapsedSeconds = sample.elapsedMicros / 1000000.0f;
+    while (true) {
+      Sample sample = sampleAfter(chargeTime, dischargeTimeMillis(estimatedFarads), fastRange);
+      float baselineVolts = sample.baselineMillivolts / 1000.0f;
+      float voltage = sample.millivolts / 1000.0f;
+      float equivalentResistance;
+      float equivalentVoltage;
 
-    if (ratio >= MIN_VOLTAGE_RATIO && ratio <= MAX_VOLTAGE_RATIO) {
-      float farads = -elapsedSeconds /
-                     (static_cast<float>(REFERENCE_RESISTOR_OHMS) * logf(1.0f - ratio));
-      estimatedFarads = farads;
-      return {MEASUREMENT_OK, farads};
+      if (fastRange) {
+        float emitterVolts = sample.emitterMillivolts / 1000.0f;
+        if (emitterVolts <= 0.0f) {
+          return {MEASUREMENT_ERROR, 0.0f};
+        }
+        equivalentResistance = (REFERENCE_BIG_OHMS * REFERENCE_SMALL_OHMS) /
+                               (REFERENCE_BIG_OHMS + REFERENCE_SMALL_OHMS);
+        equivalentVoltage = (SUPPLY_VOLTS / REFERENCE_BIG_OHMS + emitterVolts / REFERENCE_SMALL_OHMS) /
+                            (1.0f / REFERENCE_BIG_OHMS + 1.0f / REFERENCE_SMALL_OHMS);
+      } else {
+        equivalentResistance = REFERENCE_BIG_OHMS;
+        equivalentVoltage = SUPPLY_VOLTS;
+      }
+
+      float denominator = equivalentVoltage - baselineVolts;
+      if (denominator <= 0.0f) {
+        return {MEASUREMENT_ERROR, 0.0f};
+      }
+
+      float chargeFraction = (voltage - baselineVolts) / denominator;
+
+      if (chargeFraction >= MIN_VOLTAGE_RATIO && chargeFraction <= MAX_VOLTAGE_RATIO) {
+        float remainingFraction = 1.0f - chargeFraction;
+        float elapsedSeconds = sample.elapsedMicros / 1000000.0f;
+        float farads = -elapsedSeconds / (equivalentResistance * logf(remainingFraction));
+        estimatedFarads = farads;
+        return {MEASUREMENT_OK, farads};
+      }
+
+      if (chargeFraction > MAX_VOLTAGE_RATIO) {
+        return {CAPACITANCE_TOO_SMALL, 0.0f};
+      }
+
+      if (chargeTime >= MAX_CHARGE_TIME_MICROS) {
+        if (!fastRange) {
+          break;
+        }
+        return {CAPACITANCE_TOO_LARGE, 0.0f};
+      }
+
+      chargeTime = min(chargeTime * 4, MAX_CHARGE_TIME_MICROS);
     }
-
-    if (ratio > MAX_VOLTAGE_RATIO) {
-      return {CAPACITANCE_TOO_SMALL, 0.0f};
-    }
-
-    if (chargeTime >= MAX_CHARGE_TIME_MICROS) {
-      return {CAPACITANCE_TOO_LARGE, 0.0f};
-    }
-
-    chargeTime = min(chargeTime * 4, MAX_CHARGE_TIME_MICROS);
   }
+
+  return {CAPACITANCE_TOO_LARGE, 0.0f};
 }
 
 Measurement measureCapacitance() {
@@ -146,84 +185,6 @@ float nearestStandardValue(float farads) {
   return nearest;
 }
 
-float measureEsr(float capacitanceFarads) {
-  digitalWrite(ESR_BASE_PIN, LOW);
-  digitalWrite(ESR_DISCHARGE_PIN, LOW);
-  pinMode(ESR_DISCHARGE_PIN, OUTPUT);
-  delay(dischargeTimeMillis(capacitanceFarads));
-  pinMode(ESR_DISCHARGE_PIN, INPUT);
-
-  int64_t deltaMillivoltSum = 0;
-  int64_t emitterResistorMillivoltSum = 0;
-  uint32_t pulseMicrosSum = 0;
-  uint16_t validSamples = 0;
-
-  for (uint16_t i = 0; i < ESR_SAMPLE_COUNT; i++) {
-    digitalWrite(ESR_BASE_PIN, LOW);
-    digitalWrite(ESR_DISCHARGE_PIN, LOW);
-    pinMode(ESR_DISCHARGE_PIN, OUTPUT);
-    delay(ESR_DISCHARGE_TIME_MILLIS);
-    pinMode(ESR_DISCHARGE_PIN, INPUT);
-    delayMicroseconds(10);
-
-    uint16_t baselineMillivolts = analogReadMilliVolts(MEASURE_PIN);
-
-    int64_t start = esp_timer_get_time();
-    digitalWrite(ESR_BASE_PIN, HIGH);
-    delayMicroseconds(1);
-    int64_t readStart = esp_timer_get_time();
-    uint16_t emitterMillivolts = analogReadMilliVolts(ESR_EMITTER_PIN);
-    uint16_t pulseMillivolts = analogReadMilliVolts(MEASURE_PIN);
-    int64_t readEnd = esp_timer_get_time();
-    digitalWrite(ESR_BASE_PIN, LOW);
-
-    int32_t resistorMillivolts = static_cast<int32_t>(emitterMillivolts) - pulseMillivolts;
-    if (resistorMillivolts > 0) {
-      deltaMillivoltSum += static_cast<int32_t>(pulseMillivolts) - baselineMillivolts;
-      emitterResistorMillivoltSum += resistorMillivolts;
-      pulseMicrosSum += static_cast<uint32_t>((readStart + readEnd) / 2 - start);
-      validSamples++;
-    }
-  }
-
-  digitalWrite(ESR_BASE_PIN, LOW);
-  pinMode(ESR_DISCHARGE_PIN, INPUT);
-
-  if (validSamples == 0) {
-    return -2.0f;
-  }
-
-  float deltaVolts = static_cast<float>(deltaMillivoltSum) /
-                     (static_cast<float>(validSamples) * 1000.0f);
-  float resistorVolts = static_cast<float>(emitterResistorMillivoltSum) /
-                        (static_cast<float>(validSamples) * 1000.0f);
-  float pulseSeconds = pulseMicrosSum /
-                       (static_cast<float>(validSamples) * 1000000.0f);
-  float currentAmps = resistorVolts / ESR_EMITTER_RESISTOR_OHMS;
-
-  if (currentAmps < ESR_MIN_CURRENT_AMPS) {
-    return -2.0f;
-  }
-
-  float esrOhms = deltaVolts / currentAmps -
-                  pulseSeconds / capacitanceFarads -
-                  ESR_LEAD_RESISTANCE_OHMS;
-  return esrOhms > 0.0f ? esrOhms : -2.0f;
-}
-
-const char *estimateDielectric(float esrOhms) {
-  if (esrOhms <= 0.0f) {
-    return "Type : inconnu";
-  }
-  if (esrOhms < 0.1f) {
-    return "Film/cer. prob.";
-  }
-  if (esrOhms < 5.0f) {
-    return "Electrolytique prob.";
-  }
-  return "Electrolytique use";
-}
-
 uint8_t detectDisplayAddress() {
   const uint8_t addresses[] = {0x3C, 0x3D};
   for (uint8_t address : addresses) {
@@ -247,31 +208,34 @@ void showMessage(const char *line1, const char *line2) {
   display.display();
 }
 
-void showResults(float farads, float esrOhms) {
+void showResults(float farads) {
   char value[24];
   char standardValue[24];
-  char esrValue[24];
+  char deviation[24];
   float standardFarads = nearestStandardValue(farads);
-  const char *dielectric = estimateDielectric(esrOhms);
+  float deviationPercent = 0.0f;
+
+  if (standardFarads > 0.0f) {
+    deviationPercent = (farads - standardFarads) / standardFarads * 100.0f;
+  }
 
   if (farads >= 0.000001f) {
     snprintf(value, sizeof(value), "%.2f uF", farads * 1000000.0f);
-    snprintf(standardValue, sizeof(standardValue), "%.4g uF", standardFarads * 1000000.0f);
   } else if (farads >= 0.000000001f) {
     snprintf(value, sizeof(value), "%.2f nF", farads * 1000000000.0f);
-    snprintf(standardValue, sizeof(standardValue), "%.4g nF", standardFarads * 1000000000.0f);
   } else {
     snprintf(value, sizeof(value), "%.0f pF", farads * 1000000000000.0f);
+  }
+
+  if (standardFarads >= 0.000001f) {
+    snprintf(standardValue, sizeof(standardValue), "%.4g uF", standardFarads * 1000000.0f);
+  } else if (standardFarads >= 0.000000001f) {
+    snprintf(standardValue, sizeof(standardValue), "%.4g nF", standardFarads * 1000000000.0f);
+  } else {
     snprintf(standardValue, sizeof(standardValue), "%.4g pF", standardFarads * 1000000000000.0f);
   }
 
-  if (esrOhms >= 0.0f) {
-    snprintf(esrValue, sizeof(esrValue), "ESR : %.2f ohm", esrOhms);
-  } else if (esrOhms == -1.0f) {
-    snprintf(esrValue, sizeof(esrValue), "ESR : C < 10 uF");
-  } else {
-    snprintf(esrValue, sizeof(esrValue), "ESR : non dispo");
-  }
+  snprintf(deviation, sizeof(deviation), "Ecart E12 : %+.1f %%", deviationPercent);
 
   display.clearDisplay();
   display.setTextSize(1);
@@ -287,30 +251,30 @@ void showResults(float farads, float esrOhms) {
   display.print("Standard : ");
   display.println(standardValue);
   display.setCursor(0, 44);
-  display.println(esrValue);
+  display.println(deviation);
   display.setCursor(0, 54);
-  display.println(dielectric);
+  display.println("Plage : auto");
   display.display();
 
   Serial.print("Moyenne : ");
   Serial.println(value);
   Serial.print("Standard : ");
   Serial.println(standardValue);
-  Serial.println(esrValue);
-  Serial.println(dielectric);
+  Serial.println(deviation);
+  Serial.println("Plage : auto");
 }
 
 void setup() {
   Serial.begin(115200);
-  digitalWrite(ESR_BASE_PIN, LOW);
-  pinMode(ESR_BASE_PIN, OUTPUT);
-  digitalWrite(ESR_DISCHARGE_PIN, LOW);
-  pinMode(ESR_DISCHARGE_PIN, INPUT);
+  digitalWrite(BASE_PIN, LOW);
+  pinMode(BASE_PIN, OUTPUT);
+  digitalWrite(DISCHARGE_PIN, LOW);
+  pinMode(DISCHARGE_PIN, INPUT);
   analogReadResolution(12);
   analogSetPinAttenuation(MEASURE_PIN, ADC_11db);
-  analogSetPinAttenuation(ESR_EMITTER_PIN, ADC_11db);
+  analogSetPinAttenuation(EMITTER_PIN, ADC_11db);
   pinMode(MEASURE_PIN, INPUT);
-  pinMode(ESR_EMITTER_PIN, INPUT);
+  pinMode(EMITTER_PIN, INPUT);
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   uint8_t address = detectDisplayAddress();
@@ -329,18 +293,16 @@ void loop() {
   Measurement measurement = measureCapacitance();
 
   if (measurement.status == MEASUREMENT_OK) {
-    float esrOhms = -1.0f;
-    if (measurement.farads >= ESR_MIN_CAPACITANCE_FARADS) {
-      showMessage("Mesure ESR", "Patientez...");
-      esrOhms = measureEsr(measurement.farads);
-    }
-    showResults(measurement.farads, esrOhms);
+    showResults(measurement.farads);
   } else if (measurement.status == CAPACITANCE_TOO_SMALL) {
-    showMessage("Trop petit", "Moins de ~1 nF");
+    showMessage("Trop petit", "Moins de ~5 pF");
     Serial.println("Capacite trop petite");
-  } else {
+  } else if (measurement.status == CAPACITANCE_TOO_LARGE) {
     showMessage("Trop grand", "Plus de ~900 uF");
     Serial.println("Capacite trop grande");
+  } else {
+    showMessage("Erreur", "Verification montage");
+    Serial.println("Erreur de mesure");
   }
 
   delay(5000);

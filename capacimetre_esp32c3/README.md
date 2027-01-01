@@ -1,6 +1,6 @@
 # Capacimètre ESP32-C3 avec SSD1306 et 2N2222
 
-Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR avec un transistor 2N2222.
+Sketch Arduino pour mesurer de très faibles capacités avec une auto-plage et calculer l’écart par rapport à la valeur E12 la plus proche.
 
 ## Bibliothèques
 
@@ -15,23 +15,22 @@ Sketch Arduino pour mesurer la capacité de condensateurs et estimer leur ESR av
 - GPIO6 : décharge via une résistance.
 - GPIO1 et GPIO3 : SDA et SCL de l’écran SSD1306.
 
-## Mesure de capacité
+## Principe de l’auto-plage
 
-- Condensateur entre A et GND, borne positive sur A pour un électrolytique.
-- Résistance de 100 kΩ entre 3,3 V et A pour la charge RC.
-- GPIO4 reste en entrée ADC.
-- La décharge se fait par GPIO6 à l’état bas à travers R_E de 33 Ω et R_DIS de 220 Ω, soit 253 Ω au total.
-- Le temps de décharge vaut environ quatre constantes de temps RC et est adapté à la capacité estimée pour limiter le courant du GPIO et décharger suffisamment le condensateur.
+- R_BIG de 10 MΩ est toujours reliée entre 3,3 V et A.
+- En plage lente, le 2N2222 est bloqué : seule R_BIG charge le condensateur. Cette plage convient aux petites capacités.
+- En plage rapide, le 2N2222 est en émetteur-suiveur et ajoute une branche de R_SMALL de 100 kΩ entre E et A. Le sketch calcule la résistance et la tension équivalentes à partir de la tension E mesurée sur GPIO0.
+- GPIO6 est relié directement à A via R_DIS de 220 Ω pour la décharge. Le temps de décharge est adapté à la capacité estimée, environ quatre constantes de temps, pour limiter le courant du GPIO.
+- GPIO4 reste en entrée ADC pendant la charge et la mesure.
 
-Le sketch fait trois mesures de capacité, calcule leur moyenne et affiche la valeur E12 la plus proche sous la valeur réelle.
-
-## Circuit ESR avec un 2N2222
+## Circuit
 
 Composants :
 
 - Q1 : 2N2222 NPN.
-- R_E : 33 Ω, idéalement 0,5 W, entre l’émetteur E et le nœud de test A.
-- R_DIS : 220 Ω entre E et GPIO6.
+- R_BIG : 10 MΩ entre 3,3 V et A.
+- R_SMALL : 100 kΩ entre E et A.
+- R_DIS : 220 Ω entre A et GPIO6.
 - R_BASE : 470 Ω entre GPIO5 et la base.
 - R_BG : 10 kΩ entre la base et GND.
 
@@ -39,47 +38,42 @@ Câblage :
 
 - Collecteur de Q1 sur 3,3 V.
 - Émetteur de Q1 sur E.
-- E relié à A via R_E de 33 Ω.
-- E relié à GPIO6 via R_DIS de 220 Ω.
+- E relié à A via R_SMALL de 100 kΩ.
 - Base de Q1 reliée à GPIO5 via R_BASE de 470 Ω.
 - Base reliée à GND via R_BG de 10 kΩ.
-- A relié à GPIO4 et à la résistance de 100 kΩ vers 3,3 V.
+- A relié à GPIO4, à R_BIG vers 3,3 V et à R_DIS vers GPIO6.
 - Borne négative du condensateur sur GND.
+- E relié à GPIO0 pour la mesure en plage rapide.
 
-## Fonctionnement ESR
+## Fonctionnement
 
-Q1 est utilisé en émetteur-suiveur pour amplifier le courant de base en un courant de quelques dizaines de mA depuis 3,3 V.
-
-Pour chaque impulsion :
-
-1. Q1 est bloqué avec GPIO5 à l’état bas.
-2. GPIO6 passe à l’état bas pendant 10 ms pour décharger via R_E et R_DIS.
-3. GPIO6 repasse en entrée et la tension de référence est lue sur GPIO4.
-4. GPIO5 passe à l’état haut. Q1 conduit et alimente A via R_E.
-5. Pendant que Q1 conduit, GPIO0 lit VE et GPIO4 lit Vtest.
-6. GPIO5 repasse à l’état bas.
-
-Le courant est mesuré aux bornes de R_E :
+1. Le sketch essaie d’abord la plage lente avec R_BIG de 10 MΩ et le transistor bloqué.
+2. Si la capacité est trop grande pour cette plage, il active le 2N2222 et utilise la branche de 100 kΩ.
+3. La tension équivalente en plage rapide est calculée avec :
 
 ```text
-I = (VE - Vtest) / 33
+R_eq = R_BIG || R_SMALL
+V_eq = (3,3 / R_BIG + V_E / R_SMALL) / (1 / R_BIG + 1 / R_SMALL)
 ```
 
-L’ESR est ensuite estimée avec :
+4. La capacité est calculée avec :
 
 ```text
-ESR = (Vtest - V_reference) / I - temps_impulsion / capacité - R_pointes
+C = -t / (R_eq × ln(1 - fraction_charge))
 ```
 
-Le mode rapide utilise 16 impulsions et est effectué uniquement pour une capacité supérieure ou égale à 10 µF.
+5. Trois mesures sont moyennées. L’écran affiche la capacité moyenne, la valeur E12 la plus proche et l’écart en pourcentage :
+
+```text
+Ecart E12 = (mesure - standard) / standard × 100
+```
+
+La plage théorique du modèle va de quelques pF à plusieurs centaines de µF. La plage pratique dépend du câblage, de l’ADC et des parasitages.
 
 ## Limites
 
-- La mesure ESR n’est pas adaptée aux capacités de l’ordre du nF : la charge pendant l’impulsion devient trop importante et les parasitages dominent.
-- Mesure ESR indicative, destinée aux électrolytiques de faible tension.
-- Non adaptée aux condensateurs céramiques ou film à très faible ESR.
-- La résistance des pointes `ESR_LEAD_RESISTANCE_OHMS` doit être ajustée après calibration.
-- L’estimation du diélectrique est seulement heuristique. Les plages d’ESR se chevauchent et ne permettent pas une identification fiable du diélectrique.
+- L’option ESR est désactivée.
+- La mesure des très faibles capacités reste à valider sur montage réel.
 - Le sketch n’a pas été compilé ni validé sur montage réel dans le sandbox.
 
 ## Théorie AC pour les petites capacités
