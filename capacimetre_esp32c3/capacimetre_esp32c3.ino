@@ -9,6 +9,7 @@
 constexpr uint8_t I2C_SDA_PIN = 1;
 constexpr uint8_t I2C_SCL_PIN = 3;
 constexpr uint8_t MEASURE_PIN = 4;
+constexpr uint8_t ESR_SOURCE_PIN = 0;
 constexpr uint8_t ESR_PULSE_PIN = 5;
 constexpr uint8_t ESR_DISCHARGE_PIN = 6;
 constexpr uint32_t REFERENCE_RESISTOR_OHMS = 100000;
@@ -19,8 +20,9 @@ constexpr uint32_t DISCHARGE_TIME_MILLIS = 3;
 constexpr float MIN_VOLTAGE_RATIO = 0.15f;
 constexpr float MAX_VOLTAGE_RATIO = 0.85f;
 constexpr uint8_t MEASUREMENT_COUNT = 3;
-constexpr float ESR_TEST_CURRENT_AMPS = 0.09f;
+constexpr float ESR_SERIES_RESISTOR_OHMS = 33.0f;
 constexpr float ESR_LEAD_RESISTANCE_OHMS = 0.05f;
+constexpr float ESR_MIN_CURRENT_AMPS = 0.001f;
 constexpr uint16_t ESR_SAMPLE_COUNT = 128;
 constexpr float ESR_MIN_CAPACITANCE_FARADS = 0.00001f;
 
@@ -126,7 +128,9 @@ float nearestStandardValue(float farads) {
 
 float measureEsr(float capacitanceFarads) {
   int64_t deltaMillivoltSum = 0;
+  int64_t resistorMillivoltSum = 0;
   uint32_t pulseMicrosSum = 0;
+  uint16_t validSamples = 0;
 
   for (uint16_t i = 0; i < ESR_SAMPLE_COUNT; i++) {
     digitalWrite(ESR_DISCHARGE_PIN, HIGH);
@@ -137,26 +141,43 @@ float measureEsr(float capacitanceFarads) {
     uint16_t baselineMillivolts = analogReadMilliVolts(MEASURE_PIN);
 
     int64_t start = esp_timer_get_time();
-    digitalWrite(ESR_PULSE_PIN, LOW);
+    digitalWrite(ESR_PULSE_PIN, HIGH);
     delayMicroseconds(1);
     int64_t readStart = esp_timer_get_time();
+    uint16_t sourceMillivolts = analogReadMilliVolts(ESR_SOURCE_PIN);
     uint16_t pulseMillivolts = analogReadMilliVolts(MEASURE_PIN);
     int64_t readEnd = esp_timer_get_time();
-    digitalWrite(ESR_PULSE_PIN, HIGH);
-    uint32_t pulseMicros = static_cast<uint32_t>((readStart + readEnd) / 2 - start);
+    digitalWrite(ESR_PULSE_PIN, LOW);
 
-    deltaMillivoltSum += static_cast<int32_t>(pulseMillivolts) - baselineMillivolts;
-    pulseMicrosSum += pulseMicros;
+    int32_t resistorMillivolts = static_cast<int32_t>(sourceMillivolts) - pulseMillivolts;
+    if (resistorMillivolts > 0) {
+      deltaMillivoltSum += static_cast<int32_t>(pulseMillivolts) - baselineMillivolts;
+      resistorMillivoltSum += resistorMillivolts;
+      pulseMicrosSum += static_cast<uint32_t>((readStart + readEnd) / 2 - start);
+      validSamples++;
+    }
+  }
+
+  if (validSamples == 0) {
+    return -2.0f;
   }
 
   float deltaVolts = static_cast<float>(deltaMillivoltSum) /
-                     (static_cast<float>(ESR_SAMPLE_COUNT) * 1000.0f);
+                     (static_cast<float>(validSamples) * 1000.0f);
+  float resistorVolts = static_cast<float>(resistorMillivoltSum) /
+                        (static_cast<float>(validSamples) * 1000.0f);
   float pulseSeconds = pulseMicrosSum /
-                       (static_cast<float>(ESR_SAMPLE_COUNT) * 1000000.0f);
-  float esrOhms = deltaVolts / ESR_TEST_CURRENT_AMPS -
+                       (static_cast<float>(validSamples) * 1000000.0f);
+  float currentAmps = resistorVolts / ESR_SERIES_RESISTOR_OHMS;
+
+  if (currentAmps < ESR_MIN_CURRENT_AMPS) {
+    return -2.0f;
+  }
+
+  float esrOhms = deltaVolts / currentAmps -
                   pulseSeconds / capacitanceFarads -
                   ESR_LEAD_RESISTANCE_OHMS;
-  return esrOhms > 0.0f ? esrOhms : 0.0f;
+  return esrOhms > 0.0f ? esrOhms : -2.0f;
 }
 
 const char *estimateDielectric(float esrOhms) {
@@ -215,8 +236,10 @@ void showResults(float farads, float esrOhms) {
 
   if (esrOhms >= 0.0f) {
     snprintf(esrValue, sizeof(esrValue), "ESR : %.2f ohm", esrOhms);
-  } else {
+  } else if (esrOhms == -1.0f) {
     snprintf(esrValue, sizeof(esrValue), "ESR : C < 10 uF");
+  } else {
+    snprintf(esrValue, sizeof(esrValue), "ESR : non dispo");
   }
 
   display.clearDisplay();
@@ -248,13 +271,15 @@ void showResults(float farads, float esrOhms) {
 
 void setup() {
   Serial.begin(115200);
-  digitalWrite(ESR_PULSE_PIN, HIGH);
+  digitalWrite(ESR_PULSE_PIN, LOW);
   pinMode(ESR_PULSE_PIN, OUTPUT);
   digitalWrite(ESR_DISCHARGE_PIN, LOW);
   pinMode(ESR_DISCHARGE_PIN, OUTPUT);
   analogReadResolution(12);
   analogSetPinAttenuation(MEASURE_PIN, ADC_11db);
+  analogSetPinAttenuation(ESR_SOURCE_PIN, ADC_11db);
   pinMode(MEASURE_PIN, INPUT);
+  pinMode(ESR_SOURCE_PIN, INPUT);
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   uint8_t address = detectDisplayAddress();
