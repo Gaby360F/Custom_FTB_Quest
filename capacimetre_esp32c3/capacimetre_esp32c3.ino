@@ -16,6 +16,7 @@ constexpr uint32_t MAX_CHARGE_TIME_MICROS = 15000000;
 constexpr uint32_t DISCHARGE_TIME_MILLIS = 3;
 constexpr float MIN_VOLTAGE_RATIO = 0.15f;
 constexpr float MAX_VOLTAGE_RATIO = 0.85f;
+constexpr uint8_t MEASUREMENT_COUNT = 3;
 
 struct Sample {
   uint16_t millivolts;
@@ -59,7 +60,7 @@ Sample sampleAfter(uint32_t requestedMicros) {
   return {millivolts, elapsedMicros};
 }
 
-Measurement measureCapacitance() {
+Measurement measureSingleCapacitance() {
   uint32_t chargeTime = MIN_CHARGE_TIME_MICROS;
 
   while (true) {
@@ -83,6 +84,38 @@ Measurement measureCapacitance() {
 
     chargeTime = min(chargeTime * 4, MAX_CHARGE_TIME_MICROS);
   }
+}
+
+Measurement measureCapacitance() {
+  float totalFarads = 0.0f;
+  for (uint8_t i = 0; i < MEASUREMENT_COUNT; i++) {
+    Measurement measurement = measureSingleCapacitance();
+    if (measurement.status != MEASUREMENT_OK) {
+      return measurement;
+    }
+    totalFarads += measurement.farads;
+  }
+  return {MEASUREMENT_OK, totalFarads / MEASUREMENT_COUNT};
+}
+
+float nearestStandardValue(float farads) {
+  const float e12Values[] = {1.0f, 1.2f, 1.5f, 1.8f, 2.2f, 2.7f,
+                             3.3f, 3.9f, 4.7f, 5.6f, 6.8f, 8.2f};
+  float nearest = 0.0f;
+  float bestDistance = 1.0f;
+
+  for (int exponent = -12; exponent <= -3; exponent++) {
+    float scale = powf(10.0f, exponent);
+    for (float base : e12Values) {
+      float candidate = base * scale;
+      float distance = fabsf(farads - candidate);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        nearest = candidate;
+      }
+    }
+  }
+  return nearest;
 }
 
 uint8_t detectDisplayAddress() {
@@ -110,12 +143,18 @@ void showMessage(const char *line1, const char *line2) {
 
 void showCapacitance(float farads) {
   char value[24];
+  char standardValue[24];
+  float standardFarads = nearestStandardValue(farads);
+
   if (farads >= 0.000001f) {
     snprintf(value, sizeof(value), "%.2f uF", farads * 1000000.0f);
+    snprintf(standardValue, sizeof(standardValue), "%.4g uF", standardFarads * 1000000.0f);
   } else if (farads >= 0.000000001f) {
     snprintf(value, sizeof(value), "%.2f nF", farads * 1000000000.0f);
+    snprintf(standardValue, sizeof(standardValue), "%.4g nF", standardFarads * 1000000000.0f);
   } else {
     snprintf(value, sizeof(value), "%.0f pF", farads * 1000000000000.0f);
+    snprintf(standardValue, sizeof(standardValue), "%.4g pF", standardFarads * 1000000000000.0f);
   }
 
   display.clearDisplay();
@@ -125,13 +164,19 @@ void showCapacitance(float farads) {
   display.println("Capacimetre");
   display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
   display.setTextSize(2);
-  display.setCursor(0, 22);
+  display.setCursor(0, 18);
   display.println(value);
   display.setTextSize(1);
-  display.setCursor(0, 48);
+  display.setCursor(0, 40);
+  display.print("Standard : ");
+  display.println(standardValue);
+  display.setCursor(0, 52);
   display.println("R = 100 kohm");
   display.display();
+  Serial.print("Moyenne : ");
   Serial.println(value);
+  Serial.print("Standard : ");
+  Serial.println(standardValue);
 }
 
 void setup() {
@@ -153,7 +198,7 @@ void setup() {
 }
 
 void loop() {
-  showMessage("Mesure en cours", "Patientez...");
+  showMessage("Mesure en cours", "3 mesures...");
   Measurement measurement = measureCapacitance();
 
   if (measurement.status == MEASUREMENT_OK) {
