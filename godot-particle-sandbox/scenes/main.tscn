@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/particle.svg" id="1_particle"]
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_default"]
+friction = 0.8
+bounce = 0.1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pixel"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 360)
 
 [node name="Main" type="Node2D"]
 
@@ -9,37 +20,128 @@ offset_right = 640.0
 offset_bottom = 360.0
 color = Color(0.027, 0.035, 0.07, 1)
 
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(320, 344)
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Visual" type="ColorRect" parent="Floor"]
+offset_left = -320.0
+offset_top = -8.0
+offset_right = 320.0
+offset_bottom = 8.0
+color = Color(0.16, 0.2, 0.3, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+position = Vector2(8, 180)
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="WallLeft"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="WallLeft"]
+offset_left = -8.0
+offset_top = -180.0
+offset_right = 8.0
+offset_bottom = 180.0
+color = Color(0.16, 0.2, 0.3, 1)
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+position = Vector2(632, 180)
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="WallRight"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Visual" type="ColorRect" parent="WallRight"]
+offset_left = -8.0
+offset_top = -180.0
+offset_right = 8.0
+offset_bottom = 180.0
+color = Color(0.16, 0.2, 0.3, 1)
+
+[node name="Pixels" type="Node2D" parent="."]
+
+[node name="Pixel1" type="RigidBody2D" parent="Pixels"]
+position = Vector2(304, 100)
+gravity_scale = 0.35
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="Pixels/Pixel1"]
+shape = SubResource("RectangleShape2D_pixel")
+
+[node name="Visual" type="ColorRect" parent="Pixels/Pixel1"]
+mouse_filter = 2
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+color = Color(0.35, 0.75, 1, 1)
+
+[node name="Pixel2" type="RigidBody2D" parent="Pixels"]
+position = Vector2(322, 100)
+gravity_scale = 0.35
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="Pixels/Pixel2"]
+shape = SubResource("RectangleShape2D_pixel")
+
+[node name="Visual" type="ColorRect" parent="Pixels/Pixel2"]
+mouse_filter = 2
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+color = Color(0.4, 1, 0.8, 1)
+
+[node name="Pixel3" type="RigidBody2D" parent="Pixels"]
+position = Vector2(304, 118)
+gravity_scale = 0.35
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="Pixels/Pixel3"]
+shape = SubResource("RectangleShape2D_pixel")
+
+[node name="Visual" type="ColorRect" parent="Pixels/Pixel3"]
+mouse_filter = 2
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+color = Color(0.7, 0.5, 1, 1)
+
+[node name="Pixel4" type="RigidBody2D" parent="Pixels"]
+position = Vector2(322, 118)
+gravity_scale = 0.35
+physics_material_override = SubResource("PhysicsMaterial_default")
+
+[node name="Collision" type="CollisionShape2D" parent="Pixels/Pixel4"]
+shape = SubResource("RectangleShape2D_pixel")
+
+[node name="Visual" type="ColorRect" parent="Pixels/Pixel4"]
+mouse_filter = 2
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+color = Color(1, 0.5, 0.65, 1)
+
 [node name="Title" type="Label" parent="."]
 offset_left = 24.0
 offset_top = 20.0
-offset_right = 500.0
+offset_right = 560.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 20
-text = "Étape 1 : des particules qui tombent"
+text = "Étape 1 : des pixels physiques qui tombent"
 
 [node name="Hint" type="Label" parent="."]
 offset_left = 24.0
-offset_top = 324.0
+offset_top = 56.0
 offset_right = 616.0
-offset_bottom = 348.0
+offset_bottom = 80.0
 theme_override_colors/font_color = Color(0.55, 0.65, 0.8, 1)
 theme_override_font_sizes/font_size = 14
-text = "CPUParticles2D + gravité — prochaine étape : émettre au clic"
-
-[node name="Particles" type="CPUParticles2D" parent="."]
-position = Vector2(320, 96)
-amount = 60
-lifetime = 4.0
-preprocess = 2.0
-texture = ExtResource("1_particle")
-emission_shape = 1
-emission_sphere_radius = 36.0
-direction = Vector2(0, 1)
-spread = 20.0
-gravity = Vector2(0, 90)
-initial_velocity_min = 15.0
-initial_velocity_max = 45.0
-scale_amount_min = 0.5
-scale_amount_max = 1.2
-color = Color(0.35, 0.75, 1, 0.9)
+text = "RigidBody2D + collisions — prochaine étape : cliquer pour créer un pixel"

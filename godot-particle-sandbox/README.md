@@ -1,12 +1,12 @@
-# Particle Sandbox — étape 1
+# Pixel Sandbox — étape 1
 
 Ce dossier contient un mini-projet **Godot 4** original, inspiré des sandbox de particules comme Spike’s Particle Sandbox. Il ne réutilise ni son code ni ses assets.
 
 ## Ce que fait cette première étape
 
-Un émetteur de particules apparaît en haut de l’écran. Il produit de petites particules bleues qui tombent ensuite grâce à la gravité.
+Quatre petits carrés physiques tombent à cause de la gravité. Ils collisionnent avec le sol, les murs et entre eux.
 
-C’est volontairement très simple : une scène, une texture et aucun script pour l’instant.
+C’est volontairement très simple : une scène et aucun script pour l’instant. Chaque pixel est un vrai objet de la physique 2D, pas une particule visuelle sans collision.
 
 ## Ouvrir et tester le projet
 
@@ -19,23 +19,23 @@ C’est volontairement très simple : une scène, une texture et aucun script po
 
 - **Main** : la racine de la scène. Tous les autres éléments en sont enfants.
 - **Background** : un `ColorRect` qui dessine le fond sombre.
+- **Pixel1 à Pixel4** : des `RigidBody2D`. Ce sont des objets physiques qui sont affectés par la gravité et les collisions.
+- **Collision** : un `CollisionShape2D` enfant de chaque pixel. C’est la forme invisible que le moteur physique utilise pour détecter les collisions.
+- **Visual** : un `ColorRect` enfant de chaque pixel. C’est le carré coloré de 16 × 16 pixels que l’on voit à l’écran.
+- **Floor**, **WallLeft** et **WallRight** : des `StaticBody2D`. Ce sont des objets physiques fixes qui ne tombent pas, mais avec lesquels les pixels peuvent collisionner.
 - **Title** et **Hint** : deux `Label` pour afficher du texte.
-- **Particles** : un `CPUParticles2D`. C’est lui qui crée et fait bouger les particules.
-
-Nous utilisons `CPUParticles2D` parce que ses réglages sont plus simples à comprendre pour débuter que ceux de `GPUParticles2D`.
 
 ## Réglages importants
 
-- **amount** : nombre maximal de particules vivantes simultanément.
-- **lifetime** : durée de vie d’une particule, en secondes.
-- **preprocess** : simule déjà quelques secondes au démarrage pour éviter un écran vide au début.
-- **emission_sphere_radius** : taille de la zone d’où les particules apparaissent.
-- **direction** et **spread** : direction initiale et dispersion des particules.
-- **gravity** : accélération appliquée aux particules. Ici, `(0, 90)` les attire vers le bas.
-- **initial_velocity_min** et **initial_velocity_max** : vitesse initiale minimale et maximale.
-- **scale_amount_min** et **scale_amount_max** : taille minimale et maximale.
-- **texture** : forme affichée pour chaque particule. Le cercle blanc est recoloré en bleu par **color**.
+- **RectangleShape2D** avec `size = Vector2(16, 16)` : la collision de chaque pixel est un carré de 16 × 16 pixels.
+- **gravity_scale = 0.35** : réduit la gravité pour que la chute soit plus lente et plus facile à observer.
+- **physics_material_override** : applique les réglages de **friction** et de **rebond** aux collisions.
+- **StaticBody2D** : utilisé pour le sol et les murs, car ils doivent rester fixes.
+
+## Pourquoi pas `CPUParticles2D` ?
+
+`CPUParticles2D` sert à afficher des particules visuellement sans créer un corps physique indépendant pour chacune. Ici, chaque pixel doit avoir sa propre collision et réagir physiquement aux autres objets ; `RigidBody2D` est donc le nœud adapté.
 
 ## Prochaine étape
 
-Ajouter un petit script pour déplacer l’émetteur avec la souris et produire une gerbe de particules lorsque l’on clique.
+Ajouter un petit script pour créer un nouveau pixel physique à l’endroit où l’on clique avec la souris.
